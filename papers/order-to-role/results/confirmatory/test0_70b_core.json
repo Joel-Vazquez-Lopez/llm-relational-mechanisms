@@ -1,0 +1,250 @@
+{
+ "scorer_version": "1.2.0",
+ "split": "test0",
+ "stimuli": null,
+ "n_boot": 2000,
+ "seed": 2026,
+ "frozen": {
+  "meta-llama/Llama-3.3-70B-Instruct": {
+   "slug": "meta-llama__Llama-3.3-70B-Instruct",
+   "n_layers": 80,
+   "handover": 38,
+   "role": 34,
+   "by": 14,
+   "c7": true,
+   "rf": "otr09_meta-llama__Llama-3.3-70B-Instruct_dev_20261127T121453.json"
+  },
+  "Qwen/Qwen2.5-72B-Instruct": {
+   "slug": "Qwen__Qwen2.5-72B-Instruct",
+   "n_layers": 80,
+   "handover": 58,
+   "role": 48,
+   "by": 30,
+   "c7": true,
+   "rf": "otr09_Qwen__Qwen2.5-72B-Instruct_dev_20261127T121538.json"
+  }
+ },
+ "table": {
+  "meta-llama/Llama-3.3-70B-Instruct": {
+   "C1": {
+    "measure": "working - failing generation score",
+    "estimate": 0.306640625,
+    "ci": [
+     0.2671994299093963,
+     0.3486997179843558
+    ],
+    "n_items": 512,
+    "n_families": 59,
+    "failing": 0.693359375,
+    "working": 1.0,
+    "verdict": "PASS"
+   },
+   "C2": {
+    "layer": 34,
+    "role": 1.5594537680041152,
+    "role_ci": [
+     1.4295228708117602,
+     1.7000296356890146
+    ],
+    "function": 0.08395222479423868,
+    "role_minus_function": 1.4755015432098766,
+    "role_minus_function_ci": [
+     1.3058587566664446,
+     1.6395629194909622
+    ],
+    "n_families": 42,
+    "verdict": "PASS"
+   },
+   "C3": {
+    "layer": 34,
+    "role_failing_wrong": -0.8970588235294118,
+    "role_failing_wrong_ci": [
+     -1.087513381550677,
+     -0.7049631711269948
+    ],
+    "c2_minus_c3": 2.456512591533527,
+    "c2_minus_c3_ci": [
+     2.2164416027316145,
+     2.7030085812478455
+    ],
+    "n_wrong_bases": 102,
+    "verdict": "PASS"
+   },
+   "C4": {
+    "frozen": 38,
+    "first_crossing": 38,
+    "max_repair_up_to_frozen_minus_4": 0.3027,
+    "verdict": "PASS"
+   },
+   "C5": {
+    "top": 0.4898,
+    "random": 0.0167,
+    "other_failing": -0.1996,
+    "random_nudge": -0.0035,
+    "top_minus_random": 0.47311289419721897,
+    "top_minus_random_ci": [
+     0.4498169480558752,
+     0.49815800828393325
+    ],
+    "n_items": 128,
+    "n_families": 56,
+    "n_random_draws": 5,
+    "verdict": "PASS",
+    "file": "otr09_meta-llama__Llama-3.3-70B-Instruct_test0_20261128T124716.json"
+   },
+   "C6": {
+    "layer": 14,
+    "damage": 0.8927802545913472,
+    "ci": [
+     0.7411891737690516,
+     1.0347623276465518
+    ],
+    "n_items": 64,
+    "n_families": 40,
+    "verdict": "PASS"
+   },
+   "C8": {
+    "layer": 14,
+    "damage": 0.9595560574002899,
+    "ci": [
+     0.8266875521874747,
+     1.0888686946366608
+    ],
+    "n_items": 64,
+    "n_families": 40,
+    "verdict": "PASS"
+   },
+   "C7": {
+    "share_agent_after_prefix": 0.8503401360544217,
+    "ci": [
+     0.7947019867549668,
+     0.9052631578947369
+    ],
+    "n_wrong": 294,
+    "n_families": 59,
+    "verdict": "PASS"
+   }
+  },
+  "Qwen/Qwen2.5-72B-Instruct": {
+   "C1": {
+    "measure": "working - failing generation score",
+    "estimate": 0.275390625,
+    "ci": [
+     0.2400737240075614,
+     0.3129774749053315
+    ],
+    "n_items": 512,
+    "n_families": 59,
+    "failing": 0.724609375,
+    "working": 1.0,
+    "verdict": "PASS"
+   },
+   "C2": {
+    "layer": 48,
+    "role": 1.925821752592166,
+    "role_ci": [
+     1.814889424647599,
+     2.0424394079678785
+    ],
+    "function": -0.3711342525921659,
+    "role_minus_function": 2.296956005184332,
+    "role_minus_function_ci": [
+     2.1299807912864988,
+     2.470399382924349
+    ],
+    "n_families": 42,
+    "verdict": "PASS"
+   },
+   "C3": {
+    "layer": 48,
+    "role_failing_wrong": -0.4310116525423729,
+    "role_failing_wrong_ci": [
+     -0.5861299618171393,
+     -0.2612543927395857
+    ],
+    "c2_minus_c3": 2.3568334051345388,
+    "c2_minus_c3_ci": [
+     2.1872255208213236,
+     2.5121355016629554
+    ],
+    "n_wrong_bases": 118,
+    "verdict": "PASS"
+   },
+   "C4": {
+    "frozen": 58,
+    "first_crossing": 58,
+    "max_repair_up_to_frozen_minus_4": 0.237,
+    "verdict": "PASS"
+   },
+   "C5": {
+    "top": 0.4161,
+    "random": 0.0383,
+    "other_failing": -0.6263,
+    "random_nudge": -0.0024,
+    "top_minus_random": 0.37782530853350615,
+    "top_minus_random_ci": [
+     0.34900462403092564,
+     0.3990414825057297
+    ],
+    "n_items": 125,
+    "n_families": 56,
+    "n_random_draws": 5,
+    "verdict": "PASS",
+    "file": "otr09_Qwen__Qwen2.5-72B-Instruct_test0_20261128T174108.json"
+   },
+   "C6": {
+    "layer": 30,
+    "damage": 0.8395911087016501,
+    "ci": [
+     0.7554640900515691,
+     0.9420578433967342
+    ],
+    "n_items": 64,
+    "n_families": 40,
+    "verdict": "PASS"
+   },
+   "C8": {
+    "layer": 30,
+    "damage": 1.0380113215011249,
+    "ci": [
+     0.9070677806448844,
+     1.1971226950576135
+    ],
+    "n_items": 64,
+    "n_families": 40,
+    "verdict": "PASS"
+   },
+   "C7": {
+    "share_agent_after_prefix": 0.992,
+    "ci": [
+     0.9795081967213115,
+     1.0
+    ],
+    "n_wrong": 250,
+    "n_families": 59,
+    "verdict": "PASS"
+   }
+  }
+ },
+ "inputs_sha256": {
+  "meta-llama/Llama-3.3-70B-Instruct": {
+   "otrgen_meta-llama__Llama-3.3-70B-Instruct_test0_q-who-was-someone-past-by_20261128T130602.json": "8d5b244be629b439aaa5a4f3dfd3eed26d1a9eff4f85d12b4adf1875e0968bf3",
+   "otrgen_meta-llama__Llama-3.3-70B-Instruct_test0_q-who-was-the-ing-done-by_20261128T132229.json": "8b28dbc1ad83c5bd48d6c9417654ace708754a0678905a5e24f469c678dde44f",
+   "otr03_meta-llama__Llama-3.3-70B-Instruct_test0_20261128T135644.json": "bb71b0cafa118b3dbfcfb33f89c245537a50f8c2556bbf29a3938241fda9c10c",
+   "otr03_meta-llama__Llama-3.3-70B-Instruct_test0_aq_20261128T152046.json": "f3ca1a80c2f7a060e3351c6752a7cf09d51e538b02e031194e0cf7a637e8d50d",
+   "otr09_meta-llama__Llama-3.3-70B-Instruct_test0_20261128T124716.json": "0e7f03a12da6a6305f830780b740cf8b328514f6af9a068a8aeb4e272e77fe12",
+   "otr14_meta-llama__Llama-3.3-70B-Instruct_test0_20261128T153624.json": "3c49abd7eaa4e28b51072ea8de15016d37fa2fa341ace2f009bbf1472869ae10",
+   "otr07_meta-llama__Llama-3.3-70B-Instruct_test0_instr_byctl_20261128T155411.json": "7f08ea2b9ba8db3d9bd757ece94a90f38ebc598ce3aeb2a119459d44a145b758"
+  },
+  "Qwen/Qwen2.5-72B-Instruct": {
+   "otrgen_Qwen__Qwen2.5-72B-Instruct_test0_q-who-was-someone-past-by_20261128T175919.json": "78ac47e9b4cf3793147cecfc64eeb30d0f7f67b6abec2979ca851d18a1b0084a",
+   "otrgen_Qwen__Qwen2.5-72B-Instruct_test0_q-who-was-the-ing-done-by_20261128T181631.json": "9fa3f664285b085b88135d45027380bff432bdd8a77b910b34b71e51601609ca",
+   "otr03_Qwen__Qwen2.5-72B-Instruct_test0_20261128T184529.json": "0a91859788309e6c6f6470561455eea40c144400e9abc81e7fcf78da7c2b607b",
+   "otr03_Qwen__Qwen2.5-72B-Instruct_test0_aq_20261128T190810.json": "04a515d0aba7e2769b203072c9faf75e2b6082d29e78f6a7a10aa1353863b497",
+   "otr09_Qwen__Qwen2.5-72B-Instruct_test0_20261128T174108.json": "600a87df76faaa4c0fd250d59d7ad35e9142a0d0ba7c7d9ef0b2f558395889b1",
+   "otr14_Qwen__Qwen2.5-72B-Instruct_test0_20261128T192238.json": "adb162885750a4063936790f991d45fb1f2266ee90aebae5bde252a419c95daa",
+   "otr07_Qwen__Qwen2.5-72B-Instruct_test0_instr_byctl_20261128T193858.json": "88498575c2c2945f1e126206ee02e1ff2d87cec4ed4a7158c3588d7dc92fb2a1"
+  }
+ },
+ "markdown": "| Claim | Llama | Qwen2.5 |\n|---|---|---|\n| C1 | PASS (0.31) | PASS (0.28) |\n| C2 | PASS (1.56) | PASS (1.93) |\n| C3 | PASS (2.46) | PASS (2.36) |\n| C4 | PASS (38) | PASS (58) |\n| C5 | PASS (0.47) | PASS (0.38) |\n| C6 | PASS (0.89) | PASS (0.84) |\n| C7 | PASS (0.85) | PASS (0.99) |\n| C8 | PASS (0.96) | PASS (1.04) |"
+}

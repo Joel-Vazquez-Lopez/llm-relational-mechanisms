@@ -139,19 +139,21 @@ The 20 heads frozen on the English template sentences were applied, unchanged, t
 | English BX replication, test0 | C2, C3, C5 × 5 | **15** | 0 | – |
 | Spanish, test0 (primary) | XL-C1–C5b × 5 | **29** | 1 (Gemma XL-C3) | – |
 | Galician, test0 (secondary) | XL-C1–C5b × 5 | **30** | 0 | – |
+| 70B addendum, English core, test0 | C1–C8 × 2 models | **16** | 0 | – |
+| 70B addendum, BX replication, test0 | C2, C3, C5 × 2 | **6** | 0 | – |
 
-Scored with the frozen scorer `otr_freeze_score.py` v1.1.0 (2,000 family-bootstrap resamples, seed 2026) on the archived test0 outputs. No multiple-comparison correction is applied, as stated in the freeze. Full matrices with estimates and intervals: [Evidence ledger §1](EVIDENCE.md#1-confirmatory-results-test-set-0). Raw scorer output: [`results/confirmatory/`](results/confirmatory/). This scoring was produced for this page from the archived outputs, without rerunning any model or opening test sets 1–3.
+Scored with the frozen scorer `otr_freeze_score.py` v1.1.0 (2,000 family-bootstrap resamples, seed 2026) on the archived test0 outputs. No multiple-comparison correction is applied, as stated in the freeze. The 70B rows come from a separate addendum ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md), frozen 28 Nov from 70B dev runs only) and are scored with scorer v1.2.0 (`--set 70b`, 1 Dec); they are reported as their own block, not added to the core count. Full matrices with estimates and intervals: [Evidence ledger §1](EVIDENCE.md#1-confirmatory-results-test-set-0). Raw scorer output: [`results/confirmatory/`](results/confirmatory/). This scoring was produced for this page from the archived outputs, without rerunning any model or opening test sets 1–3.
 
-## 8. Larger models (exploratory)
+## 8. Larger models
 
-Development runs on two 70B-class models began on 27 November ([plan](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/BIG_MODELS.md)):
+Two 70B-class models from two further labs were added under their own freeze ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md)): layers and heads were chosen on development data only, frozen on 28 November, and test0 was then run once.
 
-| Model | Layers | Handover (first repair ≥ .5) | Top-20 heads vs random (held-out dev) | Role peak (OTR-03) |
-|:--|--:|--:|:--|:--|
-| Llama 3.3 70B Instruct | 80 | 38 (.48) | .47 vs .00 | layer 34: role 1.61, order 0.56, function 0.16 |
-| Qwen2.5 72B Instruct | 80 | 58 (.73) | .44 vs .00 | not yet run |
+| Model | Layers | Handover (frozen; test0 first crossing) | Top-20 heads − random, test0 (C5) | Role layer: role coefficient, test0 (C2) | Held-out claims |
+|:--|--:|--:|:--|:--|:--|
+| Llama 3.3 70B Instruct | 80 | 38; 38 | .47 [.45, .50] | 34: 1.56 [1.43, 1.70] (function .08) | **[test0]** 8/8, BX 3/3 |
+| Qwen2.5 72B Instruct | 80 | 58; 58 | .38 [.35, .40] | 48: 1.93 [1.81, 2.04] (function −.37) | **[test0]** 8/8, BX 3/3 |
 
-The pattern seen in the five core models appears here too, but nothing about these models is frozen or tested. Source: [`big_models_dev_exploratory.csv`](results/tables/big_models_dev_exploratory.csv).
+**[test0]** Every frozen claim holds in both models: the failing question fails selectively, the names carry their role at the frozen layer, the read-out is weaker on wrong items, the handover sits at the frozen layer, the frozen heads repair the answer (with both controls below the limit), "by" carries the failure, and the models know the agent but answer with the patient. The role code on the names is larger than in any of the five core models. Matrices: [Evidence ledger §1](EVIDENCE.md#70b-addendum-separate-block-not-merged-into-the-core-3738). Development profile: [`big_models_dev_exploratory.csv`](results/tables/big_models_dev_exploratory.csv).
 
 ## 9. What these results do not show
 

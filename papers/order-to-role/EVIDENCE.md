@@ -10,7 +10,7 @@ Every claim of the study is listed here with its status: confirmed on held-out d
 
 ## 1. Confirmatory results (test set 0)
 
-**English:** 37 of 38 checks pass (1 fail, 2 cells with no claim). **BX replication:** 15 of 15. **Spanish:** 29 of 30. **Galician:** 30 of 30.
+**English:** 37 of 38 checks pass (1 fail, 2 cells with no claim). **BX replication:** 15 of 15. **Spanish:** 29 of 30. **Galician:** 30 of 30. **70B addendum (Llama 3.3 70B, Qwen2.5 72B):** 16 of 16, BX 6 of 6.
 
 Each cell gives the verdict, the frozen primary estimate and its 95% family-bootstrap interval (2,000 resamples, seed 2026). Pass rules: [FREEZE.md §3](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/FREEZE.md) and [FREEZE_XL.md §3](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/FREEZE_XL.md). C5's verdict also depends on the controls, and C2 also requires role > function in English. Machine-readable: [`confirmatory_test0.csv`](results/tables/confirmatory_test0.csv); full scorer output with input checksums: [`results/confirmatory/`](results/confirmatory/).
 
@@ -56,6 +56,29 @@ Each cell gives the verdict, the frozen primary estimate and its 95% family-boot
 | XL-C4 handover at the frozen layer (first crossing) | ✅ L48 | ✅ L50 | ✅ L22 | ✅ L26 | ✅ L52 |
 | XL-C5 frozen heads beat random (top − random) | ✅ 0.74 [0.72, 0.75] | ✅ 0.29 [0.28, 0.31] | ✅ 0.60 [0.57, 0.63] | ✅ 0.37 [0.35, 0.39] | ✅ 0.56 [0.53, 0.58] |
 | XL-C5b repair is item-specific (own − other working) | ✅ 2.73 [2.00, 3.53] | ✅ 0.43 [0.37, 0.50] | ✅ 0.61 [0.49, 0.74] | ✅ 0.34 [0.29, 0.38] | ✅ 0.69 [0.55, 0.83] |
+
+#### 70B addendum (separate block, not merged into the core 37/38)
+
+Frozen in [FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md) (`b44987b`, 28 Nov) from the 70B dev runs only, before any 70B test command; scored on 1 Dec 2026 with the unchanged frozen scorer v1.2.0 (`--set 70b`). **English core: 16 of 16. BX replication: 6 of 6.**
+
+| Claim | Llama 3.3 70B | Qwen2.5 72B |
+|:--|--|--|
+| C1 failing question fails selectively (working − failing) | ✅ 0.31 [0.27, 0.35] | ✅ 0.28 [0.24, 0.31] |
+| C2 role on the names (role coefficient) | ✅ 1.56 [1.43, 1.70] | ✅ 1.93 [1.81, 2.04] |
+| C3 read-out weaker on wrong items (C2 − C3) | ✅ 2.46 [2.22, 2.70] | ✅ 2.36 [2.19, 2.51] |
+| C4 handover at the frozen layer (first crossing) | ✅ L38 | ✅ L58 |
+| C5 frozen heads beat random (top − random) | ✅ 0.47 [0.45, 0.50] | ✅ 0.38 [0.35, 0.40] |
+| C6 “by” carries the failure (damage) | ✅ 0.89 [0.74, 1.03] | ✅ 0.84 [0.76, 0.94] |
+| C7 knows but answers wrong (agent share) | ✅ 0.85 [0.79, 0.91] | ✅ 0.99 [0.98, 1.00] |
+| C8 patient-question “by” damages (damage) | ✅ 0.96 [0.83, 1.09] | ✅ 1.04 [0.91, 1.20] |
+
+| Claim | Llama 3.3 70B | Qwen2.5 72B |
+|:--|--|--|
+| C2 role on the names (role coefficient) | ✅ 1.61 [1.46, 1.77] | ✅ 2.06 [1.91, 2.22] |
+| C3 read-out weaker on wrong items (C2 − C3) | ✅ 2.74 [2.34, 3.18] | ✅ 2.64 [2.36, 2.97] |
+| C5 frozen heads beat random (top − random) | ✅ 0.48 [0.46, 0.51] | ✅ 0.37 [0.35, 0.38] |
+
+C5 controls (frozen in FREEZE.md, scored as there): head outputs from another item's failing run give -0.20 (Llama) and -0.63 (Qwen2.5), a norm-matched random nudge -0.00 and -0.00; both are below the frozen .10 limit. FREEZE_70B §4 had flagged Llama's C4 as fragile (dev plateau just above .5); on test0 the first crossing is at the frozen layer 38. Scorer output: [`test0_70b_core.json`](results/confirmatory/test0_70b_core.json), [`test0_70b_bx-transitive.json`](results/confirmatory/test0_70b_bx-transitive.json).
 
 ### Notes on the confirmatory results
 
@@ -110,7 +133,7 @@ These shaped the frozen claims or extend them, but were not tested on held-out d
 
 ## 5. Ongoing
 
-- **70B-class extension.** Llama 3.3 70B (OTR-03, OTR-09) and Qwen2.5 72B (OTR-09) development runs exist; Qwen2.5 72B OTR-03 is not yet run. A separate freeze addendum is required before any test0 run ([plan](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/BIG_MODELS.md)).
+- **70B-class extension.** Test0 is scored (above, 16/16 and 6/6). Mechanism follow-ups on these models (OTR-16 mediation) are development only.
 - **Swedish.** Excluded until a native speaker completes the [check sheet](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/swedish_check_sheet.md).
 - **A normative Galician variant** (without the prepositional accusative), possibly as an exploratory run.
 - **Manuscript figures and intervals** for the development analyses.
