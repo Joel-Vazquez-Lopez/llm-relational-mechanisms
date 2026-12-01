@@ -31,7 +31,7 @@ python papers/order-to-role/analysis/build_results.py --results results --code .
 git diff --stat papers/order-to-role/results
 ```
 
-Run on `main`'s own `results/`, the script reproduces the committed tables, confirmatory output and manifest byte for byte; the supplement script does the same for its figures and tables. The `--results-commit` and `--code-commit` flags only label the manifest with the snapshots the committed outputs were built from. To rebuild from the original branches instead, use `git worktree add ../otr-results 25c6914e29473e4b1a1063600c48743f68b705c3` and pass `--results ../otr-results/results`.
+Run on `main`'s own `results/`, the script reproduces the committed tables, confirmatory output and manifest byte for byte (one exception: the current scorer is v1.2.0, so rebuilding changes only the `scorer_version` field of the four earlier test0 files, `test0_core`, `test0_bx-transitive`, `test0_es` and `test0_gl`, from 1.1.0 to 1.2.0, and their scores stay byte-identical); the supplement script does the same for its figures and tables. The `--results-commit` and `--code-commit` flags only label the manifest with the snapshots the committed outputs were built from. To rebuild from the original branches instead, use `git worktree add ../otr-results 25c6914e29473e4b1a1063600c48743f68b705c3` and pass `--results ../otr-results/results`.
 
 **What the script does:**
 
