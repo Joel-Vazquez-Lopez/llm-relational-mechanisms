@@ -25,8 +25,8 @@ The two papers share a scientific motivation, but have distinct experiments, hyp
 
 ## Supporting resources
 
-| [Scientific supplementary materials](supplementary/README.md) | [Research communications](communications/README.md) |
-|:--|:--|
-| Extended analyses, additional figures, controls and supporting evidence, indexed separately for each paper. | Approved presentations, posters, talks and research updates from across Model Linguistics. |
+| [Scientific supplementary materials](supplementary/README.md) | [Research communications](communications/README.md) | [Dataset: WIKI-ROLES](https://huggingface.co/datasets/Jovaz/wiki-roles) |
+|:--|:--|:--|
+| Extended analyses, additional figures, controls and supporting evidence, indexed separately for each paper. | Approved presentations, posters, talks and research updates from across Model Linguistics. | 7,923 Wikipedia sentences labelled with who did what to whom, active and passive. Released with Paper II on Hugging Face (CC BY-SA 4.0). |
 
 *Active research programme · Working manuscripts · Reproducible experiments and frozen evaluation protocols*
