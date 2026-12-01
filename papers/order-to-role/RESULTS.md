@@ -101,6 +101,10 @@ Ranking single attention heads by how much they repair the failing answer, on on
 
 **[test0]** The frozen heads beat random heads from the same layers in all five models (C5: top − random .36 to .75, all intervals above zero). phi-4 **fails C5** on its second frozen control. Replacing the heads' outputs with those from another item's failing run repaired .26 on its own, against a frozen limit of .10. This control turned out not to test item-specific content, so the Spanish/Galician addendum replaced it (C5b); [details](EVIDENCE.md#phi-4-c5).
 
+<p align="center"><img src="results/figures/fig8_head_repair.svg" alt="Dumbbell chart: for each of seven models, the frozen top-20 heads repair .39 to .80 of the failing answer on held-out names, random heads near zero; Spanish, Galician and BX repair sits close to the English value." width="75%"></p>
+
+*Held-out names (test0): frozen top-20 heads vs 20 random heads from the same layers; open markers = the same English heads on BX, Spanish and Galician test0. Source: [`results/confirmatory/`](results/confirmatory/).*
+
 **Are the heads also needed? (development, exploratory).** Mean-ablating the same top-20 heads in correctly answered questions removes 51–82% of the agent margin in phi-4, Gemma, Qwen3.8 and Granite, and 16% in OLMo, whose head scan started after its handover. Twenty random heads from the same layers remove none of it. Most answers still name the agent (65–100%), so the heads carry much of the read-out but not all of it ([Interventions §4](INTERVENTIONS.md#4-knockout-and-steering-otr-12)).
 
 ## 5. Stored correctly, retrieved wrongly
@@ -142,6 +146,10 @@ The 20 heads frozen on the English template sentences were applied, unchanged, t
 | Galician, test0 (secondary) | XL-C1–C5b × 5 | **30** | 0 | – |
 | 70B addendum, English core, test0 | C1–C8 × 2 models | **16** | 0 | – |
 | 70B addendum, BX replication, test0 | C2, C3, C5 × 2 | **6** | 0 | – |
+
+<p align="center"><img src="results/figures/fig7_heldout_forest.svg" alt="Small multiples, one per frozen claim: for all seven models the estimate and its 95% interval lie beyond the pass threshold, except phi-4 on C5, which fails a control." width="100%"></p>
+
+*Every frozen claim on held-out names (test0), seven models; dashed line = pass threshold. The 70B models are the separate addendum. Source: [`results/confirmatory/`](results/confirmatory/).*
 
 Scored with the frozen scorer `otr_freeze_score.py` v1.1.0 (2,000 family-bootstrap resamples, seed 2026) on the archived test0 outputs. No multiple-comparison correction is applied, as stated in the freeze. The 70B rows come from a separate addendum ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md), frozen 28 Nov from 70B dev runs only) and are scored with scorer v1.2.0 (`--set 70b`, 1 Dec); they are reported as their own block, not added to the core count. Full matrices with estimates and intervals: [Evidence ledger §1](EVIDENCE.md#1-confirmatory-results-test-set-0). Raw scorer output: [`results/confirmatory/`](results/confirmatory/). This scoring was produced for this page from the archived outputs, without rerunning any model or opening test sets 1–3.
 
