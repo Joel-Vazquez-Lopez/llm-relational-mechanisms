@@ -21,7 +21,18 @@ How the study measures an answer, and how it changes answers from inside the mod
 
 The artefact is not a uniform inflation of errors (OLMo-2-13B moves the other way). Since 16 November, behavioural claims use greedy generation with a bare-name instruction and a rule-based extractor ([`otr_generate_check.py`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/scripts/otr_generate_check.py)). The extractor credits the gold name in a bare answer, a frame or a full sentence, and counts ambiguous or empty replies as wrong. Mechanistic measures use the first-token logit margin, but only inside the bare-name prompt, where the first token is the name.
 
-**Prompt format (OTR-15).** Whether the generation effect survives other prompt layouts is tested in OTR-15. These results are exploratory and not part of the frozen claims.
+**Prompt format (OTR-15).** The failure is not a property of one prompt layout. The same development sentences were asked with both questions under six formats: the standard labelled prompt, no labels, a natural sentence ('In the sentence "…", …'), an added system message, two solved examples with ordinary questions (few-shot), and sampling (temperature 0.7) instead of greedy decoding. In every model and format the working question stays at .91 or above and the failing question stays clearly below it: the working − failing difference ranges from .18 (Granite) to .84 (phi-4), and all 30 intervals exclude zero. Few-shot examples help Qwen3.8 most (.37–.51 → .78) but do not remove the gap; phi-4 stays at .09–.26 in five of six formats.
+
+| Format | Gemma | Granite | Qwen3.8 | OLMo | phi-4 |
+|:--|--:|--:|--:|--:|--:|
+| labels (standard) | .67 (1.00) | .79 (.99) | .48 (.99) | .67 (.99) | .09 (.91) |
+| no labels | .49 (1.00) | .81 (.98) | .37 (.99) | .52 (.95) | .26 (.98) |
+| natural sentence | .56 (1.00) | .66 (.98) | .38 (1.00) | .27 (1.00) | .48 (.96) |
+| system message | .72 (1.00) | .77 (.98) | .46 (1.00) | .62 (1.00) | .18 (.96) |
+| few-shot | .72 (1.00) | .81 (1.00) | .78 (.99) | .57 (1.00) | .13 (.98) |
+| sampling | .66 (1.00) | .78 (.96) | .51 (.99) | .66 (.99) | .12 (.92) |
+
+*Failing question accuracy (working question in brackets), generation scoring, 128 items per cell; development, exploratory, not part of the frozen claims. Intervals and the paired difference per cell: [`prompt_formats_dev.csv`](results/tables/prompt_formats_dev.csv), built by [`analysis/extra_tables.py`](analysis/extra_tables.py).*
 
 ## 2. Answer-position repair (OTR-09)
 

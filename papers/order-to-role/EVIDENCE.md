@@ -127,7 +127,21 @@ These shaped the frozen claims or extend them, but were not tested on held-out d
 
 - **Order versus focus.** In the four main constructions the first-mentioned name is also the focused one, so the order coefficient cannot be split further.
 - **The end of the question carries part of the failure.** "by" is the main entry point, not the only one, and with a second working question Gemma's difference moves to "?" (development).
-- **Which questions fail, in general.** The study characterises one family of failing questions. A battery of natural wordings ("Who was Mary chased by?", "By whom was someone chased?") was running at the 24 November snapshot.
+- **Which questions fail, in general.** The study characterises one family of failing questions. The question battery (development, 25–26 Nov, 256 items per cell; [`battery_dev.csv`](results/tables/battery_dev.csv)) narrows it down. Naming the patient removes the failure: "Who was Mary chased by?" scores 1.00 in all five models, with the "by" still stranded. Fronting the preposition with the placeholder ("By whom was someone chased?") helps but does not remove it (.72–.96, against .10–.80 for the failing question). The active placeholder question "Who chased someone?" is near ceiling (.83–1.00). The failing ingredient is therefore the passive "someone … by" question with no named patient, not stranding as such; the Spanish and Galician questions point the same way ([Generality §3](TRANSFER.md#3-the-failure-appears-outside-the-templates)). Other unnamed-patient wordings were not tested.
+
+| Question | Gemma | Granite | Qwen3.8 | OLMo | phi-4 |
+|:--|--:|--:|--:|--:|--:|
+| Who was someone V-ed by? *(failing)* | .69 | .80 | .52 | .68 | .10 |
+| By whom was someone V-ed? | .93 | .96 | .72 | .76 | .74 |
+| Who was Mary V-ed by? | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| By whom was Mary V-ed? | .99 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Who V-ed someone? | 1.00 | .83 | .88 | .96 | .84 |
+| Who V-ed Mary? | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Who was the V-ing done by? *(working)* | 1.00 | .99 | .97 | 1.00 | .90 |
+| Who did John V? *(patient asked)* | 1.00 | .94 | 1.00 | 1.00 | 1.00 |
+| Who was V-ed by John? *(patient asked)* | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+*Generation accuracy; "Mary"/"John" stand for the item's own patient/agent. Family-bootstrap intervals in the CSV, built by [`analysis/extra_tables.py`](analysis/extra_tables.py).*
 - **BX `long_object_cleft` anomaly.** Several models score low on ordinary questions for this construction but high under the failing question. Raw outputs still need to be inspected before the construction is used.
 - **Qwen3.8's random-head baseline** is the highest among the models (.11 on held-out development items), and negative on several transfer sets.
 - **A complete native pathway.** Interventions show sufficiency under patching. Knockout (OTR-12, development) shows partial necessity: 51–82% of the agent margin is lost in four models (16% in OLMo), but most answers survive. Exclusivity is not tested.
