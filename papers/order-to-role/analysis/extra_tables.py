@@ -7,7 +7,8 @@ seed 2026, percentile 95% intervals. All three are dev-only and exploratory; non
                            generation accuracy per model x question wording, n = 256 each
   prompt_formats_dev.csv   OTR-15: failing vs working question under six prompt formats
                            (labels, nolabel, natural, system, fewshot, sampling), n = 128 per cell
-  wiki_verb_split_dev.csv  OTR-09 on WIKI-ROLES (real names): frozen top-20 head repair vs random heads,
+  wiki_verb_split_dev.csv  OTR-09 on WIKI-ROLES (real names): frozen English top-20 heads vs 20 random heads
+                           from the same layers, all items (the OTR-09 "transfer" block),
                            split into prototypical agent-patient verbs and the weak-agent verbs
                            (succeed, replace, join, meet, marry, follow, divorce, befriend)
 
@@ -138,9 +139,16 @@ def wiki_verb_split(res, wiki_file, used, k="20"):
         if not name or not os.path.exists(os.path.join(res, name)):
             continue
         used.append(name)
-        ce = json.load(open(os.path.join(res, name)))["circuit_eval"]["by_k"][k]
-        top = {x["item_id"]: x["repair"] for x in ce["top"]["items"]}
-        rnd = {x["item_id"]: x["repair"] for x in ce["random"]["items"]}
+        # "transfer" = the frozen English top-20 heads (ranked in the FREEZE.md OTR-09 file, checked below)
+        # against 20 random heads from the same layers. Not "circuit_eval", whose "top" heads are re-ranked
+        # on WIKI itself in runs with a head scan (Qwen3.8).
+        tr = json.load(open(os.path.join(res, name)))["transfer"]
+        frozen = B.FREEZE_FILES[slug]["otr09"]
+        if os.path.basename(tr["from"]) != frozen:
+            raise SystemExit(f"{name}: heads transferred from {tr['from']}, not the frozen {frozen}")
+        bk = tr["by_k"][k]
+        top = {x["item_id"]: x["repair"] for x in bk["all_items"]["items"]}
+        rnd = {x["item_id"]: x["repair"] for x in bk["random_same_layers"]["items"]}
         for group in ("all", "prototypical", "weak"):
             vt, vr, vd, n = {}, {}, {}, 0
             for i in sorted(set(top) & set(rnd)):

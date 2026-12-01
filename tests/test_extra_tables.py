@@ -38,8 +38,11 @@ def test_wiki_verb_split_uses_load_records_index(tmp_path):
     res.mkdir()
     items = lambda vals: [{"item_id": f"wiki:{a}:{i}:wiki_passive:real", "family_id": f"wiki:{a}:{i}", "repair": v}
                           for (a, i), v in zip([("10", 0), ("11", 1)], vals)]
-    run = {"circuit_eval": {"by_k": {"20": {"top": {"items": items([0.9, 0.5])},
-                                            "random": {"items": items([0.1, 0.0])}}}}}
+    frozen = m.B.FREEZE_FILES["microsoft__phi-4"]["otr09"]
+    run = {"transfer": {"from": f"results/{frozen}",
+                        "by_k": {"20": {"all_items": {"items": items([0.9, 0.5])},
+                                        "random_same_layers": {"items": items([0.1, 0.0])}}}},
+           "circuit_eval": {"by_k": {"20": {"top": {"items": items([0.0, 0.0])}}}}}  # re-ranked heads: ignored
     name = m.WIKI_RUNS["microsoft__phi-4"]
     (res / name).write_text(json.dumps(run))
     used = []
@@ -48,6 +51,11 @@ def test_wiki_verb_split_uses_load_records_index(tmp_path):
     assert rows["weak"]["top20_repair"] == 0.9 and rows["weak"]["n_items"] == 1
     assert rows["prototypical"]["top_minus_random"] == 0.5
     assert rows["all"]["n_items"] == 2
+
+    run["transfer"]["from"] = "results/otr09_other.json"
+    (res / name).write_text(json.dumps(run))
+    with __import__("pytest").raises(SystemExit):
+        m.wiki_verb_split(str(res), str(wf), [])
 
 
 def test_battery_and_formats_read_toy_files(tmp_path):
