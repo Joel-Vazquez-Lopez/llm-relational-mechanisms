@@ -153,7 +153,7 @@ def grid_figure(curves, path, kind):
 
 
 def fig_layer_order7(rows, path):
-    order = ["Gemma", "Qwen3.8", "Granite", "phi-4", "OLMo", "Llama 70B", "Qwen2.5 72B"]
+    order = ["Gemma", "Qwen3.8", "phi-4", "OLMo", "Granite", "Llama 70B", "Qwen2.5 72B"]
     rows = sorted(rows, key=lambda r: order.index(r["model"]))
     fig, ax = plt.subplots(figsize=(8.5, 4.9))
     n = len(rows)
@@ -201,7 +201,8 @@ def fig_behaviour_test0(out_dir, path, res="results", figsize=(9, 4.2), fs=10):
         acc = test0_accuracy(res, slug, rng)
         assert abs(acc["working"][0] - t["working"]) < 1e-9 and abs(acc["failing"][0] - t["failing"]) < 1e-9
         rows.append((B.SHORT[slug], t["working"], t["failing"], acc, is_big(slug)))
-    rows.sort(key=lambda r: (r[4], -r[2]))
+    fixed = ["Gemma", "Qwen3.8", "phi-4", "OLMo", "Granite", "Llama 70B", "Qwen2.5 72B"]
+    rows.sort(key=lambda r: fixed.index(r[0]))  # one fixed model order in every figure
     x = np.arange(len(rows)) + np.array([0.6 if r[4] else 0 for r in rows])
     fig, ax = plt.subplots(figsize=figsize)
     w = 0.36

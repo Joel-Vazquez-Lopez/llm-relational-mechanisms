@@ -2,17 +2,19 @@
 
 ## For the paper (PDF in `paper/`, ACL widths, 6–7.5 pt type)
 
-| Paper slot | File | What it shows | Data |
-|:--|:--|:--|:--|
-| Fig. 1 (full width) | `paper/fig0_schematic.pdf` | The account: role on the names → “by” sets what to fetch → handover heads read the names by role | none (a drawing; edit freely) |
-| Fig. 2 (column) | `paper/fig1b_failing_question_test0.pdf` | Working vs failing question on held-out names, seven models, 95% family-bootstrap intervals | test0 generation (C1) |
-| Fig. 3 (full width) | `paper/fig7_heldout_forest.pdf` | Every frozen claim on test0: estimate, interval and pass threshold per model | test0 scorer output |
-| Fig. 4 (full width) | `paper/fig3b_question_to_answer.pdf` | Whole-question swap, answer-position patch and “by” damage across depth, seven models | dev (OTR-13, OTR-14) |
-| Fig. 5 (column) | `paper/fig8_head_repair.pdf` | Frozen top-20 heads vs 20 random heads (C5), plus BX / Spanish / Galician | test0 |
+Every figure uses the same model order: Gemma, Qwen3.8, phi-4, OLMo, Granite, then the 70B addendum (Llama 70B, Qwen2.5 72B).
+
+| Paper slot | File | What it shows | Data | Caption must say |
+|:--|:--|:--|:--|:--|
+| Fig. 1 (full width) | `paper/fig0_schematic.pdf` | Working vs failing question on the same sentence: same role code on the names, “by” sets which role to fetch, ~20 heads read the names by role; patching turns Frank ✗ into Daniel ✓ | none (a drawing) | illustrative example |
+| Fig. 2 (full width) | `paper/fig2b_role_code_by_layer.pdf` | Role vs grammatical function vs order on the names across depth, seven models, role intervals | dev (OTR-03) | development data; confirmed on test0 by C2 |
+| Fig. 3 (full width) | `paper/fig7_heldout_forest.pdf` | Every frozen claim on held-out names: estimate, 95% interval, pass threshold | test0 scorer output | 70B models are a separate addendum; phi-4 C5 fails a control |
+| Fig. 4 (full width) | `paper/fig3b_question_to_answer.pdf` | Whole-question swap, answer-position patch and “by” damage across depth | dev (OTR-13, OTR-14) | development data; damage above 1 means the swap overshoots the gap (Granite, OLMo) |
+| Fig. 5 (column) | `paper/fig8_head_repair.pdf` | Frozen top-20 heads vs 20 random heads (C5), plus BX / Spanish / Galician | test0 | repair = share of the working–failing margin restored |
 
 ## Appendix
 
-`paper/fig2b_role_code_by_layer.pdf` (role / function / order across depth with role intervals), `paper/fig4b_layer_order.pdf` (frozen layers per model), the per-model pages in `per_model/`, `fig6_otr16_mediation.svg`, and the five-model web figures `fig1`–`fig5`.
+`paper/fig1b_failing_question_test0.pdf` (working vs failing accuracy on test0 with intervals; the drop itself is C1 in Fig. 3), `paper/fig4b_layer_order.pdf` (frozen layers per model), the per-model pages in `per_model/`, `fig6_otr16_mediation.svg`, and the five-model web figures `fig1`–`fig5`.
 
 ## Web versions (SVG, used by the hub pages)
 

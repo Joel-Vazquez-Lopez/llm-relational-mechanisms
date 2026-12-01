@@ -118,7 +118,7 @@ def fig_heads(out, path, paper=False):
     rows, extra = load_tables(out)
     fs = 7 if paper else 10
     fig, ax = plt.subplots(figsize=(3.15, 2.7) if paper else (8, 4.6))
-    order = sorted(ORDER, key=lambda m: (m in ("Llama 70B", "Qwen2.5 72B"), -rows[m]["C5"]["top"]))
+    order = ORDER  # one fixed model order in every figure
     for i, m in enumerate(order):
         y = len(order) - 1 - i - (0.6 if m in ("Llama 70B", "Qwen2.5 72B") else 0)
         c = rows[m]["C5"]
@@ -159,66 +159,79 @@ def fig_heads(out, path, paper=False):
 
 # ----------------------------------------------------------------------------- schematic
 def fig_schematic(path, paper=False):
-    fs = 5.8 if paper else 10.5
-    fig, ax = plt.subplots(figsize=(6.5, 2.4) if paper else (13, 5.0))
+    """Working vs failing question on the same sentence: same role code on the names, different
+    instruction at "by", so the handover heads fetch the agent in one run and the patient in the other."""
+    W, H = (6.5, 3.1) if paper else (13, 6.2)
+    fs = 6.0 if paper else 10.5
+    fig, ax = plt.subplots(figsize=(W, H))
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 40)
+    ax.set_ylim(0, 62)
     ax.axis("off")
+    cw = 0.56 * fs / 72 / (W / 100)            # width of one character in data units
+    TEAL_BG, ORANGE_BG, GREY_BG = "#D6EEEA", "#F6DDCF", "#ECE8E0"
 
-    def box(x, y, w, h, text, fc="white", ec=B.INK, tc=B.INK, bold=False, lw=1.0):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=1.2", fc=fc, ec=ec, lw=lw))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=tc,
-                weight="bold" if bold else "normal", linespacing=1.25)
+    def box(x, y, w, h, text, fc="white", ec="#C9C4BA", tc=B.INK, bold=False, lw=0.9, ha="center", size=None):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.2,rounding_size=0.9", fc=fc, ec=ec, lw=lw))
+        ax.text(x + w / 2 if ha == "center" else x + 1, y + h / 2, text, ha=ha, va="center",
+                fontsize=size or fs, color=tc, weight="bold" if bold else "normal", linespacing=1.25)
 
-    def arrow(x0, y0, x1, y1, col=B.INK, ls="-", rad=0.0):
-        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=9 if paper else 13,
-                                     color=col, lw=1.0, ls=ls, connectionstyle=f"arc3,rad={rad}"))
+    def arrow(p0, p1, col=B.INK, rad=0.0, ls="-", lw=1.0):
+        ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=7 if paper else 12, color=col, lw=lw,
+                                     ls=ls, connectionstyle=f"arc3,rad={rad}", shrinkA=1, shrinkB=1))
 
-    # tokens of one prompt
-    toks = [("Daniel", "agent"), ("watched", None), ("Frank", "patient"), (".", None),
-            ("Who", None), ("was", None), ("someone", None), ("watched", None), ("by", "by"), ("?", None),
-            ("→ answer", "ans")]
-    x = 2
-    pos = {}
-    for t, kind in toks:
-        w = 2.2 + 0.95 * len(t)
-        fc = {"agent": "#D6EEEA", "patient": "#F6DDCF", "by": "#ECE8E0", "ans": "#1F2430"}.get(kind, "white")
-        tc = "white" if kind == "ans" else B.INK
-        ec = {"agent": B.TEAL, "patient": B.ORANGE, "by": B.MUTED, "ans": B.INK}.get(kind, "#C9C4BA")
-        box(x, 3, w, 5, t, fc=fc, ec=ec, tc=tc, bold=kind in ("agent", "patient", "by", "ans"))
-        pos[t if t not in pos else t + "2"] = (x + w / 2, x, w)
-        x += w + 1.0
-    ax.text(pos["Daniel"][1], 9.6, "sentence", fontsize=fs - 1, color=B.MUTED)
-    ax.text(pos["Who"][1], 9.6, "question", fontsize=fs - 1, color=B.MUTED)
+    def strip(y, question, answer, good):
+        toks = [("Daniel", "agent"), ("watched", None), ("Frank", "patient"), (".", None)] + \
+               [(t, "by" if t == "by" else None) for t in question] + [("?", None)]
+        x, pos, h = 14, {}, 5.2
+        for t, kind in toks:
+            w = 1.8 + cw * len(t) * (1.12 if kind else 1.0)
+            fc = {"agent": TEAL_BG, "patient": ORANGE_BG, "by": GREY_BG}.get(kind, "white")
+            ec = {"agent": B.TEAL, "patient": B.ORANGE, "by": B.MUTED}.get(kind, "#C9C4BA")
+            box(x, y, w, h, t, fc=fc, ec=ec, bold=bool(kind))
+            pos.setdefault(t, (x + w / 2, x + w))
+            x += w + 0.8
+        ax_x = 86
+        box(ax_x, y - 0.4, 13, h + 0.8, f"{answer}  {'✓' if good else '✗'}", fc=B.TEAL if good else B.ORANGE,
+            ec=B.TEAL if good else B.ORANGE, tc="white", bold=True)
+        return pos, (ax_x, y + h / 2)
 
-    # stage 1: role on the names
-    cx = (pos["Daniel"][0] + pos["Frank"][0]) / 2
-    box(cx - 13, 15, 26, 7.5, "① role is bound to each name\n(agent / patient, not order or subject)",
-        fc="#F4F2EE", ec="#D8D3CA")
-    arrow(pos["Daniel"][0], 8.3, cx - 6, 14.8, col=B.TEAL)
-    arrow(pos["Frank"][0], 8.3, cx + 6, 14.8, col=B.ORANGE)
-    ax.text(cx, 24.3, "mid layers (28–60% depth)", ha="center", fontsize=fs - 1.5, color=B.MUTED)
+    # rows
+    yw, yf = 41, 9
+    ax.text(0, yw + 2.6, "working\nquestion", fontsize=fs, color=B.MUTED, va="center", linespacing=1.2)
+    ax.text(0, yf + 2.6, "failing\nquestion", fontsize=fs, color=B.ORANGE, va="center", linespacing=1.2)
+    pw, aw = strip(yw, ["Who", "was", "the", "watching", "done", "by"], "Daniel", True)
+    pf, af = strip(yf, ["Who", "was", "someone", "watched", "by"], "Frank", False)
 
-    # stage 2: "by" sets what to fetch
-    bx = pos["by"][0]
-    box(bx - 17, 15, 21, 7.5, "② “by” tells the answer\nwhich role to fetch", fc="#F4F2EE", ec="#D8D3CA")
-    arrow(bx, 8.3, bx, 14.8, col=B.MUTED)
-    ax.text(bx - 6.5, 24.3, "early–mid layers", ha="center", fontsize=fs - 1.5, color=B.MUTED)
+    # fetch arcs: names -> answer, above each strip
+    arrow((pw["Daniel"][0], yw + 5.6), (aw[0] + 1, aw[1] + 3.4), col=B.TEAL, rad=-0.18, lw=1.3)
+    arrow((pf["Frank"][0], yf + 5.6), (af[0] + 1, af[1] + 3.4), col=B.ORANGE, rad=-0.16, lw=1.3)
 
-    # stage 3: handover heads read the names
-    ax_ = pos["→ answer"][0]
-    box(ax_ - 12.5, 27.5, 25, 8.5, "③ at the handover, ~20 heads\nread the names by role", fc="#E8F3F1", ec=B.TEAL,
-        bold=False)
-    arrow(bx + 2, 22.9, ax_ - 6, 27.3, col=B.MUTED, rad=-0.15)
-    arrow(cx + 13.2, 21, ax_ - 11.2, 31.5, col=B.TEAL, rad=-0.12)
-    arrow(ax_, 27.3, ax_, 8.3, col=B.INK)
-    ax.text(ax_ + 13.1, 31.8, "40–85% depth", fontsize=fs - 1.5, color=B.MUTED, va="center")
+    # middle band: the three stages (depth note inside each box)
+    ym, bh = 23.5, 10.5
 
-    # failure note
-    if not paper:
-        ax.text(2, 38.8, "Failing question “Who was someone V-ed by?”: the names still carry the right roles, but the\n"
-                "read-out fetches the patient. Patching the heads, or the state of “by”, repairs the answer.",
-                ha="left", va="top", fontsize=fs - 0.5, color=B.ORANGE, style="italic", linespacing=1.3)
+    def stage(x, w, text, depth, fc="#F4F2EE", ec="#D8D3CA"):
+        ax.add_patch(FancyBboxPatch((x, ym), w, bh, boxstyle="round,pad=0.2,rounding_size=0.9", fc=fc, ec=ec, lw=0.9))
+        ax.text(x + w / 2, ym + bh * 0.62, text, ha="center", va="center", fontsize=fs, color=B.INK, linespacing=1.25)
+        ax.text(x + w / 2, ym + 1.5, depth, ha="center", va="center", fontsize=fs - 1.2, color=B.MUTED)
+
+    name_mid = (pw["Daniel"][0] + pw["Frank"][0]) / 2
+    stage(name_mid - 15, 30, "① same role code on the names\nin both runs (the sentence comes first)", "mid layers")
+    by_x = (pw["by"][0] + pf["by"][0]) / 2
+    stage(by_x - 11, 16, "② “by” sets which\nrole to fetch", "early–mid layers")
+    x3 = by_x + 7
+    stage(x3, 93 - x3, "③ ~20 heads read\nthe names by role", "handover (40–85% depth)", fc="#E8F3F1", ec=B.TEAL)
+    for x0 in (pw["Daniel"][0], pw["Frank"][0]):
+        arrow((x0, yw - 0.2), (name_mid + (x0 - name_mid) * 0.5, ym + bh + 0.2), col="#B9B4AA", lw=0.8)
+    for x0 in (pf["Daniel"][0], pf["Frank"][0]):
+        arrow((x0, yf + 5.4), (name_mid + (x0 - name_mid) * 0.5, ym - 0.2), col="#B9B4AA", lw=0.8)
+    arrow((pw["by"][0], yw - 0.2), (by_x - 1, ym + bh + 0.2), col=B.MUTED, lw=0.9)
+    arrow((pf["by"][0], yf + 5.4), (by_x - 1, ym - 0.2), col=B.MUTED, lw=0.9)
+
+    # repair: from the working run into the failing run
+    arrow((95.5, yw - 0.6), (95.5, yf + 6.0), col=B.INK, ls=(0, (3, 2)), lw=0.9)
+    ax.text(97.2, (yw + yf) / 2 + 2.5, "patch", fontsize=fs - 0.8, color=B.INK, rotation=90, va="center")
+    ax.text(50, 2.2, "Patching the 20 heads, or the state of “by”, from the working run into the failing run "
+            "turns  Frank ✗  into  Daniel ✓", ha="center", fontsize=fs - 0.3, color=B.INK, style="italic")
     fig.savefig(path, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
