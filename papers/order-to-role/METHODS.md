@@ -31,7 +31,7 @@ A subject cleft serves as a control, and two relative-clause constructions are h
 | BX (broad English) | `broad_stimuli.py` | New names and verbs, 18 transitive constructions, ditransitives, psych verbs | Development; transitive block also a frozen test0 replication |
 | Spanish, Galician (XL) | `multilingual_stimuli.py` v1.0.0 | Same name pairs and templates in two Romance languages | Development and a separate test0 addendum |
 | Universal Dependencies | `ud_stimuli.py` | 188 EWT/GUM sentences with two human participants, names substituted | Validation only |
-| WIKI-ROLES | `wiki_roles.py` v0.2 | Wikipedia sentences with two human participants (automatic parse plus two NER systems), real names or neutral replacements | Validation only |
+| WIKI-ROLES | `wiki_roles.py` v0.2; items on [Hugging Face](https://huggingface.co/datasets/Jovaz/wiki-roles) | 7,923 Wikipedia sentences with two human participants (automatic parse plus two NER systems), real names or neutral replacements | Validation only |
 | Swedish | `swedish_stimuli.py` | Additional language | Excluded until native-speaker check |
 
 Eleven of the 48 BX names were dropped for non-Gemma tokenizers because they are not single tokens there (recorded in the result files).
