@@ -2,7 +2,7 @@
 
 # How the study developed
 
-From the first behavioural test on 13 November to the frozen held-out evaluation on 26 November. Each stage records what was tried, what was learned and what changed as a result, including the hypotheses that failed. Commit hashes refer to [`order-to-role/stimuli`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/order-to-role/stimuli). Results are on [`order-to-role/results-dev`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/order-to-role/results-dev).
+From the first behavioural test on 13 November to the frozen held-out evaluation on 26 November. Each stage records what was tried, what was learned and what changed as a result, including the hypotheses that failed. Commit hashes refer to the former `order-to-role/stimuli` branch, whose history is part of `main`. The result files are in [`results/`](../../results/) on `main`, and the WIKI-ROLES item set is on [Hugging Face](https://huggingface.co/datasets/Jovaz/wiki-roles).
 
 ## Origins (late October to 12 November)
 

@@ -41,5 +41,5 @@ A dash in the Result column means the run exists but is not summarised on these 
 | [`broad_stimuli.py`](../../src/relational_lab/experiments/broad_stimuli.py) | BX: transitive, ditransitive, psych |
 | [`multilingual_stimuli.py`](../../src/relational_lab/experiments/multilingual_stimuli.py) | Spanish, Galician |
 | [`ud_stimuli.py`](../../src/relational_lab/experiments/ud_stimuli.py), [`ud_extract_natural.py`](../../scripts/ud_extract_natural.py) | Universal Dependencies sentences |
-| [`wiki_roles.py`](../../src/relational_lab/experiments/wiki_roles.py), [`wiki_extract_roles.py`](../../scripts/wiki_extract_roles.py) | WIKI-ROLES |
+| [`wiki_roles.py`](../../src/relational_lab/experiments/wiki_roles.py), [`wiki_extract_roles.py`](../../scripts/wiki_extract_roles.py) | WIKI-ROLES (items: [`Jovaz/wiki-roles`](https://huggingface.co/datasets/Jovaz/wiki-roles)) |
 | [`swedish_stimuli.py`](../../src/relational_lab/experiments/swedish_stimuli.py) | Swedish (not yet native-checked) |
