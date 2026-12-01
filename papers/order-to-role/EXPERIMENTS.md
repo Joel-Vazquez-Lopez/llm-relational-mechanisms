@@ -22,6 +22,7 @@ Each OTR experiment, the question it answers, its evidence status and where its 
 | OTR-13 | Which question token carries the failure? | Development; frozen "by" layers | "by" ([Layers §2](LAYERS.md#2-stage-two-the-question-and-the-word-by-otr-13-otr-14)) | [otr13](../../scripts/otr13_question_words.py) |
 | OTR-14 | When are question and names read; how do the curves relate? | Development (pipeline exploratory); **C6, C8 [test0]** | Question-to-answer handover ([Layers §3](LAYERS.md#3-stage-three-the-handover-to-the-answer-position-otr-09-otr-14)) | [otr14](../../scripts/otr14_layer_pipeline.py) |
 | OTR-15 | Does the generation effect survive prompt-format changes? | Development | Exploratory | [otr15](../../scripts/otr15_prompt_robustness.py) |
+| OTR-16 | Does the "by" effect pass through the 20 frozen heads (mediation)? | Development | Exploratory | [otr16](../../scripts/otr16_by_to_heads.py) |
 
 A dash in the Result column means the run exists but is not summarised on these pages.
 
