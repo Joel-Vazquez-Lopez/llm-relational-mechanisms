@@ -28,7 +28,7 @@ Across the four constructions the three properties are exactly uncorrelated.
 ## What we found
 
 1. **Roles live on the names.** Moving one name's hidden state into another sentence shifts the answer by that name's thematic role (C2). The role signal peaks mid-network (28–58% of depth in the five core models); grammatical function is near zero or negative. → [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role)
-2. **A question can fetch the wrong role from a correct store.** *"Who was someone V-ed by?"* makes models name the patient (C1), although the names' hidden states are identical to a working run. The failure enters at "by", and on wrong items the role read-out is reversed in five of seven models (C3). Naming the patient removes it, six prompt formats keep it, and Spanish and Galician fail without stranding. → [Results §5](RESULTS.md#5-stored-correctly-retrieved-wrongly), [question battery](EVIDENCE.md#4-inconclusive-or-open), [prompt formats](INTERVENTIONS.md#1-measuring-the-answer)
+2. **A question can fetch the wrong role from a correct store.** *"Who was someone V-ed by?"* makes models name the patient (C1), although the names' hidden states are identical to a working run. The failure enters at "by", and on wrong items the role read-out is reversed in five of seven models (C3). Yet in the five models where it is claimed, the model still names the agent when it continues "Someone was V-ed by" (C7). Naming the patient removes it, six prompt formats keep it, and Spanish and Galician fail without stranding. → [Results §5](RESULTS.md#5-stored-correctly-retrieved-wrongly), [question battery](EVIDENCE.md#4-inconclusive-or-open), [prompt formats](INTERVENTIONS.md#1-measuring-the-answer)
 3. **About 20 attention heads carry the read-out, and they transfer.** On held-out names the frozen top-20 heads repair .39–.80 of the failing answer, random heads .05 or less (C5). The same English-chosen heads repair new verbs, Spanish, Galician, Universal Dependencies and Wikipedia sentences. This is a candidate computational account supported by interventions, not an established description; head identities are model-specific. → [Results §3–4](RESULTS.md#3-from-storage-to-answer-the-layer-pipeline), [Generality](TRANSFER.md)
 
 Claims C1–C8: [definitions](../../docs/order_to_role/FREEZE.md), [summary](EVIDENCE.md#1-confirmatory-results-test-set-0).
@@ -68,7 +68,7 @@ Test set 0 only; counts are claims passed of claims made (C7 is not claimed for 
 | 8 | [Experiment map](EXPERIMENTS.md) | OTR-01 to OTR-16 and the stimulus generators |
 | 9 | [Manuscript map](PAPER_MAP.md) | Section and figure plan of the working manuscript |
 | 10 | [Reproduce](REPRODUCE.md) | Rebuilding every table and figure, and re-scoring the frozen evaluation |
-| 11 | [Integration](INTEGRATION.md) | Where the code and results live now, and how the code, results and dataset were consolidated on `main` |
+| 11 | [Integration](INTEGRATION.md) | Where the code, results and dataset live, and how they were consolidated on `main` |
 | 12 | **[Supplementary materials](supplementary/README.md)** | Full test0 statistics, linguistic controls, extended layer and head analyses, model cards, multilingual evidence, method details, historical packages |
 
 ## Models and scope
