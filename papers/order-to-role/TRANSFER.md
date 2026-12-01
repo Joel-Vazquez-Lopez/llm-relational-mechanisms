@@ -52,14 +52,9 @@ The ditransitive ("Who was someone given the book by?") and psych blocks fail un
 
 WIKI-ROLES keeps the real names of each sentence and adds a copy with neutral replacement names. The two versions agree on accuracy (above), the handover layer (identical in Gemma, Granite and phi-4) and head repair (within .08). The effect therefore does not come from what the model knows about specific real people. This does not rule out that pretraining exposure to similar sentences contributes.
 
-## 5. Larger models (exploratory)
+## 5. Larger models
 
-| Model | Layers | Handover | Top-20 heads vs random (held-out dev) | Role peak |
-|:--|--:|--:|:--|:--|
-| Llama 3.3 70B Instruct | 80 | 38 (.48) | .47 vs .00 | layer 34: role 1.61 > order 0.56 > function 0.16 |
-| Qwen2.5 72B Instruct | 80 | 58 (.73) | .44 vs .00 | not yet run |
-
-A model family not in the core set (Llama) shows the same picture: a mid-network role code larger than order and function, a handover, and a small set of repairing heads. Neither model is frozen or tested.
+Llama 3.3 70B and Qwen2.5 72B were frozen separately ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md)) and tested once on test0: **16 of 16** claims and **6 of 6** on the BX replication pass ([Results §8](RESULTS.md#8-larger-models), [Evidence §1](EVIDENCE.md#70b-addendum-separate-block-not-merged-into-the-core-3738)). Their transfer to Spanish, Galician, UD and WIKI-ROLES has not been run.
 
 ## 6. Limitations of the generality evidence
 
