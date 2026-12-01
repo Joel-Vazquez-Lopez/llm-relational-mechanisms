@@ -6,7 +6,7 @@
 
 *Working title: "Thematic roles live on the names: how language models represent who did what" (provisional).*
 
-**Status, 27 November 2026.** Development work is complete for five open models. Eight claims were frozen on 26 November and tested once on held-out names: **37 of 38 checks pass** in English, **15 of 15** on a broader English replication, **29 of 30** in Spanish and **30 of 30** in Galician ([scorecards](EVIDENCE.md#1-confirmatory-results-test-set-0)). A 70B-class extension is in exploratory development. Manuscript in preparation.
+**Status, 1 December 2026.** Development work is complete for five open models. Eight claims were frozen on 26 November and tested once on held-out names: **37 of 38 checks pass** in English, **15 of 15** on a broader English replication, **29 of 30** in Spanish and **30 of 30** in Galician ([scorecards](EVIDENCE.md#1-confirmatory-results-test-set-0)). Two 70B-class models (Llama 3.3 70B, Qwen2.5 72B) were then frozen separately and tested once: **16 of 16** and **6 of 6** on the replication ([70B addendum](EVIDENCE.md#70b-addendum-separate-block-not-merged-into-the-core-3738)). Manuscript in preparation.
 
 > **Dataset · WIKI-ROLES.** We release 7,923 natural English Wikipedia sentences in which one named person acts on another, each labelled with agent, patient, verb and voice (5,887 active, 2,036 passive). It is the natural-text validation set used here (no held-out split). In a random hand-checked sample, agent and patient were correct in 191 of 191 released items.
 >
@@ -74,7 +74,7 @@ Failing question: *"Who was someone V-ed by?"*; working question: *"Who was the 
 
 ## Models and scope
 
-Five instruction-tuned open models of 14–32B parameters passed a behavioural inclusion gate fixed on development data: **Gemma 4 31B-it, Qwen3.8-27B, phi-4, OLMo-3.1-32B-Instruct and Granite-4.2-30B**. Llama-3.3-70B-Instruct and Qwen2.5-72B-Instruct are an exploratory extension. Earlier pretrained-model experiments in the [historical record](../../investigations/pretrained_llms/README.md) motivated this study, but they are not part of its evidence.
+Five instruction-tuned open models of 14–32B parameters passed a behavioural inclusion gate fixed on development data: **Gemma 4 31B-it, Qwen3.8-27B, phi-4, OLMo-3.1-32B-Instruct and Granite-4.2-30B**. Llama-3.3-70B-Instruct and Qwen2.5-72B-Instruct were added under a separate freeze ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md)) and are reported as their own block. Earlier pretrained-model experiments in the [historical record](../../investigations/pretrained_llms/README.md) motivated this study, but they are not part of its evidence.
 
 ## Where things live
 
