@@ -12,12 +12,12 @@ seed 2026, percentile 95% intervals. All three are dev-only and exploratory; non
                            split into prototypical agent-patient verbs and the weak-agent verbs
                            (succeed, replace, join, meet, marry, follow, divorce, befriend)
 
-The verb split needs the WIKI-ROLES records file (results/wiki_roles_v2_en.jsonl), which is not tracked in
-git (Wikipedia licence). Pass it with --wiki-file; without it the third table is skipped and the other two
+The verb split needs the WIKI-ROLES item set, published separately on Hugging Face (Jovaz/wiki-roles,
+data/wiki_roles_v0.2.jsonl). Pass it with --wiki-file; without it the third table is skipped and the other two
 are still written. Input sha256s go to extra_tables_inputs.json next to the tables.
 
   python papers/order-to-role/analysis/extra_tables.py --results results \\
-      --out papers/order-to-role/results/tables [--wiki-file results/wiki_roles_v2_en.jsonl]
+      --out papers/order-to-role/results/tables [--wiki-file data/wiki-roles/data/wiki_roles_v0.2.jsonl]
 """
 from __future__ import annotations
 
@@ -181,7 +181,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="papers/order-to-role/results/tables")
-    ap.add_argument("--wiki-file", default=None, help="results/wiki_roles_v2_en.jsonl (untracked); omit to skip")
+    ap.add_argument("--wiki-file", default=None, help="WIKI-ROLES jsonl (download: hf download Jovaz/wiki-roles ...); omit to skip")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     used, written = [], {}
