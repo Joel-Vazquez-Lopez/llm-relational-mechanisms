@@ -6,7 +6,7 @@ This is the **raw** output archive: JSON, PNG and Slurm logs from historical `ml
 
 - **For paper-facing citations, use curated outputs:** Paper II → [`papers/order-to-role/results/`](../papers/order-to-role/results/) and its `MANIFEST.json`; Paper I → the reports linked from [`papers/learning-relations/`](../papers/learning-relations/).
 - The [Paper II archive inventory and checksums](../papers/order-to-role/archive/README.md) document the **458 files specific to the historical `order-to-role/results-dev` branch** (and one superseded version); they are not a full manifest of all 1,437 tracked files here.
-- Four Wikipedia-derived WIKI-ROLES item sets/check sheets are deliberately excluded from tracked Git pending licensing and archival clearance.
+- WIKI-ROLES sentences are not tracked here. The v0.2 item set is published on Hugging Face as [`Jovaz/wiki-roles`](https://huggingface.co/datasets/Jovaz/wiki-roles) (CC BY-SA 4.0); the OTR-09 WIKI result files here contain no sentence text.
 - When multiple runs share a name prefix, use the exact run selected in the relevant manifest rather than assuming the latest timestamp is canonical.
 
 ## Default policy for new outputs

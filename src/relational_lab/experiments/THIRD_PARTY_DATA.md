@@ -13,6 +13,10 @@ This file holds 188 sentences, with tokens, argument spans and verb forms, used 
 
 The OTR-09 UD result files in `results/` (`otr09_*_dev_ud-en_*.json`) contain no sentence text, only aggregate repair values.
 
-## Not in the repository: WIKI-ROLES
+## Published separately: WIKI-ROLES
 
-The WIKI-ROLES item sets (English Wikipedia sentences, dump 20231101.en, CC BY-SA 4.0) are kept out of Git until their licensing in the repository is decided. They are preserved in the Order-to-Role results archive (`papers/order-to-role/archive/`). They can be rebuilt with `scripts/wiki_download.sh` and `scripts/wiki_extract_roles.py`.
+The WIKI-ROLES item set (English Wikipedia sentences, dump 20231101.en) is published as its own dataset on Hugging Face: [`Jovaz/wiki-roles`](https://huggingface.co/datasets/Jovaz/wiki-roles), under CC BY-SA 4.0, the licence of the source text. Each item keeps its article title and ID for attribution. The dataset card describes how it was built, the manual validation and the known limitations.
+
+The released file (v0.2, 7,923 items) is the item set the OTR-09 runs used: `wiki_roles_v2_en.jsonl` after `load_records()` drops the 222 sentences cut after an initial (loader 0.2.1), with an `id` field added. Loaded with `wiki_roles.load_records()`, it gives byte-identical experiment items, with real and with neutral names.
+
+The sentence text stays out of this repository. The set can be rebuilt with `scripts/wiki_download.sh` and `scripts/wiki_extract_roles.py`. The earlier v0.1 set was superseded and is not released.

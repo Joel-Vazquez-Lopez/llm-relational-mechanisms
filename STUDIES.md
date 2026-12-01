@@ -46,7 +46,7 @@ The 24 November manuscript draft (25 November state snapshot) organizes the inve
 
 **[Paper architecture](papers/order-to-role/PAPER_MAP.md)** · **[Transfer and generality](papers/order-to-role/TRANSFER.md)** · **[Validation status](papers/order-to-role/EVIDENCE.md)**
 
-**Where the work lives on `main`:** [OTR scripts](scripts/) · [Stimulus generators](src/relational_lab/experiments/) · [Frozen protocols](docs/order_to_role/FREEZE.md) · [Curated results](papers/order-to-role/results/) · [November review package](docs/order_to_role/review_2026-11/README.md) · [Results-branch snapshot (provenance)](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/25c6914e29473e4b1a1063600c48743f68b705c3/results)
+**Where the work lives on `main`:** [OTR scripts](scripts/) · [Stimulus generators](src/relational_lab/experiments/) · [Frozen protocols](docs/order_to_role/FREEZE.md) · [Curated results](papers/order-to-role/results/) · [November review package](docs/order_to_role/review_2026-11/README.md) · [Raw result files](results/) · [WIKI-ROLES dataset](https://huggingface.co/datasets/Jovaz/wiki-roles)
 
 ---
 

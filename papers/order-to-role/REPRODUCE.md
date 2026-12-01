@@ -16,7 +16,8 @@ Everything is on `main`.
 |:--|:--|
 | OTR scripts, generators, frozen protocols, scorer, tests | `scripts/`, `src/relational_lab/`, `docs/order_to_role/`, `tests/`. Merged from `order-to-role/stimuli` @ `9c43792` with its history (PR #19); byte-identical to that snapshot apart from the relocated handoff note |
 | Development, test0 and 70B result files | `results/`. PR #12 brought the outputs up to 21 November, and PR #25 imported the remaining authors' outputs from `order-to-role/results-dev` @ `25c6914`, except four files of Wikipedia text |
-| The complete results-dev record, Wikipedia item sets included | The inventory and verified archive-building instructions in [`archive/README.md`](archive/README.md), including the four excluded Wikipedia files; external deposit remains pending |
+| WIKI-ROLES item set (Wikipedia text) | Published separately on Hugging Face: [`Jovaz/wiki-roles`](https://huggingface.co/datasets/Jovaz/wiki-roles) (v0.2, CC BY-SA 4.0). See [§4](#wiki-roles) |
+| History of the results-dev branch | The inventory and checksums in [`archive/README.md`](archive/README.md) |
 | This section's tables, figures and scorer output | `papers/order-to-role/results/` and `papers/order-to-role/supplementary/` |
 
 The pinned links to `9c43792` throughout these pages stay valid, and every linked file is byte-identical on `main`.
@@ -31,7 +32,7 @@ python papers/order-to-role/analysis/build_results.py --results results --code .
 git diff --stat papers/order-to-role/results
 ```
 
-Run on `main`'s own `results/`, the script reproduces the committed tables, confirmatory output and manifest byte for byte (one exception: the current scorer is v1.2.0, so rebuilding changes only the `scorer_version` field of the four earlier test0 files, `test0_core`, `test0_bx-transitive`, `test0_es` and `test0_gl`, from 1.1.0 to 1.2.0, and their scores stay byte-identical); the supplement script does the same for its figures and tables. The `--results-commit` and `--code-commit` flags only label the manifest with the snapshots the committed outputs were built from. To rebuild from the original branches instead, use `git worktree add ../otr-results 25c6914e29473e4b1a1063600c48743f68b705c3` and pass `--results ../otr-results/results`.
+Run on `main`'s own `results/`, the script reproduces the committed tables, confirmatory output and manifest byte for byte (one exception: the current scorer is v1.2.0, so rebuilding changes only the `scorer_version` field of the four earlier test0 files, `test0_core`, `test0_bx-transitive`, `test0_es` and `test0_gl`, from 1.1.0 to 1.2.0, and their scores stay byte-identical); the supplement script does the same for its figures and tables. The `--results-commit` and `--code-commit` flags only label the manifest with the snapshots the committed outputs were built from.
 
 **What the script does:**
 
@@ -73,6 +74,16 @@ PYTHONPATH=src python -m pytest -q tests
 This is CI's *lightweight* job: 147 passed, 61 skipped, 0 failed. The skipped tests need PyTorch. CI's *scientific CPU validation* job also installs CPU PyTorch, Transformers, Tokenizers, Accelerate and matplotlib, and runs the same suite on tiny random models with the Hugging Face hub offline: 214 passed, 3 skipped (spaCy parser), 0 failed (see `.github/workflows/ci.yml`).
 
 ## 4. Rerunning experiments
+
+<a id="wiki-roles"></a>**WIKI-ROLES input.** The OTR-09 WIKI runs need the item set, which is published separately. Download it and pass it with `--wiki-file`:
+
+```bash
+python -m pip install -U huggingface_hub
+hf download Jovaz/wiki-roles data/wiki_roles_v0.2.jsonl --repo-type dataset --local-dir data/wiki-roles
+python scripts/otr09_answer_patching.py --model <model> --stimuli wiki-en --wiki-file data/wiki-roles/data/wiki_roles_v0.2.jsonl --wiki-names real   # or neutral
+```
+
+The file gives the same items as the original `wiki_roles_v2_en.jsonl` (see [`THIRD_PARTY_DATA.md`](../../src/relational_lab/experiments/THIRD_PARTY_DATA.md)). SHA-256: `df3540202dc90e62581ef6c586e46052891ac57a6391989df1242f8a618c2f66`.
 
 Each experiment is a script in `scripts/` (see the [experiment map](EXPERIMENTS.md)) with a matching Slurm job in `scripts/slurm/`. One-time cluster setup is `scripts/slurm/setup_pelle.sh`. Every result file records:
 

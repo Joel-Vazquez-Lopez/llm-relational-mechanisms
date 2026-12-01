@@ -50,7 +50,7 @@ The ditransitive ("Who was someone given the book by?") and psych blocks fail un
 
 ## 4. Real versus neutral names
 
-WIKI-ROLES keeps the real names of each sentence and adds a copy with neutral replacement names. The two versions agree on accuracy (above), the handover layer (identical in Gemma, Granite and phi-4) and head repair (within .08). The effect therefore does not come from what the model knows about specific real people. This does not rule out that pretraining exposure to similar sentences contributes.
+WIKI-ROLES ([dataset](https://huggingface.co/datasets/Jovaz/wiki-roles)) keeps the real names of each sentence and adds a copy with neutral replacement names. The two versions agree on accuracy (above), the handover layer (identical in Gemma, Granite and phi-4) and head repair (within .08). The effect therefore does not come from what the model knows about specific real people. This does not rule out that pretraining exposure to similar sentences contributes.
 
 ## 5. Larger models
 
@@ -60,7 +60,7 @@ Llama 3.3 70B and Qwen2.5 72B were frozen separately ([FREEZE_70B.md](../../docs
 
 - **Natural-text sets have no held-out split.** They were used for validation after development, and the heads were not re-selected on them.
 - **UD sentences have names substituted** for the original participants.
-- **WIKI-ROLES labels come from automatic parsing and named-entity recognition.** A manual check sheet exists ([`wiki_check_sheet.py`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/scripts/wiki_check_sheet.py)), but not every label is human-verified.
+- **WIKI-ROLES labels come from automatic parsing and named-entity recognition.** A random sample of 200 items was checked by hand ([`wiki_check_sheet.py`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/scripts/wiki_check_sheet.py)); of the 191 in the released set, agent and patient were correct in 191 (author rater; an LLM second rater agreed on every role). The rest are not human-verified. Details are on the [dataset card](https://huggingface.co/datasets/Jovaz/wiki-roles).
 - **Spanish and Galician were checked by one native speaker, who is an author.** Galician items use a widespread but non-normative prepositional accusative; Spanish phrasing is sometimes formal.
 - **Grammatical function is also positive in Spanish and Galician**, so the clean English role-over-function separation does not carry over unchanged. XL-C2 tests role > 0 only.
 - **A transferred head ranking is within one model.** Head identities are not shared across architectures.
