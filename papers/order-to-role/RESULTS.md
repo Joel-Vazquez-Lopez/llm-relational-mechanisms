@@ -174,3 +174,17 @@ Two 70B-class models from two further labs were added under their own freeze ([F
 - **One family of failing questions.** We locate where it enters ("by", the end of the question), but do not give a general account of which questions fail.
 
 See the [evidence ledger](EVIDENCE.md) for all failed, inconclusive, dropped and ongoing analyses.
+
+## Development summary
+
+Moved from the Paper II front page on 1 December 2026; the front page now shows the held-out (test0) values.
+
+| Model | Failing / working question, dev | Role coefficient at role layer, dev [95% CI] | Handover layer | 20 frozen heads vs 20 random, held-out dev | Test set 0: English · BX · Spanish · Galician |
+|:--|:--|:--|:--|:--|:--|
+| Gemma 4 31B | 69% / 100% | 1.08 [0.92, 1.21] | 40 of 60 | .82 vs .05 | 8/8 · 3/3 · 5/6 · 6/6 |
+| Qwen3.8 27B | 52% / 97% | 0.58 [0.54, 0.62] | 54 of 64 | .36 vs .11 | 8/8 · 3/3 · 6/6 · 6/6 |
+| phi-4 14B | 11% / 89% | 0.59 [0.53, 0.65] | 22 of 40 | .75 vs .05 | 6/7 · 3/3 · 6/6 · 6/6 |
+| OLMo 3.1 32B | 68% / 100% | 0.53 [0.46, 0.58] | 26 of 64 | .42 vs .00 | 7/7 · 3/3 · 6/6 · 6/6 |
+| Granite 4.2 30B | 80% / 99% | 0.75 [0.64, 0.84] | 52 of 64 | .50 vs .01 | 8/8 · 3/3 · 6/6 · 6/6 |
+
+Failing question: *"Who was someone V-ed by?"*; working question: *"Who was the V-ing done by?"* (generation, "Reply with one name only."). Test-set counts are claims passed out of claims made (C7 is not claimed for phi-4 or OLMo). The two failures are phi-4 C5 (its control heads also repair, .26 against a .10 limit) and Gemma Spanish C3 (CI [−0.01, 0.23]); both are kept and explained in the [evidence ledger](EVIDENCE.md#notes-on-the-confirmatory-results). Sources: [`behaviour_dev.csv`](results/tables/behaviour_dev.csv), [`role_code_dev.csv`](results/tables/role_code_dev.csv), [`layers_and_heads_dev.csv`](results/tables/layers_and_heads_dev.csv), [`confirmatory_test0.csv`](results/tables/confirmatory_test0.csv).
