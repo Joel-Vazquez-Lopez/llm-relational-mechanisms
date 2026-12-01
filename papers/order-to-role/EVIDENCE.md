@@ -100,6 +100,7 @@ These shaped the frozen claims or extend them, but were not tested on held-out d
 |:--|:--|:--|
 | Role is the largest transplant coefficient in all five models; order/focus carries a smaller signal in Gemma, phi-4 and Granite | OTR-03 core and BX | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
 | Psych verbs: the code follows the experiencer, not the subject | OTR-03 BX psych (results log) | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
+| The "by" effect passes mainly through the frozen heads in Gemma and phi-4 (about .8), half in OLMo; not interpretable in Qwen3.8 (no single-layer "by" effect at its frozen layer) | OTR-16 (dev, 1 Dec) | [Results §5](RESULTS.md#5-stored-correctly-retrieved-wrongly) |
 | Same layer order in every model: role and "by" peaks before the handover | OTR-03, OTR-13, OTR-09, OTR-14 | [Layers](LAYERS.md) |
 | Whole-question swap stops repairing exactly where answer-position patching starts | OTR-14 | [Layers](LAYERS.md) |
 | Heads frozen on templates repair BX, UD and Wikipedia sentences; 13–19 of 20 overlap with freshly ranked heads | OTR-09 transfer | [Generality](TRANSFER.md) |
@@ -136,7 +137,7 @@ These shaped the frozen claims or extend them, but were not tested on held-out d
 - **70B-class extension.** Test0 is scored (above, 16/16 and 6/6). Mechanism follow-ups on these models (OTR-16 mediation) are development only.
 - **Swedish.** Excluded until a native speaker completes the [check sheet](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/swedish_check_sheet.md).
 - **A normative Galician variant** (without the prepositional accusative), possibly as an exploratory run.
-- **Manuscript figures and intervals** for the development analyses.
+- **Development intervals.** Added 1 Dec by [`analysis/dev_intervals.py`](analysis/dev_intervals.py): behaviour, OTR-03 role/function/order (core and BX) with a bootstrap interval for the role-peak layer, and OTR-16. Still without intervals, because the archived files keep only means: OTR-09 head repair and the handover layer, OTR-13 "by" damage (a rerun with per-item output would be needed).
 - **Test sets 1–3 remain unopened.**
 
 ## 6. Corrections and disclosures
