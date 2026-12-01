@@ -8,7 +8,7 @@
 
 **Status, 27 November 2026.** Development work is complete for five open models. Eight claims were frozen on 26 November and tested once on held-out names: **37 of 38 checks pass** in English, **15 of 15** on a broader English replication, **29 of 30** in Spanish and **30 of 30** in Galician ([scorecards](EVIDENCE.md#1-confirmatory-results-test-set-0)). A 70B-class extension is in exploratory development. Manuscript in preparation.
 
-> **Dataset · WIKI-ROLES.** We release 7,923 natural English Wikipedia sentences in which one named person acts on another, each labelled with agent, patient, verb and voice (5,887 active, 2,036 passive). It is the natural-text test set used here, checked by hand on a 200-item sample (all roles correct).
+> **Dataset · WIKI-ROLES.** We release 7,923 natural English Wikipedia sentences in which one named person acts on another, each labelled with agent, patient, verb and voice (5,887 active, 2,036 passive). It is the natural-text validation set used here (no held-out split). In a random hand-checked sample, agent and patient were correct in 191 of 191 released items.
 >
 > **Get it:** [huggingface.co/datasets/Jovaz/wiki-roles](https://huggingface.co/datasets/Jovaz/wiki-roles) · CC BY-SA 4.0 · `load_dataset("Jovaz/wiki-roles", split="test")` · [how it is used](TRANSFER.md) · [rerunning on it](REPRODUCE.md#wiki-roles)
 
