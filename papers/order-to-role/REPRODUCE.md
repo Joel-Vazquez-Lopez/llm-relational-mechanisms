@@ -49,6 +49,17 @@ Identical inputs give identical tables. Figures can differ in font rendering onl
 - BX, Spanish, Galician and UD use the single development run per model.
 - WIKI-ROLES uses the earliest v0.2 run that includes the full head scan.
 
+### Extra development tables
+
+`analysis/extra_tables.py` writes three exploratory tables that `build_results.py` does not: the question battery (`battery_dev.csv`), OTR-15 prompt formats (`prompt_formats_dev.csv`) and the WIKI-ROLES verb split (`wiki_verb_split_dev.csv`), with family-bootstrap intervals (2,000 resamples, seed 2026). Input checksums go to `extra_tables_inputs.json`; `MANIFEST.json` is not touched.
+
+```bash
+python papers/order-to-role/analysis/extra_tables.py --results results --out papers/order-to-role/results/tables \
+    --wiki-file results/wiki_roles_v2_en.jsonl   # optional; this file is not in git (Wikipedia licence)
+```
+
+Without `--wiki-file` the verb-split table is left as it is and the other two are rebuilt. Battery files are the 25–26 Nov runs (latest per model and question); OTR-15 is the single development run per model; the WIKI runs are named in the script.
+
 ### Supplementary materials
 
 `supplementary/analysis/build_supplement.py` rebuilds every supplementary figure and table from the same two inputs, and reads the confirmatory output above. Commands and file-selection rules are in [S6 · Methods and reproducibility](supplementary/S6-methods.md#rebuild).
