@@ -99,6 +99,7 @@ These shaped the frozen claims or extend them, but were not tested on held-out d
 | Finding | Evidence | Where |
 |:--|:--|:--|
 | Role is the largest transplant coefficient in all five models; order/focus carries a smaller signal in Gemma, phi-4 and Granite | OTR-03 core and BX | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
+| The role effect sits on name positions whose preceding text determines the role: about 0 on first names, largest on second names after the verb, clear on second names before the verb in clefts | C2 slot audit (re-analysis of dev OTR-03, 3 Dec) | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
 | Psych verbs: the code follows the experiencer, not the subject | OTR-03 BX psych (results log) | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
 | The "by" effect passes mainly through the frozen heads in Gemma and phi-4 (about .8), half in OLMo; not interpretable in Qwen3.8 (no single-layer "by" effect at its frozen layer) | OTR-16 (dev, 1 Dec) | [Results §5](RESULTS.md#5-stored-correctly-retrieved-wrongly) |
 | Same layer order in every model: role and "by" peaks before the handover | OTR-03, OTR-13, OTR-09, OTR-14 | [Layers](LAYERS.md) |

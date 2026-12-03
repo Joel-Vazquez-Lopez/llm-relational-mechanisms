@@ -57,6 +57,25 @@ At the frozen role layer (development peak), coefficients in logits of the name'
 - **The validity check is exactly zero in every model and layer.** Transplants from active and passive sources share their left context. In this check the role slope must vanish, and it does.
 - **Held-out confirmation:** role > 0 and role > function in all five models (C2) **[test0]**, and on the BX replication **[test0]**.
 
+**Where the role effect comes from (development, exploratory).** The transplanted state is the hidden state at the donor name's last sub-token, so it reflects only the text up to that name. Breaking C2 down by donor position (re-analysis of the same runs, no new models, no test data) shows that the effect sits where the preceding text has already determined the role. With mention position and subjecthood held fixed, agent donors minus patient donors:
+
+| Model | 1st name, subject (same prefix) | 1st name, non-subject (after "by") | 2nd name, non-subject (after the verb) | 2nd name, subject (before the verb) |
+|:--|--:|--:|--:|--:|
+| Gemma 4 31B | 0.00 | 0.30 | 2.88 | 1.15 |
+| Qwen3.8 27B | 0.00 | 0.18 | 1.65 | 0.48 |
+| phi-4 14B | 0.00 | 0.14 | 1.61 | 0.63 |
+| OLMo 3.1 32B | 0.00 | 0.03 | 1.57 | 0.51 |
+| Granite 4.2 30B | 0.00 | 0.21 | 1.71 | 1.08 |
+
+- **First names carry almost no role information** (within-slot role coefficient 0.02–0.15). Active and passive first names share every token up to the patched one, and their difference is exactly zero, as it must be.
+- **Second names carry most of it** (1.04–2.02), including before the verb when the cleft or *by*-frame fixes the role (last column, subjecthood held fixed).
+- The same pattern holds on BX, which uses the same four constructions with new names and verbs.
+- So the supported claim is that **name positions carry role information once the context has determined it**, not that every name carries its role. A full-state transplant shows that the state carries information that identifies the role; whether that is a single, isolated role variable is the question of OTR-17.
+
+<p align="center"><img src="results/figures/fig9_c2_slot_audit.svg" alt="Grouped bars per model for four role contrasts: same-prefix first names at zero, first names after 'by' small, second names after the verb largest, second names before the verb clearly positive." width="80%"></p>
+
+*Family-bootstrap intervals, 2,000 resamples. Source: [`c2_slot_audit_dev.csv`](results/tables/c2_slot_audit_dev.csv), script [`analysis/c2_slot_audit.py`](analysis/c2_slot_audit.py).*
+
 **Thematic rather than subject (development).** Psych verbs separate thematic role from subjecthood ("Mia fears the storm" vs "The storm frightens Mia"). The development log reports a stimulus–experiencer coefficient of +0.65 to +1.01 in the fear class, where the experiencer is the subject, in all five models ([results log, 20 Nov](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/state_2026-11-25/results_log.md)). This is transcribed from the log, not recomputed by this page's script. It is exploratory.
 
 ## 3. From storage to answer: the layer pipeline
