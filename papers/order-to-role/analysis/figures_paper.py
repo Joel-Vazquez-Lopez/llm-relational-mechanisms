@@ -106,7 +106,7 @@ def fig_forest(out, path, paper=False):
            color=B.MUTED, va="top", linespacing=1.4)
     k.text(0, 0.42, "dashed line: pass threshold (lower bound\nof the interval must lie beyond it)",
            fontsize=fs - 1, color=B.MUTED, va="top", linespacing=1.4)
-    k.text(0, 0.14, "Held-out names (test0), frozen claims.\nBelow the thin line: 70B addendum.",
+    k.text(0, 0.14, "Held-out name pairs (test0), frozen claims.\nBelow the thin line: 70B addendum.",
            fontsize=fs - 1, color=B.MUTED, va="top", linespacing=1.4)
     fig.tight_layout(w_pad=0.6, h_pad=1.0)
     fig.savefig(path, bbox_inches="tight", facecolor="white")
@@ -139,7 +139,7 @@ def fig_heads(out, path, paper=False):
     ax.grid(axis="x", color=B.GRID)
     ax.set_axisbelow(True)
     ax.tick_params(length=0, labelsize=fs - 1)
-    ax.set_xlabel("Share of the failing answer repaired (test0, held-out names)", fontsize=fs - 1, color=B.MUTED)
+    ax.set_xlabel("Share of the failing answer repaired (test0, held-out name pairs)", fontsize=fs - 1, color=B.MUTED)
     ax.scatter([], [], s=30, color=B.TEAL, label="frozen top-20 heads, English")
     ax.scatter([], [], s=26, color=B.LIGHT, label="20 random heads, same layers")
     ax.scatter([], [], s=30, color=B.ORANGE, label="phi-4: repairs, but fails a C5 control")

@@ -5,7 +5,7 @@ Uses build_results.py's own readers and styles unchanged; it only adds the two 7
 frozen settings and draws figures sized for seven models. Nothing is re-chosen here: layers are the
 frozen ones from FREEZE.md §4 and FREEZE_70B.md §2.
 
-  figures/fig1b_failing_question_test0.svg   behaviour on held-out names (test0 C1), all seven models
+  figures/fig1b_failing_question_test0.svg   behaviour on held-out name pairs (test0 C1), all seven models
   figures/fig2b_role_code_by_layer.svg       OTR-03 role / function / order across depth (dev)
   figures/fig3b_question_to_answer.svg       OTR-14 swaps and OTR-13 "by" across depth (dev)
   figures/fig4b_layer_order.svg              role peak, "by" peak and handover per model
@@ -190,7 +190,7 @@ def fig_layer_order7(rows, path):
 
 
 def fig_behaviour_test0(out_dir, path, res="results", figsize=(9, 4.2), fs=10):
-    """Held-out names (test0): generation accuracy under the working and the failing question (C1),
+    """Held-out name pairs (test0): generation accuracy under the working and the failing question (C1),
     with 95% family-bootstrap intervals per condition."""
     core = json.load(open(os.path.join(out_dir, "confirmatory", "test0_core.json")))["table"]
     big = json.load(open(os.path.join(out_dir, "confirmatory", "test0_70b_core.json")))["table"]
@@ -223,7 +223,7 @@ def fig_behaviour_test0(out_dir, path, res="results", figsize=(9, 4.2), fs=10):
                   rotation_mode="anchor", fontsize=fs if fs < 9 else None)
     ax.set_ylim(0, 112)
     ax.set_yticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
-    ax.set_ylabel("Agent named (held-out names, test0)")
+    ax.set_ylabel("Agent named (held-out name pairs, test0)")
     ax.spines["left"].set_visible(False)
     ax.tick_params(length=0)
     ax.grid(axis="y", color=B.GRID)
