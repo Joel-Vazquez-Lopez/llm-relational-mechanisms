@@ -25,6 +25,7 @@ generalisation to held-out name pairs, not independent evidence of a mechanism. 
 orthogonal in general; their cosine is reported. Test sets 1-3 are never touched.
 
     python scripts/otr18_role_geometry.py --model google/gemma-4-31B-it --chat-template --layer 28
+    python scripts/otr18_role_geometry.py --model google/gemma-4-31B-it --chat-template --layers 9,18,28,36,45
 """
 from __future__ import annotations
 
@@ -46,7 +47,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from relational_lab.experiments.splits import SPLITS, in_split  # noqa: E402
 
-OTR18_VERSION = "1.0.1"
+OTR18_VERSION = "1.1.0"
 
 
 def _otr17():
@@ -107,7 +108,9 @@ def edit_record(h1, h2, p1, p2, g):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--model", required=True)
-    p.add_argument("--layer", type=int, required=True, help="the frozen role layer")
+    g_ = p.add_mutually_exclusive_group(required=True)
+    g_.add_argument("--layer", type=int, help="one layer (the frozen role layer); writes otr18_*.json")
+    g_.add_argument("--layers", help="comma-separated layers (progression across depth); writes otr18ml_*.json")
     p.add_argument("--instruction", default="Reply with one name only.")
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--chat-template", action="store_true")
@@ -137,8 +140,9 @@ def main(argv=None):
     tok = load_tokenizer(args.model)
     model, _device = load_for_run(args.model, dtype=getattr(torch, args.dtype), device_map=args.device_map)
     blocks = decoder_layers(model)
-    if not 0 <= args.layer < len(blocks):
-        raise SystemExit(f"--layer must be in 0..{len(blocks) - 1}")
+    layers = [args.layer] if args.layers is None else [int(x) for x in args.layers.split(",") if x.strip()]
+    if not layers or min(layers) < 0 or max(layers) >= len(blocks) or len(set(layers)) != len(layers):
+        raise SystemExit(f"layers must be distinct values in 0..{len(blocks) - 1}")
     emb_dev = model.get_input_embeddings().weight.device
 
     # ---- materials and fit/eval split: identical to OTR-17
@@ -181,31 +185,32 @@ def main(argv=None):
 
     pad = tok.pad_token_id if tok.pad_token_id is not None else (tok.eos_token_id or 0)
 
-    # ---- capture name states at the one layer
-    states = None  # allocated from the first captured batch (some configs, e.g. Gemma 4, nest hidden_size)
+    # ---- capture name states at the requested layer(s), one forward pass per batch
+    states = {}  # layer -> [n_keys, 2, D], allocated from the first batch (Gemma 4 nests hidden_size)
     t0 = time.time()
     for s in range(0, len(cap_keys), args.batch_size):
         bk = cap_keys[s:s + args.batch_size]
         its = [cap_item[k] for k in bk]
         ids, mask, _lens, offs = encode_batch(tok, [with_instr(i) for i in its], pad, args.chat_template)
         pos = [[token_index(offs[r], *its[r].span(sl)) for sl in SLOTS] for r in range(len(its))]
-        grab = {}
-
-        def hook(_m, _i, out):
-            h = _hidden(out)
-            rows = torch.arange(len(pos), device=h.device)
-            grab["h"] = torch.stack([h[rows, torch.tensor([q[j] for q in pos], device=h.device)]
-                                     for j in range(2)], 1).float().cpu().numpy()
-
-        hd = blocks[args.layer].register_forward_hook(hook)
+        grab, hds = {}, []
+        for li in layers:
+            def hook(_m, _i, out, li=li):
+                h = _hidden(out)
+                rows = torch.arange(len(pos), device=h.device)
+                grab[li] = torch.stack([h[rows, torch.tensor([q[j] for q in pos], device=h.device)]
+                                        for j in range(2)], 1).float().cpu().numpy()
+            hds.append(blocks[li].register_forward_hook(hook))
         try:
             with torch.no_grad():
                 model(input_ids=ids.to(emb_dev), attention_mask=mask.to(emb_dev))
         finally:
-            hd.remove()
-        if states is None:
-            states = np.zeros((len(cap_keys), 2, grab["h"].shape[-1]), np.float32)
-        states[s:s + len(bk)] = grab["h"]
+            for hd in hds:
+                hd.remove()
+        for li in layers:
+            if li not in states:
+                states[li] = np.zeros((len(cap_keys), 2, grab[li].shape[-1]), np.float32)
+            states[li][s:s + len(bk)] = grab[li]
     t_capture = time.time() - t0
     kidx = {k: i for i, k in enumerate(cap_keys)}
 
@@ -215,52 +220,59 @@ def main(argv=None):
 
     fit_keys = [k for k in keys if is_fit[k]]
     ev_keys = [k for k in keys if not is_fit[k]]
-    Xf = np.concatenate([states[[kidx[k] for k in fit_keys], j] for j in range(2)])
-    rf = [labels(k, j) for j in range(2) for k in fit_keys]
-    lf = [k[2] for j in range(2) for k in fit_keys]
-    g = geometry(Xf, rf, lf, list(ors.NAMES))
 
-    Xe = np.concatenate([states[[kidx[k] for k in ev_keys], j] for j in range(2)])
-    re_ = [labels(k, j) for j in range(2) for k in ev_keys]
-    check = O17.readout(Xe, re_, g["r"], Xf, rf)  # must reproduce OTR-17's readout at this layer
+    def at_layer(st):
+        Xf = np.concatenate([st[[kidx[k] for k in fit_keys], j] for j in range(2)])
+        rf = [labels(k, j) for j in range(2) for k in fit_keys]
+        lf = [k[2] for j in range(2) for k in fit_keys]
+        g = geometry(Xf, rf, lf, list(ors.NAMES))
+        Xe = np.concatenate([st[[kidx[k] for k in ev_keys], j] for j in range(2)])
+        re_ = [labels(k, j) for j in range(2) for k in ev_keys]
+        check = O17.readout(Xe, re_, g["r"], Xf, rf)  # must reproduce OTR-17's readout at this layer
+        point_rows, edit_rows = [], []
+        for k in keys:
+            it = by_key[k]["agent"]
+            for j in range(2):
+                role, order, func, name = labels(k, j)
+                point_rows.append({"family_id": it.family_id, "construction": k[3], "lemma": k[2], "slot": SLOTS[j],
+                                   "name": name, "role": role, "order": order, "function": func,
+                                   "set": "fit" if is_fit[k] else "eval", **coords(st[kidx[k], j], g)})
+            if not is_fit[k]:
+                h1, h2 = st[kidx[k], 0], st[kidx[k], 1]
+                p1, p2 = st[kidx[partner[k]], 0], st[kidx[partner[k]], 1]
+                edit_rows.append({"family_id": it.family_id, "construction": k[3], "lemma": k[2],
+                                  **edit_record(h1, h2, p1, p2, g)})
+        return {"cosines": {c: g[c] for c in ("cos_role_order", "cos_role_function", "cos_order_function")},
+                "readout_check": check, "points": point_rows, "edits": edit_rows}
 
-    point_rows, edit_rows = [], []
-    for k in keys:
-        it = by_key[k]["agent"]
-        for j in range(2):
-            h = states[kidx[k], j]
-            role, order, func, name = labels(k, j)
-            point_rows.append({"family_id": it.family_id, "construction": k[3], "lemma": k[2], "slot": SLOTS[j],
-                               "name": name, "role": role, "order": order, "function": func,
-                               "set": "fit" if is_fit[k] else "eval", **coords(h, g)})
-        if not is_fit[k]:
-            h1, h2 = states[kidx[k], 0], states[kidx[k], 1]
-            p1, p2 = states[kidx[partner[k]], 0], states[kidx[partner[k]], 1]
-            edit_rows.append({"family_id": it.family_id, "construction": k[3], "lemma": k[2],
-                              **edit_record(h1, h2, p1, p2, g)})
+    by_layer = {li: at_layer(states[li]) for li in layers}
 
     try:
         sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     except OSError:
         sha = None
-    out = {"experiment": "OTR-18 role geometry", "otr18_version": OTR18_VERSION, "status": "exploratory",
-           "model": args.model, "dtype": args.dtype, "split": args.split, "seed": args.seed, "layer": args.layer,
-           "chat_template": args.chat_template, "instruction": args.instruction,
-           "n_sentences": len(keys), "n_fit_families": len(fit_fams), "n_eval_families": len(fams) - len(fit_fams),
-           "fit_families": sorted(fit_fams),
-           "cosines": {k: g[k] for k in ("cos_role_order", "cos_role_function", "cos_order_function")},
-           "readout_check": check,
-           "coordinate_definition": "p_x = h . x_hat - midpoint of the fit states' class means along x_hat; "
-                                    "p_order_perp uses the part of o_hat orthogonal to r_hat",
-           "capture_seconds": round(t_capture, 1), "script_sha256": sha,
-           "versions": {"python": platform.python_version(), "torch": torch.__version__,
-                        "transformers": transformers.__version__},
-           "points": point_rows, "edits": edit_rows}
+    meta = {"experiment": "OTR-18 role geometry", "otr18_version": OTR18_VERSION, "status": "exploratory",
+            "model": args.model, "dtype": args.dtype, "split": args.split, "seed": args.seed,
+            "chat_template": args.chat_template, "instruction": args.instruction,
+            "n_sentences": len(keys), "n_fit_families": len(fit_fams), "n_eval_families": len(fams) - len(fit_fams),
+            "fit_families": sorted(fit_fams), "n_layers": len(blocks),
+            "coordinate_definition": "p_x = h . x_hat - midpoint of the fit states' class means along x_hat; "
+                                     "p_order_perp uses the part of o_hat orthogonal to r_hat; axes refitted per layer",
+            "capture_seconds": round(t_capture, 1), "script_sha256": sha,
+            "versions": {"python": platform.python_version(), "torch": torch.__version__,
+                         "transformers": transformers.__version__}}
     args.out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%S")
-    path = args.out_dir / f"otr18_{args.model.replace('/', '__')}_{args.split}_{stamp}.json"
+    slug = args.model.replace("/", "__")
+    if args.layers is None:  # single-layer format, unchanged from 1.0.x
+        out = {**meta, "layer": args.layer, **by_layer[args.layer]}
+        path = args.out_dir / f"otr18_{slug}_{args.split}_{stamp}.json"
+    else:
+        out = {**meta, "layers": layers, "by_layer": {str(li): v for li, v in by_layer.items()}}
+        path = args.out_dir / f"otr18ml_{slug}_{args.split}_{stamp}.json"
     path.write_text(json.dumps(out))
-    print(f"wrote {path}  (capture {t_capture:.0f}s, readout role!=order {check['accuracy_role_ne_order']:.3f})")
+    ro = ", ".join(f"L{li} {by_layer[li]['readout_check']['accuracy_role_ne_order']:.3f}" for li in layers)
+    print(f"wrote {path}  (capture {t_capture:.0f}s; readout role!=order: {ro})")
 
 
 if __name__ == "__main__":

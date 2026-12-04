@@ -106,4 +106,28 @@ def test_submit_script_uses_frozen_role_layers():
 def test_state_buffer_not_sized_from_config():
     """Gemma 4 nests hidden_size in a text config; the buffer must be sized from the captured states."""
     src = (ROOT / "scripts" / "otr18_role_geometry.py").read_text()
-    assert "config.hidden_size" not in src and 'grab["h"].shape[-1]' in src
+    assert "config.hidden_size" not in src and "grab[li].shape[-1]" in src
+
+
+def test_multilayer_matches_single_layer(monkeypatch, tmp_path):
+    """--layers writes one block per layer; each block equals the single-layer run at that layer."""
+    pytest.importorskip("transformers")
+    from test_logit_lens import _tiny
+    _tiny(monkeypatch)
+    common = ["--model", "tiny", "--dtype", "float32", "--max-sentences", "48", "--batch-size", "8"]
+    _mod().main(common + ["--layers", "0,1,2", "--out-dir", str(tmp_path / "ml")])
+    _mod().main(common + ["--layer", "1", "--out-dir", str(tmp_path / "one")])
+    ml = json.loads(next((tmp_path / "ml").glob("otr18ml_*.json")).read_text())
+    one = json.loads(next((tmp_path / "one").glob("otr18_*.json")).read_text())
+    assert ml["layers"] == [0, 1, 2] and set(ml["by_layer"]) == {"0", "1", "2"}
+    b = ml["by_layer"]["1"]
+    assert b["readout_check"] == one["readout_check"] and b["cosines"] == pytest.approx(one["cosines"])
+    assert [p["p_role"] for p in b["points"]] == pytest.approx([p["p_role"] for p in one["points"]], abs=1e-5)
+
+
+def test_multilayer_submit_uses_otr17_layers():
+    import re
+    pat = r'^\s*"([^|"]+)\|[^|]*\|([0-9,]+)\|'
+    a = re.findall(pat, (ROOT / "scripts/slurm/otr18ml_dev_submit.sh").read_text(), re.M)
+    b = re.findall(pat, (ROOT / "scripts/slurm/otr17_dev_submit.sh").read_text(), re.M)
+    assert a == b and len(a) == 7
