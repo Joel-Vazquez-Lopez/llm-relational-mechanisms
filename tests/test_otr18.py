@@ -100,3 +100,10 @@ def test_submit_script_uses_frozen_role_layers():
     assert len(rows) == 7
     for model, layer in rows:
         assert int(layer) == S.ALL_FROZEN[model]["role"], model
+
+
+
+def test_state_buffer_not_sized_from_config():
+    """Gemma 4 nests hidden_size in a text config; the buffer must be sized from the captured states."""
+    src = (ROOT / "scripts" / "otr18_role_geometry.py").read_text()
+    assert "config.hidden_size" not in src and 'grab["h"].shape[-1]' in src

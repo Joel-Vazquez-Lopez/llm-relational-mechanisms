@@ -46,7 +46,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from relational_lab.experiments.splits import SPLITS, in_split  # noqa: E402
 
-OTR18_VERSION = "1.0.0"
+OTR18_VERSION = "1.0.1"
 
 
 def _otr17():
@@ -182,7 +182,7 @@ def main(argv=None):
     pad = tok.pad_token_id if tok.pad_token_id is not None else (tok.eos_token_id or 0)
 
     # ---- capture name states at the one layer
-    states = np.zeros((len(cap_keys), 2, model.config.hidden_size), np.float32)
+    states = None  # allocated from the first captured batch (some configs, e.g. Gemma 4, nest hidden_size)
     t0 = time.time()
     for s in range(0, len(cap_keys), args.batch_size):
         bk = cap_keys[s:s + args.batch_size]
@@ -203,6 +203,8 @@ def main(argv=None):
                 model(input_ids=ids.to(emb_dev), attention_mask=mask.to(emb_dev))
         finally:
             hd.remove()
+        if states is None:
+            states = np.zeros((len(cap_keys), 2, grab["h"].shape[-1]), np.float32)
         states[s:s + len(bk)] = grab["h"]
     t_capture = time.time() - t0
     kidx = {k: i for i, k in enumerate(cap_keys)}
