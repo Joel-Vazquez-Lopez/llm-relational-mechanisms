@@ -95,6 +95,16 @@ def analyse(fs_dir, one_dir, split, seed=S.SEED):
                      fs1_diff=est, fs1_lo=lo, fs1_hi=hi, fs1_items=n, fs1_families=nf,
                      fs1_verdict="PASS" if lo > 0 else "no gain")
             r["fs1_matches_prediction"] = (r["prediction"] == "none") or (r["fs1_verdict"] == r["prediction"])
+            # Secondary, NOT frozen: credit replies that state the relation ("<patient> ... was ... by <agent>"),
+            # which the frozen extractor can mark ambiguous (e.g. "Alice was someone who was tickled by Daniel").
+            adj = [(S.family_of(i), float(bool(A[i]["correct"]) or statement_form(A[i]["output"], i))
+                    - float(bool(B[i]["correct"]))) for i in ids]
+            es, (ls, hs), _, _ = S.item_mean_test(adj, np.random.default_rng(seed))
+            r.update(sens_full=float(np.mean([bool(A[i]["correct"]) or statement_form(A[i]["output"], i) for i in ids])),
+                     sens_diff=es, sens_lo=ls, sens_hi=hs,
+                     n_ambiguous=sum(A[i].get("kind") == "ambiguous" for i in ids),
+                     n_ambiguous_statement=sum(A[i].get("kind") == "ambiguous" and statement_form(A[i]["output"], i)
+                                               for i in ids))
             st = [(S.family_of(i), float(statement_form(A[i]["output"], i))) for i in A]
             e2, (l2, h2), n2, _ = S.item_mean_test(st, np.random.default_rng(seed))
             r.update(fs2_statement_share=e2, fs2_lo=l2, fs2_hi=h2, fs2_items=n2)
@@ -113,13 +123,15 @@ def analyse(fs_dir, one_dir, split, seed=S.SEED):
 
 def latex(table, path):
     short = lambda m: m.split("/")[-1]  # noqa: E731
-    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
-             r"Model & One name & Full sentence & Difference [CI] & Statement form & Working (full) \\", r"\midrule"]
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r"Model & One name & Full sentence & Difference [CI] & Crediting statements [CI] & Statement form & Working (full) \\",
+             r"\midrule"]
     for r in table:
         if "fs1_diff" not in r:
             continue
         lines.append(f"{short(r['model'])} & {r['fs1_one']:.2f} & {r['fs1_full']:.2f} & "
-                     f"{r['fs1_diff']:.2f} [{r['fs1_lo']:.2f}, {r['fs1_hi']:.2f}] & {r['fs2_statement_share']:.2f} & "
+                     f"{r['fs1_diff']:.2f} [{r['fs1_lo']:.2f}, {r['fs1_hi']:.2f}] & "
+                     f"{r['sens_diff']:.2f} [{r['sens_lo']:.2f}, {r['sens_hi']:.2f}] & {r['fs2_statement_share']:.2f} & "
                      f"{r.get('fs3_working_full', float('nan')):.2f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     Path(path).write_text("\n".join(lines) + "\n")
