@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""OTR-17 figure: a single role direction moves the answer where word order misleads (exploratory, dev).
+"""OTR-17 figure: a single role direction moves the answer, mainly in passives and clefts (exploratory, dev).
 
 For each model, at its frozen role layer, the mean movement of the answer margin toward the other name
 (logits; -delta) under three edits of both name states, evaluated on held-out name-pair families:
@@ -92,7 +92,7 @@ def plot(rows, path_base):
     axes[0].set_yticks(ys, ORDER_MODELS, color=INK)
     axes[0].text(0.98, 1.0, "first name is the agent", transform=axes[0].transAxes,
                  ha="right", va="bottom", fontsize=7.5, color=MUTED)
-    axes[1].text(0.98, 1.0, "word order misleads", transform=axes[1].transAxes,
+    axes[1].text(0.98, 1.0, "agent marked by the construction", transform=axes[1].transAxes,
                  ha="right", va="bottom", fontsize=7.5, color=MUTED)
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (REF, ROLE, ORDER)]
     fig.legend(handles, [e[1] for e in EDITS], loc="lower center", ncol=3, frameon=False, fontsize=8.5,
