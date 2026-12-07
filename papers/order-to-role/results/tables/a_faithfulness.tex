@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Removed & \multicolumn{3}{c}{Top-20 kept} & Random \\
+\cmidrule(lr){3-5}
+Model & by ablation & Working & Patient & Gap & kept \\
+\midrule
+Gemma & 0.99 & 0.84 & 0.87 & 0.79 & 0.02 \\
+Qwen3.8 & 0.22 & (3.03) & (2.75) & (2.37) & -0.05 \\
+phi-4 & 0.94 & 1.07 & 1.43 & 1.19 & 0.01 \\
+OLMo & 0.33 & (1.84) & (2.18) & (1.28) & 0.07 \\
+Granite & 0.95 & 1.10 & 1.01 & 0.96 & 0.07 \\
+Llama 70B & 0.78 & 0.94 & 1.03 & 0.74 & 0.02 \\
+Qwen2.5 72B & 1.01 & 0.19 & 0.27 & 0.23 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Faithfulness of the frozen top-20 heads (exploratory, development data). At the answer position, every head from the first frozen-head layer to the last layer is mean-ablated except the kept ones. \emph{Removed}: share of the working-question margin lost when all of them are ablated. Faithfulness $=(M_\text{kept}-M_\text{none})/(M_\text{full}-M_\text{none})$ for the working and patient questions and the working--failing gap; values above 1 mean the kept heads give a larger margin than the full model. Random: the largest value for 20 random heads over the four measures. Parentheses: ablating all heads removes less than half of the margin, so the ratio is unstable. Qwen3.8 has full attention only in every fourth layer, so its scope contains five layers.}
+\label{tab:faithfulness}
+\end{table}
