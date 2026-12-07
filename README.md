@@ -15,8 +15,8 @@ For example, *"Anna praised Ben"* and *"Ben was praised by Anna"* describe the s
 
 | **01 · Research history** | **02 · Paper I** | **03 · Paper II** |
 |:--|:--|:--|
-| **[Historical Development](investigations/README.md)** | **[Relational Learning in Transformers](papers/learning-relations/README.md)** | **[Order-to-Role](papers/order-to-role/README.md)** |
-| How the original investigation evolved: experiments, discoveries, failed hypotheses and the emergence of the two paper directions. | How relational abilities emerge during training, why learning trajectories diverge across seeds, and why event selection can succeed while participant-role binding remains unlearned. | How pretrained language models encode thematic roles and retrieve them across layers, constructions, languages and natural text.<br><br>*Seven models · claims confirmed on held-out names (core 37/38, 70B 16/16) · WIKI-ROLES dataset released* |
+| **[Historical Development](investigations/README.md)** | **[Relational Learning in Transformers](papers/learning-relations/README.md)** | **[Representing Roles, Retrieving Participants](papers/order-to-role/README.md)** |
+| How the original investigation evolved: experiments, discoveries, failed hypotheses and the emergence of the two paper directions. | How relational abilities emerge during training, why learning trajectories diverge across seeds, and why event selection can succeed while participant-role binding remains unlearned. | How language models carry who did what on the names, and how a question can still retrieve the wrong participant: order, subject and agent, across layers, heads, languages and natural text.<br><br>*Seven models · claims confirmed on held-out name pairs (core 37/38, 70B 16/16, full-sentence 5/5) · WIKI-ROLES dataset released* |
 | Research archive and chronology | Learning dynamics, selective collapse and causal mechanisms | Mechanistic interpretability and multilingual transfer |
 
 ---
