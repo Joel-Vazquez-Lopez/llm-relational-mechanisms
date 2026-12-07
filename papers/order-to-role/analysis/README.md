@@ -29,6 +29,7 @@ These scripts read measurements already saved by the experiment runners. They do
 | [`sp_battery.py`](sp_battery.py) | The seven saved question-family battery outputs | `sp_battery_dev.csv`, a TeX table and `sp_battery_predictions.json`, including failed predictions. |
 | [`fig_frontpage.py`](fig_frontpage.py) | The full-sentence and question-family summary tables | `fig14_fullsentence` and `fig15_sp_battery`. It changes no Markdown page. |
 | [`otr19_score.py`](../../../scripts/otr19_score.py) (in `scripts/`) | Saved OTR-19 runs from one split at a time | `knockout_dev` or `knockout_test1` CSV and verdict JSON. Use the test1 file with the separately frozen K1–K5 rules. |
+| [`otr20_summary.py`](otr20_summary.py) | The seven saved runs in `results/attention_dev/` | `otr20_attention_dev.csv` and `fig16_otr20_attention`: mean attention to each name under the working, patient and failing questions. The failing question is split by next-token name preference. Exploratory development evidence. |
 
 ## Recovered v0.3 table exporter
 

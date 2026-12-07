@@ -27,7 +27,7 @@ OTR_BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/order-to-role.XXXXXX")"
 python papers/order-to-role/analysis/rebuild_saved.py --out "$OTR_BUILD_DIR"
 ```
 
-The script prints each command before running it and stops if a step fails. It builds the original C1–C8 evidence, the separately frozen 70B summaries, the later development analyses, full-sentence results, question-family battery, OTR-19 knockout scores and supplementary material. It reads only archived results. It does not launch model jobs, change frozen settings or alter the checked-in outputs.
+The script prints each command before running it and stops if a step fails. It builds the original C1–C8 evidence, the separately frozen 70B summaries, the later development analyses, full-sentence results, question-family battery, OTR-19 knockout scores, OTR-20 attention summaries and supplementary material. It reads only archived results. It does not launch model jobs, change frozen settings or alter the checked-in outputs.
 
 To inspect the sequence first:
 
@@ -49,6 +49,7 @@ python papers/order-to-role/analysis/fig_otr17_role_direction.py --results resul
 python papers/order-to-role/analysis/fig_otr18_compass.py --results results --out "$OTR_BUILD_DIR"
 python papers/order-to-role/analysis/fullsentence_addendum.py --out "$OTR_BUILD_DIR"
 python papers/order-to-role/analysis/sp_battery.py --out "$OTR_BUILD_DIR/tables"
+python papers/order-to-role/analysis/otr20_summary.py --results results/attention_dev --tables "$OTR_BUILD_DIR/tables" --figures "$OTR_BUILD_DIR/figures"
 python papers/order-to-role/analysis/fig_frontpage.py --tables "$OTR_BUILD_DIR/tables" --out "$OTR_BUILD_DIR/figures"
 python papers/order-to-role/analysis/c3_selection_control.py --results results --out "$OTR_BUILD_DIR/tables"
 python papers/order-to-role/analysis/prepare_paper_data.py --tables "$OTR_BUILD_DIR/tables"
