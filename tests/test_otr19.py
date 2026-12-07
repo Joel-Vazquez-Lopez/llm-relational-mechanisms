@@ -50,4 +50,5 @@ def test_score_identities():
     w = out["working"]
     assert w["acc_base"] == 1.0 and w["acc_top"] == 0.0 and w["acc_random"] == 1.0
     assert w["margin_effect"] == pytest.approx(3.0) and w["acc_effect"] == pytest.approx(1.0)
-    assert out["K1"] == "PASS" and out["K3"] == "PASS" and out["K4"] == "FAIL" and out["K0_check"] == "ok"
+    assert out["K1"] == "PASS" and out["K3"] == "PASS" and out["K4"] == "FAIL" and out["K5"] == "PASS" and out["K0_check"] == "ok"
+    assert s.score_run({"model": "x/gemma-4-31B-it", "split": "test1", "records": recs})["K3"] == "not claimed"

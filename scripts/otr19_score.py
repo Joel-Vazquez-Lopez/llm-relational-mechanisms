@@ -10,8 +10,9 @@ families (seed 2026):
 Claims (FREEZE_KNOCKOUT.md):
   K1 working question: 95% CI of mean d above zero                       (all seven models)
   K2 ordinary agent question: 95% CI of mean d above zero                (all seven models)
-  K3 working question: 95% CI of mean a above zero                       (phi-4, Gemma, Qwen3.8 only)
+  K3 working question: 95% CI of mean a above zero                       (phi-4 and Qwen3.8 only)
   K4 working question: correct share with the top heads ablated >= .50   (all seven models)
+  K5 patient question: 95% CI of mean d above zero                       (all seven models)
   K0 check, not a claim: random ablation changes the working correct share by at most .05.
 
     python scripts/otr19_score.py --results results/knockout_test1 --out papers/order-to-role/results/tables
@@ -30,7 +31,8 @@ SHORT = {"gemma-4-31B-it": "Gemma", "Qwen3.8-27B": "Qwen3.8", "phi-4": "phi-4",
          "Olmo-3.1-32B-Instruct": "OLMo", "granite-4.2-30b": "Granite",
          "Llama-3.3-70B-Instruct": "Llama 70B", "Qwen2.5-72B-Instruct": "Qwen2.5 72B"}
 ORDER = list(SHORT.values())
-K3_MODELS = {"phi-4", "Gemma", "Qwen3.8"}
+K3_MODELS = {"phi-4", "Qwen3.8"}  # FREEZE_KNOCKOUT.md: only where the dev interval excluded zero
+SCORER_VERSION = "1.1.0"
 
 
 def fam_ci(fams, vals, n_boot=2000, seed=2026):
@@ -69,6 +71,7 @@ def score_run(d):
     out["K2"] = verdict(n["margin_effect_ci"][0] > 0)
     out["K3"] = verdict(w["acc_effect_ci"][0] > 0) if m in K3_MODELS else "not claimed"
     out["K4"] = verdict(w["acc_top"] >= 0.50)
+    out["K5"] = verdict(out["patient"]["margin_effect_ci"][0] > 0)
     out["K0_check"] = "ok" if abs(w["acc_base"] - w["acc_random"]) <= 0.05 else "exceeds .05"
     return out
 
@@ -99,13 +102,14 @@ def main():
         w.writeheader()
         for row in rows:
             w.writerow({k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()})
-    verdicts = {r["model"]: {k: r[k] for k in ("K1", "K2", "K3", "K4", "K0_check")} for r in runs}
-    json.dump(verdicts, open(os.path.join(a.out, f"knockout_{split}_verdicts.json"), "w"), indent=1)
+    verdicts = {r["model"]: {k: r[k] for k in ("K1", "K2", "K3", "K4", "K5", "K0_check")} for r in runs}
+    json.dump({"scorer_version": SCORER_VERSION, "split": split, "verdicts": verdicts},
+              open(os.path.join(a.out, f"knockout_{split}_verdicts.json"), "w"), indent=1)
     for r in runs:
         w = r["working"]
         print(f"{r['model']:12s} working acc {w['acc_base']:.2f} -> top {w['acc_top']:.2f} / rand {w['acc_random']:.2f}; "
               f"kept top {w['kept_top']:.2f} rand {w['kept_random']:.2f} | K1 {r['K1']} K2 {r['K2']} K3 {r['K3']} "
-              f"K4 {r['K4']} K0 {r['K0_check']}")
+              f"K4 {r['K4']} K5 {r['K5']} K0 {r['K0_check']}")
 
 
 if __name__ == "__main__":
