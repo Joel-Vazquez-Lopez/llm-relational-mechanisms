@@ -1,116 +1,111 @@
-[← Order-to-Role](README.md) · [Experiment map](EXPERIMENTS.md) · [Integration](INTEGRATION.md)
+[← Order-to-Role](README.md) · [Study guide](GUIDE.md) · [Analysis files](analysis/README.md)
 
-# Reproducing Order-to-Role
+# Reproducing the saved evidence
 
-There are three levels of reproduction, from cheapest to most expensive:
+You can rebuild the tables and figures without downloading model weights or running inference. The inputs are the model outputs already committed in the repository. The experiment runners in `scripts/` are separate from these analysis commands.
 
-1. **Rebuild every table and figure** on these pages from the archived result files. This needs no GPU and takes a few minutes.
-2. **Re-score the frozen evaluation** from the archived test0 outputs with the frozen scorer. This needs no GPU and opens no new test data.
-3. **Rerun the experiments** on models. This needs GPUs (one H100 per job for the 14–32B models, two for 70B).
+## Set up a clean checkout
 
-## Where the code and results are
-
-Everything is on `main`.
-
-| What | Where |
-|:--|:--|
-| OTR scripts, generators, frozen protocols, scorer, tests | `scripts/`, `src/relational_lab/`, `docs/order_to_role/`, `tests/`. Merged from `order-to-role/stimuli` @ `9c43792` with its history (PR #19); byte-identical to that snapshot apart from the relocated handoff note |
-| Development, test0 and 70B result files | `results/`. PR #12 brought the outputs up to 21 November, and PR #25 imported the remaining authors' outputs from `order-to-role/results-dev` @ `25c6914`, except four files of Wikipedia text |
-| WIKI-ROLES item set (Wikipedia text) | Published separately on Hugging Face: [`Jovaz/wiki-roles`](https://huggingface.co/datasets/Jovaz/wiki-roles) (v0.2, CC BY-SA 4.0). See [§4](#wiki-roles) |
-| History of the results-dev branch | The inventory and checksums in [`archive/README.md`](archive/README.md) |
-| This section's tables, figures and scorer output | `papers/order-to-role/results/` and `papers/order-to-role/supplementary/` |
-
-The pinned links to `9c43792` throughout these pages stay valid, and every linked file is byte-identical on `main`.
-
-## 1. Rebuild the results section
+From a terminal:
 
 ```bash
 git clone https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms.git
 cd llm-relational-mechanisms
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install numpy matplotlib
-python papers/order-to-role/analysis/build_results.py --results results --code . --out papers/order-to-role/results --results-commit 25c6914e29473e4b1a1063600c48743f68b705c3 --code-commit 9c437928f61351a72e8d7be4cac6d3a964844a7e
-git diff --stat papers/order-to-role/results
 ```
 
-Run on `main`'s own `results/`, the script reproduces the committed tables, confirmatory output and manifest byte for byte (one exception: the current scorer is v1.2.0, so rebuilding changes only the `scorer_version` field of the four earlier test0 files, `test0_core`, `test0_bx-transitive`, `test0_es` and `test0_gl`, from 1.1.0 to 1.2.0, and their scores stay byte-identical); the supplement script does the same for its figures and tables. The `--results-commit` and `--code-commit` flags only label the manifest with the snapshots the committed outputs were built from.
+The repository root is the folder containing `scripts/`, `src/` and the raw `results/`. All individual commands below assume you are there.
 
-**What the script does:**
+## Rebuild tables and figures
 
-- Checks the 38 development files that the frozen settings were read from against [`freeze_inputs.sha256`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/freeze_inputs.sha256).
-- Writes the development tables (`results/tables/*_dev.csv`, `layer_curves_dev.json`) and the five figures.
-- Runs the frozen scorer on test0 for English, BX, Spanish and Galician (`results/confirmatory/`, `confirmatory_test0.csv`).
-- Records the checksum of every file it read in `results/MANIFEST.json`.
-
-Identical inputs give identical tables. Figures can differ in font rendering only.
-
-**File selection rules** (so that a re-run with more result files does not silently pick something else):
-
-- Frozen development files are named explicitly in the script, from FREEZE.md §4.
-- BX, Spanish, Galician and UD use the single development run per model.
-- WIKI-ROLES uses the earliest v0.2 run that includes the full head scan.
-
-### Extra development tables
-
-`analysis/extra_tables.py` writes three exploratory tables that `build_results.py` does not: the question battery (`battery_dev.csv`), OTR-15 prompt formats (`prompt_formats_dev.csv`) and the WIKI-ROLES verb split (`wiki_verb_split_dev.csv`), with family-bootstrap intervals (2,000 resamples, seed 2026). Input checksums go to `extra_tables_inputs.json`; `MANIFEST.json` is not touched.
+Choose a build directory outside the checkout. This keeps the original outputs, frozen summaries and paper figures intact:
 
 ```bash
-hf download Jovaz/wiki-roles data/wiki_roles_v0.2.jsonl --repo-type dataset --local-dir data/wiki-roles
-python papers/order-to-role/analysis/extra_tables.py --results results --out papers/order-to-role/results/tables \
-    --wiki-file data/wiki-roles/data/wiki_roles_v0.2.jsonl   # optional; WIKI-ROLES is published separately on Hugging Face (see §4)
+OTR_BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/order-to-role.XXXXXX")"
+python papers/order-to-role/analysis/rebuild_saved.py --out "$OTR_BUILD_DIR"
 ```
 
-Without `--wiki-file` the verb-split table is left as it is and the other two are rebuilt. Battery files are the 25–26 Nov runs (latest per model and question); OTR-15 is the single development run per model; the WIKI runs are named in the script.
+The script prints each command before running it and stops if a step fails. It builds the original C1–C8 evidence, the separately frozen 70B summaries, the later development analyses, full-sentence results, question-family battery, OTR-19 knockout scores and supplementary material. It reads only archived results. It does not launch model jobs, change frozen settings or alter the checked-in outputs.
 
-### Supplementary materials
+To inspect the sequence first:
 
-`supplementary/analysis/build_supplement.py` rebuilds every supplementary figure and table from the same two inputs, and reads the confirmatory output above. Commands and file-selection rules are in [S6 · Methods and reproducibility](supplementary/S6-methods.md#rebuild).
+```bash
+python papers/order-to-role/analysis/rebuild_saved.py --out "$OTR_BUILD_DIR" --dry-run
+```
 
-## 2. Re-score the frozen evaluation only
+The main build writes `tables/`, `figures/`, `confirmatory/` and `MANIFEST.json` in that directory. The supplementary build writes into `supplementary/` there. The recovered v0.3 TeX tables are under `tables/paper/`; they are an optional table set, rather than a copy of the current Overleaf manuscript.
+
+The original builder checks all 38 frozen development inputs against `docs/order_to_role/freeze_inputs.sha256` and records the files it reads in the manifest. Its commit arguments preserve the original source labels (`25c6914` for results and `9c43792` for code); they do not select a different checkout. Later scripts use the additional outputs on main. Their inputs and outputs are listed in the [analysis guide](analysis/README.md). The base manifest is not a manifest of every later analysis.
+
+### Run a later analysis on its own
+
+These commands use the same build directory. Run the complete build first if a command needs an earlier summary table.
+
+```bash
+python papers/order-to-role/analysis/paper_numbers.py --results results --out "$OTR_BUILD_DIR/tables"
+python papers/order-to-role/analysis/fig_otr17_role_direction.py --results results --out "$OTR_BUILD_DIR"
+python papers/order-to-role/analysis/fig_otr18_compass.py --results results --out "$OTR_BUILD_DIR"
+python papers/order-to-role/analysis/fullsentence_addendum.py --out "$OTR_BUILD_DIR"
+python papers/order-to-role/analysis/sp_battery.py --out "$OTR_BUILD_DIR/tables"
+python papers/order-to-role/analysis/fig_frontpage.py --tables "$OTR_BUILD_DIR/tables" --out "$OTR_BUILD_DIR/figures"
+python papers/order-to-role/analysis/c3_selection_control.py --results results --out "$OTR_BUILD_DIR/tables"
+python papers/order-to-role/analysis/prepare_paper_data.py --tables "$OTR_BUILD_DIR/tables"
+python papers/order-to-role/analysis/paper_tables.py --tables "$OTR_BUILD_DIR/tables" --out "$OTR_BUILD_DIR/tables/paper"
+```
+
+`prepare_paper_data.py` names the recovered OTR-12 knockout export `otr12_knockout_dev.csv`. The newer `knockout_dev.csv` and `knockout_test1.csv` belong to OTR-19. They must not overwrite one another.
+
+## Re-score a frozen evaluation
+
+These commands apply the released scoring rules to existing files. Without `--out`, the original scorer prints its summary without writing a file:
 
 ```bash
 python scripts/otr_freeze_score.py --results results --split test0
 python scripts/otr_freeze_score.py --results results --split test0 --stimuli bx-transitive
 python scripts/otr_freeze_score.py --results results --split test0 --stimuli es
 python scripts/otr_freeze_score.py --results results --split test0 --stimuli gl
+python scripts/otr_freeze_score.py --results results --split test0 --set 70b
+python scripts/otr_freeze_score.py --results results --split test0 --set 70b --stimuli bx-transitive
 ```
 
-The scorer reads only result files that already exist. Do not run any `--split test0` experiment again, do not open test sets 1–3, and do not change thresholds, layers or heads after seeing results. Any new analysis of test0 outputs is exploratory and must be labelled as such.
+The original English, broader-English, Spanish and Galician summaries were saved with scorer v1.1.0. The current scorer is v1.2.0: the original four blocks retain their scores, while the `scorer_version` field changes on rebuilding. The two 70B blocks have their own freeze. Do not combine their totals with the core five-model total.
 
-## 3. Lightweight tests
+OTR-19 has a separate freeze and a separate scorer. Its development and test1 files are already archived:
+
+```bash
+python scripts/otr19_score.py --results results/knockout_dev --out "$OTR_BUILD_DIR/tables"
+python scripts/otr19_score.py --results results/knockout_test1 --out "$OTR_BUILD_DIR/tables"
+```
+
+The test1 command re-scores completed runs against [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). It does not generate test items or run a model. Test1 was used for this separately frozen study; test2 and test3 remain outside this rebuild. Keep the K1–K5 verdicts separate from C1–C8, and keep the descriptive K0 check separate from the claim count.
+
+## Optional WIKI-ROLES item file
+
+<a id="wiki-roles"></a>
+The archived model measurements are in Git. The Wikipedia sentences themselves are published separately as [Jovaz/wiki-roles](https://huggingface.co/datasets/Jovaz/wiki-roles), v0.2, CC BY-SA 4.0. Only the verb-split analysis needs the item file during this rebuild:
+
+```bash
+python -m pip install huggingface_hub
+hf download Jovaz/wiki-roles data/wiki_roles_v0.2.jsonl --repo-type dataset --local-dir data/wiki-roles
+python papers/order-to-role/analysis/extra_tables.py --results results --out "$OTR_BUILD_DIR/tables" \
+    --wiki-file data/wiki-roles/data/wiki_roles_v0.2.jsonl
+```
+
+Alternatively pass that local file with `--wiki-file` to `rebuild_saved.py`. Without it, the rebuild omits `wiki_verb_split_dev.csv`; it does not download the dataset or substitute another version. The item file SHA-256 is `df3540202dc90e62581ef6c586e46052891ac57a6391989df1242f8a618c2f66`. WIKI-ROLES is natural-text validation, with no held-out split.
+
+## Lightweight code checks
 
 ```bash
 python -m pip install -e '.[dev]' numpy
-PYTHONPATH=src python -m pytest -q tests
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONPATH=src python -m pytest -q tests
 ```
 
-This is CI's *lightweight* job: 147 passed, 61 skipped, 0 failed. The skipped tests need PyTorch. CI's *scientific CPU validation* job also installs CPU PyTorch, Transformers, Tokenizers, Accelerate and matplotlib, and runs the same suite on tiny random models with the Hugging Face hub offline: 214 passed, 3 skipped (spaCy parser), 0 failed (see `.github/workflows/ci.yml`).
+Without PyTorch, model-dependent tests are skipped. The small API-runner test uses a local mock HTTP server and needs permission to bind a local socket. The test summary reports what passed and what was skipped in your environment; historical counts are not requirements for a newer checkout.
 
-## 4. Rerunning experiments
+## Running new model experiments
 
-<a id="wiki-roles"></a>**WIKI-ROLES input.** The OTR-09 WIKI runs need the item set, which is published separately. Download it and pass it with `--wiki-file`:
+The commands above are sufficient to inspect and reproduce the saved evidence. Running a model is a separate task: use the runners in `scripts/`, their Slurm files in `scripts/slurm/`, and the [stimulus and experiment descriptions](EXPERIMENTS.md). The [study guide](GUIDE.md) also connects the later OTR-17–20 scripts to their evidence.
 
-```bash
-python -m pip install -U huggingface_hub
-hf download Jovaz/wiki-roles data/wiki_roles_v0.2.jsonl --repo-type dataset --local-dir data/wiki-roles
-python scripts/otr09_answer_patching.py --model <model> --stimuli wiki-en --wiki-file data/wiki-roles/data/wiki_roles_v0.2.jsonl --wiki-names real   # or neutral
-```
-
-The file gives the same items as the original `wiki_roles_v2_en.jsonl` (see [`THIRD_PARTY_DATA.md`](../../src/relational_lab/experiments/THIRD_PARTY_DATA.md)). SHA-256: `df3540202dc90e62581ef6c586e46052891ac57a6391989df1242f8a618c2f66`.
-
-Each experiment is a script in `scripts/` (see the [experiment map](EXPERIMENTS.md)) with a matching Slurm job in `scripts/slurm/`. One-time cluster setup is `scripts/slurm/setup_pelle.sh`. Every result file records:
-
-- the model
-- the generator version and split
-- the chat-template setting and instruction
-
-OTR-03 files also record the seed, model revision field, script hash and library versions. The model snapshots used are listed in FREEZE.md §4.
-
-Record the same for any new run. The 70B models use `--device-map auto` over two GPUs ([plan](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/BIG_MODELS.md)). They are exploratory until a separate freeze addendum is committed.
-
-## 5. Validity checks to keep
-
-- Score behaviour on generated answers, not first-token forced choice.
-- Report repair as a conditional share of the margin gap, never as accuracy.
-- Keep the left-context validity check in OTR-03 at zero.
-- Draw test-run donors only from the run's own split.
-- Report every model and claim, including failed and not-evaluable cells.
+Do not rerun frozen evaluations or select new layers, heads or thresholds after seeing their results. Any future evaluation needs its own protocol and evidence status. For interpretation, keep generated-answer accuracy, next-token preference and normalized logit-margin repair distinct.
