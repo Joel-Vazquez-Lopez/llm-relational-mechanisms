@@ -47,6 +47,7 @@ def commands(out: Path, wiki_file: Path | None = None):
     add(ANALYSIS / 'paper_tables.py', '--tables', tables, '--out', tables / 'paper')
     for split in ['dev', 'test1']:
         add('scripts/otr19_score.py', '--results', f'results/knockout_{split}', '--out', tables)
+    add(ANALYSIS / 'current_tables.py', '--tables', tables, '--out', tables / 'paper')
     add(ANALYSIS / 'otr20_summary.py', '--results', 'results/attention_dev',
         '--tables', tables, '--figures', figures)
     add('papers/order-to-role/supplementary/analysis/build_supplement.py',

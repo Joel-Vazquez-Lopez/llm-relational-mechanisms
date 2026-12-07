@@ -38,3 +38,9 @@ These scripts read measurements already saved by the experiment runners. They do
 The exporter does not read or edit Overleaf. It preserves the v0.3 table set and labels; it is not a statement that every table is included in the current manuscript. The [reference inputs](reference_tables/README.md) retain two earlier development comparisons and the construction/claim table layouts. OTR-19 and the newest batteries have their own current tables above.
 
 For the TeX exports, load `booktabs` and `graphicx` and define `\newsavebox{\papertablebox}` once. Tables retain their original labels, so include only the selected tables in a manuscript.
+
+## Choosing tables and checking the manuscript
+
+Use [TABLES.md](TABLES.md) before copying a table into Overleaf. The construction export now preserves the manuscript's tick-column layout. The older knockout export is explicitly named `a7_knockout_otr12_dev.tex`; `current_tables.py` exports the separately frozen OTR-19 test1 results, with intervals, fixed font sizes and no resize boxes.
+
+[`number_audit.py`](number_audit.py) produces [NUMBER_AUDIT.md](../NUMBER_AUDIT.md) and a per-occurrence CSV for the exact manuscript hash it was reviewed against. Supply the manuscript file explicitly; changed text requires a fresh source-map review. [`identifying_information.py`](identifying_information.py) inventories identifying strings in tracked text files, without anonymising or modifying them; see [IDENTIFYING_INFORMATION.md](../IDENTIFYING_INFORMATION.md).

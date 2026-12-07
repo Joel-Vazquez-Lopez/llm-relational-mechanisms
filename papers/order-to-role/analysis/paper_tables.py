@@ -184,11 +184,11 @@ def main():
         for k in ['by_repair','mediated','blocked','mediated_random']:row.append(ci(r[k],[r[k+'_lo'],r[k+'_hi']],'share',k))
         row.append(f(r['n_in_shares'],'int','n_in_shares')+'/'+f(r['n_items'],'int','n_items'));rows.append(row)
     write(CURRENT,['Model','By repair [CI]','Mediated [CI]','Blocked [CI]','Random [CI]','Eligible/all'],rows,'Exploratory development mediation. Shares are conditional on a sufficient by-patch effect; Qwen has low coverage and its shares are not interpreted.','tab:mediation',['papers/order-to-role/results/tables/dev_otr16_ci.csv'],font='footnotesize')
-    CURRENT='a7_knockout';rows=[]
+    CURRENT='a7_knockout_otr12_dev';rows=[]
     for r in csvrows('otr12_knockout_dev.csv'):
         context('papers/order-to-role/results/tables/otr12_knockout_dev.csv',r['model']+'/'+r['question'])
         rows.append([r['model'],f(r['top_removed'],'share','top_removed'),f(r['random_removed'],'share','random_removed'),f(r['baseline_agent_share'],'share','baseline_agent_share')+' / '+f(r['top_agent_share'],'share','top_agent_share'),f(r['n_eval'],'int','n_eval')])
-    write(CURRENT,['Model','Margin removed: top','Random','Agent: baseline / ablated','Items'],rows,'Working-question knockout, development data. Margin removed is one minus the archived retained-margin share. These aggregate runs did not store per-item outputs, so no interval is invented.','tab:knockout',['papers/order-to-role/results/tables/otr12_knockout_dev.csv','papers/order-to-role/supplementary/tables/st16_knockout_dev.csv'])
+    write(CURRENT,['Model','Margin removed: top','Random','Agent: baseline / ablated','Items'],rows,'Working-question knockout, development data. Margin removed is one minus the archived retained-margin share. These aggregate runs did not store per-item outputs, so no interval is invented.','tab:knockout-otr12-dev',['papers/order-to-role/results/tables/otr12_knockout_dev.csv','papers/order-to-role/supplementary/tables/st16_knockout_dev.csv'])
     CURRENT='a_gate';rows=[]
     for r in csvrows('inclusion_gate_dev.csv'):
         context('papers/order-to-role/results/tables/inclusion_gate_dev.csv',r['model'])

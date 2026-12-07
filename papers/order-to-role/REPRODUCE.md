@@ -54,6 +54,7 @@ python papers/order-to-role/analysis/fig_frontpage.py --tables "$OTR_BUILD_DIR/t
 python papers/order-to-role/analysis/c3_selection_control.py --results results --out "$OTR_BUILD_DIR/tables"
 python papers/order-to-role/analysis/prepare_paper_data.py --tables "$OTR_BUILD_DIR/tables"
 python papers/order-to-role/analysis/paper_tables.py --tables "$OTR_BUILD_DIR/tables" --out "$OTR_BUILD_DIR/tables/paper"
+python papers/order-to-role/analysis/current_tables.py --tables "$OTR_BUILD_DIR/tables" --out "$OTR_BUILD_DIR/tables/paper"
 ```
 
 `prepare_paper_data.py` names the recovered OTR-12 knockout export `otr12_knockout_dev.csv`. The newer `knockout_dev.csv` and `knockout_test1.csv` belong to OTR-19. They must not overwrite one another.
@@ -110,3 +111,14 @@ Without PyTorch, model-dependent tests are skipped. The small API-runner test us
 The commands above are sufficient to inspect and reproduce the saved evidence. Running a model is a separate task: use the runners in `scripts/`, their Slurm files in `scripts/slurm/`, and the [stimulus and experiment descriptions](EXPERIMENTS.md). The [study guide](GUIDE.md) also connects the later OTR-17–20 scripts to their evidence.
 
 Do not rerun frozen evaluations or select new layers, heads or thresholds after seeing their results. Any future evaluation needs its own protocol and evidence status. For interpretation, keep generated-answer accuracy, next-token preference and normalized logit-margin repair distinct.
+
+## Audit the manuscript and identifying strings
+
+The manuscript remains in Overleaf. Export its source and pass the local file explicitly:
+
+```bash
+python papers/order-to-role/analysis/number_audit.py --manuscript /path/to/acl_latex.tex
+python papers/order-to-role/analysis/identifying_information.py
+```
+
+The number audit is reviewed against one exact source hash and refuses a different manuscript version. The identifying-information scan uses `git ls-files`, so stage intended additions first. Neither command changes the manuscript or removes identifying text. Audit reports are repository documentation; they are not added to the paper or to its frozen score totals.
