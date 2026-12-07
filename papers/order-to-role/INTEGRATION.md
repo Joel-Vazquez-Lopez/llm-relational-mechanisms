@@ -4,6 +4,8 @@
 
 **Current state (28 November 2026):** Paper II code, raw tracked outputs, curated analyses, supplementary materials and OTR-12 knockout summaries are on `main` (PRs #19, #20, #21, #25 and #26). The original branch audit below was conducted against `main` at `b170ac8`; its counts of files *then missing* are a historical snapshot, not the current status. `order-to-role/results-dev` remains for pinned-commit provenance and pending external archival/licence decisions. This page documents the implementation of **Phase C** and the Paper II part of **Phase D** of the [shared integration plan](../../docs/INTEGRATION_PLAN.md). Paper I is outside its scope.
 
+For the current layout and the latest saved results, use the [study guide](GUIDE.md) and [analysis guide](analysis/README.md). The dated integration history below records earlier repository states.
+
 ## 1. Branch audit (27 November 2026)
 
 | Branch | Head | Ahead of `main` | Paper II content not on `main` | Treatment |
