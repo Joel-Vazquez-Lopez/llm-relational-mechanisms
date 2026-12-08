@@ -97,6 +97,11 @@ def depth_grid(curves, kind, out, name):
 
 # ----------------------------------------------------------------------------- held-out claims (fig7)
 def forest(out_dir, out, name, c4_panel=False):
+    """Held-out claims C1-C3, C5-C8 as estimate and 95% interval against the pass threshold; the eighth cell
+    shows C4. C4 passes when the first sampled layer with residual repair >= .5 lies within +-2 layers of
+    the frozen handover layer AND repair stays < .5 at every sampled layer up to frozen - 4 (FREEZE.md §3).
+    c4_panel=True (preferred) draws frozen vs observed handover depth; the observed layer equals the frozen
+    layer exactly in all seven models. c4_panel=False keeps the text-based cell."""
     rows, _ = P.load_tables(out_dir)
     order = P.ORDER
     ys = model_y(order)
@@ -223,13 +228,21 @@ def behaviour(out_dir, res, out, name):
     x = np.arange(len(rows)) + np.array([0.6 if r[2] else 0 for r in rows])
     fig, ax = plt.subplots(figsize=(S.COL_W, 2.15), layout="constrained")
     w = 0.36
+    plt.rcParams["hatch.color"] = "white"
+    plt.rcParams["hatch.linewidth"] = 0.6
     for xi, (_, acc, _) in zip(x, rows):
-        for dx_, key, col in ((-w / 2 - 0.01, "working", S.BLUE), (w / 2 + 0.01, "failing", S.VERMILION)):
+        for dx_, key, col, hatch in ((-w / 2 - 0.01, "working", S.BLUE, None),
+                                     (w / 2 + 0.01, "failing", S.VERMILION, "////")):
             m, lo, hi = acc[key]
-            ax.bar(xi + dx_, 100 * m, w, color=col, zorder=2)
+            ax.bar(xi + dx_, 100 * m, w, color=col, hatch=hatch, lw=0, zorder=2)
             ax.plot([xi + dx_] * 2, [100 * lo, 100 * hi], color=S.CHARCOAL, lw=0.6, zorder=3)
-            ax.text(xi + dx_, 100 * hi + 1.5, f"{100 * m:.0f}", ha="center", fontsize=S.FS_S - 0.8,
-                    color=S.CHARCOAL)
+    table = os.path.join(out_dir, "tables", "behaviour_test0.csv")
+    with open(table, "w", newline="") as fh:
+        wr = csv.writer(fh)
+        wr.writerow(["model", "working", "working_ci_low", "working_ci_high", "failing", "failing_ci_low",
+                     "failing_ci_high"])
+        for name_, acc, _ in rows:
+            wr.writerow([name_] + [f"{v:.4f}" for k in ("working", "failing") for v in acc[k]])
     ax.axvline((x[4] + x[5]) / 2, color=S.PALE, lw=0.5)
     ax.text((x[4] + x[5]) / 2 + 0.1, 106, "70B addendum", fontsize=S.FS_S - 0.5, color=S.TEXT2)
     ax.set_xticks(x, [r[0] for r in rows], rotation=35, ha="right", rotation_mode="anchor")
@@ -238,8 +251,8 @@ def behaviour(out_dir, res, out, name):
     ax.set_yticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     ax.set_ylabel("agent named (test set 0)")
     S.grid(ax, "y")
-    ax.legend(handles=[Patch(color=S.BLUE, label="working: Who was the V-ing done by?"),
-                       Patch(color=S.VERMILION, label="failing: Who was someone V-ed by?")],
+    ax.legend(handles=[Patch(facecolor=S.BLUE, lw=0, label="working: Who was the V-ing done by?"),
+                       Patch(facecolor=S.VERMILION, hatch="////", lw=0, label="failing: Who was someone V-ed by?")],
               loc="lower left", bbox_to_anchor=(0, 1.0), ncol=1, fontsize=S.FS_S - 0.2, handlelength=1.0)
     S.save(fig, out, name)
 
@@ -493,8 +506,8 @@ def main():
     S.apply()  # build_results sets its own rcParams on import; re-apply ours
     depth_grid(rc_curves, "role", pub, "fig2b_role_code_by_layer")
     depth_grid(pipe_curves, "pipe", pub, "fig3b_question_to_answer")
-    forest(a.out, pub, "fig7_heldout_forest")
-    forest(a.out, pub, "fig7_heldout_forest_alt_c4", c4_panel=True)  # optional alternative, for approval
+    forest(a.out, pub, "fig7_heldout_forest", c4_panel=True)       # preferred (approved 8 Dec)
+    forest(a.out, pub, "fig7_heldout_forest_text_c4")               # earlier text-based C4 cell, kept
     heads(a.out, pub, "fig8_head_repair")
     behaviour(a.out, a.results, pub, "fig1b_failing_question_test0")
     layer_order(pipe, pub, "fig4b_layer_order")

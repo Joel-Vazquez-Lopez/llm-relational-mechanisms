@@ -29,7 +29,7 @@ PAIRS = [  # (original PDF, publication name, paper slot)
     ("fig16_otr20_attention.pdf", "fig16_otr20_attention", "appendix: attention"),
     ("fig14_fullsentence.pdf", "fig14_fullsentence", "appendix: full sentence"),
     ("fig15_sp_battery.pdf", "fig15_sp_battery", "appendix: question families"),
-    ("paper/fig7_heldout_forest.pdf", "fig7_heldout_forest_alt_c4", "optional alternative, for approval"),
+    ("paper/fig7_heldout_forest.pdf", "fig7_heldout_forest_text_c4", "text-based C4 cell (kept, not preferred)"),
 ]
 
 
