@@ -322,7 +322,10 @@ def role_direction(res, out, name):
 
 
 # ----------------------------------------------------------------------------- compass (fig13)
-CCOL = {"active": S.MID, "passive": S.BLUE, "object_cleft": S.GREEN, "by_cleft": "#AA3377"}
+# construction colours (compass only): neutral, blue, orange, purple; chosen to stay apart at print size
+CCOL = {"active": "#2B2B2B", "passive": S.BLUE, "object_cleft": "#CC7A00", "by_cleft": "#AA3377"}
+# direct labels use a slightly darker orange so the small italic text reaches 4.5:1 contrast on white
+CLAB = {**CCOL, "object_cleft": "#A86400"}
 
 
 def compass_panel(ax, rows, labels=False):
@@ -330,13 +333,13 @@ def compass_panel(ax, rows, labels=False):
         rc = sorted((r for r in rows if r["construction"] == c), key=lambda r: r["layer"])
         n = len(rc)
         for i, r in enumerate(rc):
-            alpha = 0.25 + 0.75 * i / max(n - 1, 1)
+            alpha = 0.35 + 0.65 * i / max(n - 1, 1)
             ax.annotate("", xy=(r["role_sep_sd"], r["order_sep_sd"]), xytext=(0, 0),
                         arrowprops=dict(arrowstyle="-|>", color=CCOL[c], lw=0.7 + 0.5 * (i == n - 1), alpha=alpha,
                                         mutation_scale=5.5, shrinkA=0, shrinkB=0))
         if labels:
             x, y = C18.LABEL_POS[c]
-            ax.text(x, y, C18.CONS_LABEL[c], color=CCOL[c], fontsize=S.FS_S + 0.3, ha="center", va="center",
+            ax.text(x, y, C18.CONS_LABEL[c], color=CLAB[c], fontsize=S.FS_S + 0.3, ha="center", va="center",
                     style="italic")
     ax.axhline(0, color=S.GRIDC, lw=0.5, zorder=0)
     ax.axvline(0, color=S.GRIDC, lw=0.5, zorder=0)
