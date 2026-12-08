@@ -1,5 +1,7 @@
 # Publication figures (Paper II), inventory
 
+**Style locked (8 Dec 2026).** `analysis/pubstyle.py` is the reference for any further Paper II figure.
+
 Visual revision only. Data, intervals, axis limits, conditions and model order are unchanged: every figure
 is drawn from the same readers as its original (`build_results`, `figures_seven`, `figures_paper`,
 `fig_otr17_role_direction`, `fig_otr18_compass`, the OTR-20 results and the full-sentence / battery tables).
@@ -17,13 +19,14 @@ python papers/order-to-role/analysis/publication_comparison.py
 |:--|:--|:--|:--|:--|
 | `fig_method_overview` | main, Methods | text (6.30 in) | new (approved design) | none (schematic) |
 | `fig2b_role_code_by_layer` | main | text | `paper/fig2b_role_code_by_layer.pdf` | dev, OTR-03 |
-| `fig7_heldout_forest` | main | text | `paper/fig7_heldout_forest.pdf` | test0 scorer output |
+| `fig7_heldout_forest` | main (preferred: C4 as a panel) | text | `paper/fig7_heldout_forest.pdf` | test0 scorer output |
+| `fig7_heldout_forest_text_c4` | kept, not preferred (C4 as text) | text | `paper/fig7_heldout_forest.pdf` | test0 scorer output |
 | `fig3b_question_to_answer` | main or appendix | text | `paper/fig3b_question_to_answer.pdf` | dev, OTR-13/14 |
 | `fig8_head_repair` | main | column (3.03 in) | `paper/fig8_head_repair.pdf` | test0 (C5) |
 | `fig10_otr17_role_direction` | main | text | `fig10_otr17_role_direction.pdf` | dev, OTR-17 |
 | `fig13_otr18_compass_Gemma` | main | column | `fig13_otr18_compass_Gemma.pdf` | dev, OTR-18 |
 | `fig13_otr18_compass_all` | appendix (geometry) | text | `fig13_otr18_compass_all.pdf` | dev, OTR-18 |
-| `fig1b_failing_question_test0` | appendix | column | `paper/fig1b_failing_question_test0.pdf` | test0 |
+| `fig1b_failing_question_test0` | appendix | column | `paper/fig1b_failing_question_test0.pdf` | test0; exact values in `tables/behaviour_test0.csv` |
 | `fig4b_layer_order` | appendix | column | `paper/fig4b_layer_order.pdf` | frozen dev layers |
 | `fig16_otr20_attention` | appendix (attention) | text | `fig16_otr20_attention.pdf` | dev, OTR-20 |
 | `fig14_fullsentence` | appendix | text | `fig14_fullsentence.pdf` | test0 addendum |
@@ -48,6 +51,20 @@ Blue and vermilion have almost the same lightness (L* 49 and 46), so every blue/
 carried by marker shape or line style. Simulated deuteranopia and protanopia keep blue (blue) and vermilion
 (olive) apart; green and vermilion would merge under deuteranopia, which is why green appears only in the
 compass, where vermilion is not used and every construction is labelled directly.
+
+## Final adjustments (8 Dec, after PR #60)
+
+- **fig7:** the panel version of C4 is now the preferred `fig7_heldout_forest`; the text-based cell is kept as
+  `fig7_heldout_forest_text_c4` (the earlier `_alt_c4` file is the same figure under its new name).
+  *What C4 tests (FREEZE.md §3):* the first sampled layer at which residual repair reaches .5 must lie within
+  ±2 layers of the frozen handover layer, **and** repair must stay below .5 at every sampled layer up to
+  frozen − 4. The panel shows the first condition; the second also holds in all seven models (largest repair up
+  to frozen − 4: Gemma .04, Qwen3.8 .46, phi-4 .13, OLMo .30, Granite .17, Llama 70B .30, Qwen2.5 72B .24).
+  The observed handover layer equals the frozen layer exactly in all seven models (Gemma 40, Qwen3.8 54,
+  phi-4 22, OLMo 26, Granite 52, Llama 70B 38, Qwen2.5 72B 58). The caption should state both conditions.
+- **fig1b:** value labels removed; the exact accuracies and 95% intervals are written to
+  `tables/behaviour_test0.csv` by the same function that draws the figure. Failing bars carry a white diagonal
+  hatch, so working and failing differ without colour.
 
 ## Refinement pass (8 Dec): what changed
 
@@ -80,10 +97,9 @@ compass, where vermilion is not used and every construction is labelled directly
 - fig2b/fig3b y ticks are now labelled at whole units where the panel is short (axis limits unchanged).
 - The compass arrows encode depth by transparency; in greyscale the construction is identified by its label.
 
-## For approval (not implemented)
+## For approval
 
-1. Use `fig7_heldout_forest_alt_c4` instead of `fig7_heldout_forest`.
-2. Drop the value labels above the bars in fig1b (the numbers are in the appendix table).
+None outstanding: both earlier proposals were approved and are implemented above.
 
 ## First pass (8 Dec): what changed, per figure (superseded where the refinement pass differs)
 
