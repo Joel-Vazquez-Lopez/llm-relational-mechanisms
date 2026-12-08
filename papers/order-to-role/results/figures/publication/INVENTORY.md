@@ -45,12 +45,12 @@ progression plots.
 | charcoal #555555 / #222222 | mention order / focus; answer-position patch; handover (square); active agent control |
 | grey #999999, pale #CCCCCC | grammatical function (dashed); random heads (open circle); one-name baseline; references |
 | agent vs patient (fig16) | agent blue filled circle, patient charcoal open square: roles are names, not outcomes |
-| green #228833, purple #AA3377 | object cleft, by-cleft (compass only; constructions are categories) |
+| charcoal #2B2B2B, blue, orange #CC7A00, purple #AA3377 | active, passive, object cleft, by-cleft (compass only; constructions are categories) |
 
 Blue and vermilion have almost the same lightness (L* 49 and 46), so every blue/vermilion contrast is also
 carried by marker shape or line style. Simulated deuteranopia and protanopia keep blue (blue) and vermilion
-(olive) apart; green and vermilion would merge under deuteranopia, which is why green appears only in the
-compass, where vermilion is not used and every construction is labelled directly.
+(olive) apart. In the compass, orange replaces the earlier green for the object cleft (blue and green were too
+close at print size once early-layer arrows fade); every construction is also labelled directly.
 
 ## Final adjustments (8 Dec, after PR #60)
 
@@ -65,6 +65,15 @@ compass, where vermilion is not used and every construction is labelled directly
 - **fig1b:** value labels removed; the exact accuracies and 95% intervals are written to
   `tables/behaviour_test0.csv` by the same function that draws the figure. Failing bars carry a white diagonal
   hatch, so working and failing differ without colour.
+
+## Compass colours (8 Dec, after PR #61)
+
+- `fig13_otr18_compass_Gemma` and `fig13_otr18_compass_all`: construction colours changed to active charcoal #2B2B2B,
+  passive blue #4477AA, object cleft orange #CC7A00, by-cleft purple #AA3377 (a mid grey for active was too close
+  to the blue). The early-to-late fading is kept, with its floor raised from alpha .25 to .35 so that the faintest
+  arrows keep their hue. Layout, coordinates and labels are unchanged. The direct label "Object cleft" uses a slightly darker orange
+  (#A86400, 4.7:1 on white) so the small italic text is readable in print; the arrows keep #CC7A00 (3.3:1, above
+  the 3:1 threshold for graphics). Legend order: active, passive, object cleft, by-cleft (as in Table 1 and the text).
 
 ## Refinement pass (8 Dec): what changed
 
