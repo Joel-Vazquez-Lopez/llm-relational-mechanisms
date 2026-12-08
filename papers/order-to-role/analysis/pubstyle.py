@@ -9,7 +9,12 @@ Semantic colour assignments (the same in every figure):
   VERMILION   the patient / the wrong name; failing question; "by"; claims that fail
   CHARCOAL    mention order / focus; answer-position patch; other reference conditions
   GREY        grammatical function; random heads; baselines and references
-Line styles and markers repeat the distinction so that figures read in greyscale.
+Agent and patient are names, not outcomes: where a figure plots attention or answers by role (not by
+correctness), the agent is blue with filled circles and the patient charcoal with open squares, so that
+the patient is never coded as "wrong" (it is the correct answer to a patient question).
+Blue and vermilion have almost the same luminance (L* 49 and 46), so every blue/vermilion contrast is also
+carried by marker shape or line style; figures therefore read in greyscale and under common colour-vision
+deficiencies.
 """
 from __future__ import annotations
 
@@ -25,10 +30,12 @@ LIGHT_RED = "#F6DFDA"
 GREEN = "#228833"          # fourth categorical hue (Tol bright), used only for the object cleft
 MID = "#555555"            # charcoal for data lines (slightly lighter than text)
 PALE = "#CCCCCC"           # reference bars and range lines
-AXIS, GRIDC, TEXT2 = "#777777", "#E8E8E8", "#555555"
+AXIS, GRIDC, TEXT2 = "#6E6E6E", "#E6E6E6", "#444444"
 
 COL_W, TEXT_W = 3.03, 6.30   # ACL column and text width (inches)
-FS, FS_S, FS_T = 7.0, 6.3, 7.4
+FS, FS_S, FS_T = 7.0, 6.5, 7.2
+LW_PRIMARY, LW_SECONDARY, LW_REF = 1.5, 1.0, 0.6   # main result, comparison curves, reference lines
+CI_ALPHA = 0.22
 
 MODELS = ["Gemma", "Qwen3.8", "phi-4", "OLMo", "Granite", "Llama 70B", "Qwen2.5 72B"]
 
@@ -60,7 +67,8 @@ def grid(ax, axis="y"):
 
 
 def title(ax, s, loc="left"):
-    ax.set_title(s, loc=loc, fontsize=FS_T, color=CHARCOAL, fontweight="normal")
+    """Panel heading: bold (Liberation Serif has no semibold), slightly smaller than body bold would be."""
+    ax.set_title(s, loc=loc, fontsize=FS_T, color=CHARCOAL, fontweight="bold")
 
 
 def label_panel(ax, s, x=-0.02, y=1.02):

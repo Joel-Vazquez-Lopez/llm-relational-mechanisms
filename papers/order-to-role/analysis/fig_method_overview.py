@@ -106,12 +106,11 @@ def centres_left(f, words, x_first, size, min_step=20.0, gap=3.2):
 
 # --------------------------------------------------------------------------------------------- panel (a)
 def panel_a(f):
-    f.t(0, 196, "(a) Same sentence, different retrieval", T_TITLE - 0.3)
+    f.t(0, 196, "(a) Same sentence, different retrieval", T_TITLE - 1.0, weight="bold")
     words = ["Daniel", "watched", "Frank."]
     xs = centres_left(f, words, 50, T_SENT, min_step=36)
     for wd, x in zip(words, xs):
         f.t(x, 172, wd, T_SENT, ha="center", style="italic")
-    f.hl(22, 152)
     for i, x in enumerate(xs):
         f.state(x, 152, "neutral" if i in (0, 2) else "plain")
     # identical sentence states
@@ -145,8 +144,7 @@ def panel_a(f):
 
 # --------------------------------------------------------------------------------------------- panel (b)
 def panel_b(f, x0):
-    f.t(x0, 196, "(b) Name-state ", T_TITLE - 0.3)
-    f.t(x0 + f.w("(b) Name-state ", T_TITLE - 0.3), 196, "transplantation", T_TITLE - 0.3, weight="bold")
+    f.t(x0, 196, "(b) Name-state transplantation", T_TITLE - 1.0, weight="bold")
     src = ["Mira", "was", "watched", "by", "Leon."]
     base = ["Daniel", "watched", "Frank."]
     xs_s = centres_left(f, src, x0 + 55, T_SENT - 0.6, min_step=19.5, gap=2.6)
@@ -155,8 +153,6 @@ def panel_b(f, x0):
     yb_h, yb_w = 108, 91     # base: states, words below (the arrow lands on the state, not the word)
     f.t(x0, ys_h, "Source", T_LAB, va="center")
     f.t(x0, yb_h, "Base", T_LAB, va="center")
-    f.hl(x0 + 44, ys_h)
-    f.hl(x0 + 44, yb_h)
     for wd, x in zip(src, xs_s):
         f.t(x, ys_w, wd, T_SENT - 0.6, ha="center", style="italic")
     for wd, x in zip(base, xs_b):
@@ -172,8 +168,7 @@ def panel_b(f, x0):
     f.arrow([(xl, ys_h - hs / 2), (xl, y_mid), (xd, y_mid), (xd, yb_h + hs / 2 + 0.4)], color=BLUE, lw=0.8)
     f.t((xl + xd) / 2, y_mid + 3.2, r"replace state at layer $\ell$", T_SMALL, BLUE, ha="center", style="italic")
     # what is measured, and what the design separates
-    f.t(x0, 73, r"Measure: change in preference for $\mathit{Daniel}$,", T_SMALL)
-    f.t(x0 + 6, 63, r"$\Delta(z_{\mathit{Daniel}}-z_{\mathit{Frank}})$", T_SMALL + 0.4)
+    f.t(x0, 66, r"Measure: change in preference for $\mathit{Daniel}$", T_SMALL)
     f.line([x0, x0 + 152], [55, 55], color=RULE, lw=0.6)
     f.t(x0, 44, "Separates:  thematic role  /", T_SMALL)
     f.t(x0, 34, "mention order  /  grammatical function", T_SMALL)
@@ -181,7 +176,7 @@ def panel_b(f, x0):
 
 # --------------------------------------------------------------------------------------------- panel (c)
 def panel_c(f, x0):
-    f.t(x0, 196, "(c) Locating retrieval", T_TITLE - 0.3)
+    f.t(x0, 196, "(c) Locating retrieval", T_TITLE - 1.0, weight="bold")
     wq = ["Who", "was", "the", "watching", "done", "by", "?", "Answer:"]
     fq = ["Who", "was", "someone", "watched", "by", "?", "Answer:"]
     x_ans = 580
@@ -230,7 +225,7 @@ def panel_c(f, x0):
     srcs = [(fx[i_bf], 76, yf_w - 3.5), (x_ans, 70, yf_w - 3.5), (x_heads - 1.5, 64, yf_h - 4)]
     for (sx, yh, y0), c, lines in zip(srcs, cx, cards):
         f.line([sx, sx, c, c], [y0, yh, yh, cy + ch], color=GREY, lw=0.5)
-        f.ax.add_patch(Rectangle((c - cw / 2, cy), cw, ch, fc=LBLUE, ec="none"))
+        f.ax.add_patch(Rectangle((c - cw / 2, cy), cw, ch, fc="#EEF3F9", ec="none"))
         for j, s in enumerate(lines):
             f.t(c, cy + ch - 8.2 - j * 9.0, s, T_SMALL - 0.3, ha="center")
 
@@ -239,12 +234,11 @@ def legend(f):
     f.line([0, W_IN * 100], [16.5, 16.5], color="#CFCFCF", lw=0.5)
     y = 7
     items = [("dots", "Hidden state (schematic)"), ("box", "Highlighted position"),
-             ("arrow", "Copy / patch (replace state)"), ("blue", "Working (correct retrieval)"),
-             ("red", "Failing (incorrect retrieval)")]
+             ("arrow", "Copy / patch (replace state)")]
     glyph_w = {"dots": 13, "box": 15, "arrow": 18, "blue": 11, "red": 11}
     widths = [glyph_w[k] + 5 + f.w(s, T_SMALL) for k, s in items]
-    gap = (W_IN * 100 - 6 - sum(widths)) / (len(items) - 1)
-    x = 3
+    gap = 40
+    x = (W_IN * 100 - sum(widths) - gap * (len(items) - 1)) / 2
     for (k, s), wd in zip(items, widths):
         if k == "dots":
             for j in range(3):

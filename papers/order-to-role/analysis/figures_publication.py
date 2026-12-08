@@ -45,55 +45,58 @@ def model_y(order, gap=0.6):
 
 # ----------------------------------------------------------------------------- depth curves (fig2b, fig3b)
 def depth_grid(curves, kind, out, name):
-    fig, axes = plt.subplots(2, 4, figsize=(S.TEXT_W, 2.95), sharey=True, layout="constrained")
-    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.03, wspace=0.03, hspace=0.06)
+    fig, axes = plt.subplots(2, 4, figsize=(S.TEXT_W, 2.85), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.025, hspace=0.05)
     flat = axes.ravel()
     for ax, (label, slug, nL, role, by, ho) in zip(flat, B.MODELS):
         c = curves[slug]
-        ax.axhline(0, color=S.PALE, lw=0.5, zorder=1)
+        ax.axhline(0, color=S.PALE, lw=S.LW_REF, zorder=1)
         if kind == "role":
             dx = [layer / nL for layer in c["layers"]]
-            ax.fill_between(dx, c["role_lo"], c["role_hi"], color=S.BLUE, alpha=0.16, lw=0, zorder=2)
-            ax.plot(dx, c["function"], color=S.GREY, lw=0.9, ls=(0, (2.2, 1.6)), label="grammatical function", zorder=3)
-            ax.plot(dx, c["order"], color=S.MID, lw=0.9, label="mention order / focus", zorder=3)
-            ax.plot(dx, c["role"], color=S.BLUE, lw=1.3, label="thematic role", zorder=4)
-            ax.axvline(role / nL, color=S.BLUE, lw=0.6, ls=(0, (1, 1.5)), zorder=1)
+            ax.fill_between(dx, c["role_lo"], c["role_hi"], color=S.BLUE, alpha=S.CI_ALPHA, lw=0, zorder=2)
+            ax.plot(dx, c["function"], color=S.GREY, lw=S.LW_SECONDARY, ls=(0, (2.4, 1.4)), label="grammatical function",
+                    zorder=3)
+            ax.plot(dx, c["order"], color=S.MID, lw=S.LW_SECONDARY, label="mention order / focus", zorder=3)
+            ax.plot(dx, c["role"], color=S.BLUE, lw=S.LW_PRIMARY, label="thematic role", zorder=4)
+            ax.axvline(role / nL, color=S.BLUE, lw=0.7, ls=(0, (1, 1.3)), zorder=1)
         else:
             px = [layer / nL for layer in c["p_layers"]]
-            ax.fill_between(px, c["swap_question_lo"], c["swap_question_hi"], color=S.GREY, alpha=0.18, lw=0, zorder=2)
-            ax.plot(px, c["swap_question"], color=S.GREY, lw=1.1, label="swap the whole question", zorder=3)
-            ax.fill_between(px, c["swap_answer_lo"], c["swap_answer_hi"], color=S.MID, alpha=0.14, lw=0, zorder=2)
-            ax.plot(px, c["swap_answer"], color=S.MID, lw=1.2, label="patch the answer position", zorder=4)
+            ax.fill_between(px, c["swap_question_lo"], c["swap_question_hi"], color=S.GREY, alpha=S.CI_ALPHA + 0.04,
+                            lw=0, zorder=2)
+            ax.plot(px, c["swap_question"], color="#8A8A8A", lw=1.3, ls=(0, (4, 1.5)), label="swap the whole question",
+                    zorder=3)
+            ax.fill_between(px, c["swap_answer_lo"], c["swap_answer_hi"], color=S.MID, alpha=S.CI_ALPHA - 0.04, lw=0,
+                            zorder=2)
+            ax.plot(px, c["swap_answer"], color=S.MID, lw=S.LW_PRIMARY - 0.1, label="patch the answer position", zorder=4)
             bx = [layer / nL for layer in c["by_layers"]]
-            ax.plot(bx, c["by_damage"], color=S.VERMILION, lw=1.0, ls=(0, (4, 1.2, 1, 1.2)),
-                    label="“by” from the failing question (damage)", zorder=4)
-            ax.axvline(ho / nL, color=S.CHARCOAL, lw=0.6, ls=(0, (1, 1.5)), zorder=1)
+            ax.plot(bx, c["by_damage"], color=S.VERMILION, lw=1.2, ls=(0, (4, 1.2, 1, 1.2)),
+                    label="\u201cby\u201d from the failing question (damage)", zorder=4)
+            ax.axvline(ho / nL, color=S.CHARCOAL, lw=0.7, ls=(0, (1, 1.3)), zorder=1)
             ax.set_ylim(-0.1, 1.65)
-        S.title(ax, label.replace("Llama 3.3 70B", "Llama 3.3 70B") + ("*" if F.is_big(slug) else ""))
+        S.title(ax, label + ("*" if F.is_big(slug) else ""))
         ax.set_xlim(0, 1)
         ax.set_xticks([0, 0.5, 1], ["in", "50%", "out"])
         S.grid(ax, "y")
-    for ax in axes[1, :3]:
-        ax.set_xlabel("relative depth")
-    axes[0, 0].set_ylabel("transplant coefficient (logits)" if kind == "role" else "share of the gap")
-    axes[1, 0].set_ylabel("transplant coefficient (logits)" if kind == "role" else "share of the gap")
+    fig.supylabel("transplant coefficient (logits)" if kind == "role" else "share of the working\u2013failing gap",
+                  fontsize=S.FS)
+    fig.supxlabel("relative depth", fontsize=S.FS)
     h, lab = flat[0].get_legend_handles_labels()
     leg = flat[-1]
     leg.axis("off")
     if kind == "role":
         h, lab = h[::-1], lab[::-1]
-        h.append(Line2D([], [], color=S.BLUE, lw=0.6, ls=(0, (1, 1.5))))
+        h.append(Line2D([], [], color=S.BLUE, lw=0.7, ls=(0, (1, 1.3))))
         lab.append("frozen role layer")
     else:
-        h.append(Line2D([], [], color=S.CHARCOAL, lw=0.6, ls=(0, (1, 1.5))))
+        h.append(Line2D([], [], color=S.CHARCOAL, lw=0.7, ls=(0, (1, 1.3))))
         lab.append("frozen handover layer")
-    leg.legend(h, lab, loc="center left", bbox_to_anchor=(0.0, 0.55), fontsize=S.FS_S)
-    leg.text(0.02, 0.06, "* 70B addendum (separate freeze)", fontsize=S.FS_S, color=S.TEXT2, transform=leg.transAxes)
+    leg.legend(h, lab, loc="center left", bbox_to_anchor=(0.0, 0.58), fontsize=S.FS_S, handlelength=2.0)
+    leg.text(0.02, 0.08, "* 70B addendum (separate freeze)", fontsize=S.FS_S, color=S.TEXT2, transform=leg.transAxes)
     S.save(fig, out, name)
 
 
 # ----------------------------------------------------------------------------- held-out claims (fig7)
-def forest(out_dir, out, name):
+def forest(out_dir, out, name, c4_panel=False):
     rows, _ = P.load_tables(out_dir)
     order = P.ORDER
     ys = model_y(order)
@@ -105,19 +108,21 @@ def forest(out_dir, out, name):
             c = rows[m].get(cid, {})
             y = ys[m]
             if fld not in c:
-                ax.text(thr + 0.03, y, "no claim", fontsize=S.FS_S, color=S.GREY, va="center", ha="left")
+                ax.text(thr + 0.03, y, "no claim", fontsize=S.FS_S, color=S.TEXT2, va="center", ha="left",
+                        style="italic")
                 continue
             lo, hi = c[cifld]
             ok = c["verdict"] == "PASS"
             col = S.BLUE if ok else S.VERMILION
-            ax.plot([lo, hi], [y, y], color=col, lw=1.0, zorder=3)
-            ax.plot([c[fld]], [y], marker="o" if ok else "D", ms=3.2 if ok else 3.0, color=col, zorder=4, ls="")
+            ax.plot([lo, hi], [y, y], color=col, lw=1.1, zorder=3)
+            ax.plot([c[fld]], [y], marker="o" if ok else "D", ms=3.6 if ok else 3.6, color=col, zorder=4, ls="",
+                    mfc=col if ok else "white", mew=1.0)
             if not ok:
                 ax.text(hi, y + 0.45, "fail (control)" if cid == "C5" else "fail", fontsize=S.FS_S - 0.3,
                         color=S.VERMILION, ha="right", va="center")
-        ax.axvline(thr, color=S.CHARCOAL, lw=0.6, ls=(0, (3, 2)), zorder=2)
+        ax.axvline(thr, color=S.CHARCOAL, lw=0.8, ls=(0, (3, 1.8)), zorder=2)
         S.title(ax, P.PAPER_TITLE[cid])
-        ax.set_xlabel(xlab, fontsize=S.FS_S)
+        ax.set_xlabel(xlab, fontsize=S.FS_S + 0.2)
         ax.set_yticks([ys[m] for m in order], order if ax in (flat[0], flat[4]) else [""] * len(order))
         ax.set_ylim(min(ys.values()) - 0.7, len(order) - 0.3)
         ax.axhline((ys["Granite"] + ys["Llama 70B"]) / 2, color=S.PALE, lw=0.5)
@@ -127,17 +132,43 @@ def forest(out_dir, out, name):
         ax.set_xlim(min(lo_x, thr - 0.05 * (hi_x - lo_x)), hi_x)
         ax.spines["left"].set_visible(False)
     k = flat[-1]
-    k.axis("off")
-    c4 = [f"{m}: L{rows[m]['C4']['first_crossing']}" for m in order]
-    k.text(0, 1.0, "C4 handover at the frozen layer", fontsize=S.FS_T, color=S.CHARCOAL, va="top")
-    k.text(0, 0.87, "passes in 7 of 7 models\n" + ", ".join(c4[:3]) + ",\n" + ", ".join(c4[3:5]) + ",\n"
-           + ", ".join(c4[5:]), fontsize=S.FS_S, color=S.TEXT2, va="top", linespacing=1.25)
-    k.legend(handles=[Line2D([], [], color=S.BLUE, marker="o", ms=3.2, lw=1.0, label="passes"),
-                      Line2D([], [], color=S.VERMILION, marker="D", ms=3.0, lw=1.0, label="fails"),
-                      Line2D([], [], color=S.CHARCOAL, lw=0.6, ls=(0, (3, 2)), label="pass threshold")],
-             loc="lower left", bbox_to_anchor=(0, 0.13), fontsize=S.FS_S, labelspacing=0.15)
-    k.text(0, -0.04, "Held-out name pairs (test set 0).\nBelow the thin line: 70B addendum.", fontsize=S.FS_S,
-           color=S.TEXT2, va="bottom", linespacing=1.25)
+    leg_handles = [Line2D([], [], color=S.BLUE, marker="o", ms=3.6, lw=1.1, label="passes"),
+                   Line2D([], [], color=S.VERMILION, marker="D", ms=3.6, mfc="white", mew=1.0, lw=1.1, label="fails"),
+                   Line2D([], [], color=S.CHARCOAL, lw=0.8, ls=(0, (3, 1.8)), label="pass threshold")]
+    if c4_panel:
+        # optional alternative (for approval): frozen vs observed handover layer as relative depth
+        n_layers = {B.SHORT[slug]: nL for _, slug, nL, *_ in B.MODELS}
+        for m in order:
+            c = rows[m]["C4"]
+            y = ys[m]
+            fz, ob = 100 * c["frozen"] / n_layers[m], 100 * c["first_crossing"] / n_layers[m]
+            ax_ = k
+            ax_.plot([fz], [y], marker="o", ms=5.0, mfc="white", mec=S.CHARCOAL, mew=0.9, ls="", zorder=3)
+            ax_.plot([ob], [y], marker="o", ms=2.4, color=S.BLUE if c["verdict"] == "PASS" else S.VERMILION, ls="",
+                     zorder=4)
+        S.title(k, "C4 handover layer")
+        k.set_yticks([ys[m] for m in order], [""] * len(order))
+        k.set_ylim(min(ys.values()) - 0.7, len(order) - 0.3)
+        k.set_xlim(30, 90)
+        k.axhline((ys["Granite"] + ys["Llama 70B"]) / 2, color=S.PALE, lw=0.5)
+        k.tick_params(axis="y", length=0)
+        k.spines["left"].set_visible(False)
+        S.grid(k, "x")
+        k.set_xlabel("relative depth (%)", fontsize=S.FS_S + 0.2)
+        k.legend(handles=[Line2D([], [], marker="o", ms=5.0, mfc="white", mec=S.CHARCOAL, mew=0.9, ls="",
+                                 label="frozen"),
+                          Line2D([], [], marker="o", ms=2.4, color=S.BLUE, ls="", label="observed")],
+                 loc="upper left", fontsize=S.FS_S, handletextpad=0.2, borderaxespad=0.1)
+        fig.legend(handles=leg_handles, loc="outside lower center", ncol=3, fontsize=S.FS_S)
+    else:
+        k.axis("off")
+        c4 = [f"{m}: L{rows[m]['C4']['first_crossing']}" for m in order]
+        k.text(0, 1.0, "C4 handover at the frozen layer", fontsize=S.FS_T, color=S.CHARCOAL, va="top", weight="bold")
+        k.text(0, 0.87, "passes in 7 of 7 models\n" + ", ".join(c4[:3]) + ",\n" + ", ".join(c4[3:5]) + ",\n"
+               + ", ".join(c4[5:]), fontsize=S.FS_S, color=S.TEXT2, va="top", linespacing=1.25)
+        k.legend(handles=leg_handles, loc="lower left", bbox_to_anchor=(0, 0.13), fontsize=S.FS_S, labelspacing=0.15)
+        k.text(0, -0.04, "Held-out name pairs (test set 0).\nBelow the thin line: 70B addendum.", fontsize=S.FS_S,
+               color=S.TEXT2, va="bottom", linespacing=1.25)
     S.save(fig, out, name)
 
 
@@ -151,10 +182,10 @@ def heads(out_dir, out, name):
     for m in order:
         y = ys[m]
         c = rows[m]["C5"]
-        ax.plot([c["random"], c["top"]], [y, y], color=S.PALE, lw=1.0, zorder=1)
+        ax.plot([c["random"], c["top"]], [y, y], color=S.PALE, lw=1.2, zorder=1)
         ax.plot([c["random"]], [y], marker="o", ms=3.4, mfc="white", mec=S.GREY, mew=0.8, ls="", zorder=3)
         ok = c["verdict"] == "PASS"
-        ax.plot([c["top"]], [y], marker="o", ms=3.8, color=S.BLUE if ok else S.VERMILION, ls="", zorder=4)
+        ax.plot([c["top"]], [y], marker="o" if ok else "D", ms=4.0, color=S.BLUE if ok else S.VERMILION, ls="", zorder=4)
         for tag, mk, _ in marks:
             e = extra[tag].get(m, {}).get("C5")
             if e and e.get("top") is not None:
@@ -170,7 +201,7 @@ def heads(out_dir, out, name):
     ax.set_xlabel("share of the failing answer repaired (test set 0)")
     h = [Line2D([], [], marker="o", ms=3.8, color=S.BLUE, ls="", label="frozen top-20 heads, English"),
          Line2D([], [], marker="o", ms=3.4, mfc="white", mec=S.GREY, mew=0.8, ls="", label="20 random heads, same layers"),
-         Line2D([], [], marker="o", ms=3.8, color=S.VERMILION, ls="", label="phi-4: fails a C5 control")]
+         Line2D([], [], marker="D", ms=4.0, color=S.VERMILION, ls="", label="phi-4: fails a C5 control")]
     h += [Line2D([], [], marker=mk, ms=2.8, mfc="white", mec=S.CHARCOAL, mew=0.6, ls="", label=f"top-20 on {lab}")
           for _, mk, lab in marks]
     fig.legend(handles=h, loc="outside lower center", ncol=2, fontsize=S.FS_S - 0.2, columnspacing=0.8)
@@ -345,8 +376,8 @@ def attention(res, out, name):
                 continue
             A, Pn = s["top_attn_agent"], s["top_attn_patient"]
             ax.plot([A, Pn], [y, y], color=S.PALE, lw=1.0, zorder=1)
-            ax.plot([A], [y], marker="o", ms=3.4, color=S.BLUE, ls="", zorder=3)
-            ax.plot([Pn], [y], marker="s", ms=3.2, color=S.VERMILION, ls="", zorder=3)
+            ax.plot([A], [y], marker="o", ms=3.8, color=S.BLUE, ls="", zorder=3)
+            ax.plot([Pn], [y], marker="s", ms=3.4, mfc="white", mec=S.MID, mew=1.0, ls="", zorder=3)
         S.title(ax, t)
         S.grid(ax, "x")
         ax.set_xlim(0, 0.3)
@@ -355,8 +386,9 @@ def attention(res, out, name):
     axes[0].set_yticks(range(len(models)), models)
     axes[0].invert_yaxis()
     fig.supxlabel("mean attention of the frozen top-20 heads from the answer position", fontsize=S.FS)
-    fig.legend(handles=[Line2D([], [], marker="o", ms=3.4, ls="", color=S.BLUE, label="to the agent’s name"),
-                        Line2D([], [], marker="s", ms=3.2, ls="", color=S.VERMILION, label="to the patient’s name")],
+    fig.legend(handles=[Line2D([], [], marker="o", ms=3.8, ls="", color=S.BLUE, label="to the agent’s name"),
+                        Line2D([], [], marker="s", ms=3.4, ls="", mfc="white", mec=S.MID, mew=1.0,
+                               label="to the patient’s name")],
                loc="outside upper right", ncol=2, fontsize=S.FS_S)
     S.save(fig, out, name)
 
@@ -462,6 +494,7 @@ def main():
     depth_grid(rc_curves, "role", pub, "fig2b_role_code_by_layer")
     depth_grid(pipe_curves, "pipe", pub, "fig3b_question_to_answer")
     forest(a.out, pub, "fig7_heldout_forest")
+    forest(a.out, pub, "fig7_heldout_forest_alt_c4", c4_panel=True)  # optional alternative, for approval
     heads(a.out, pub, "fig8_head_repair")
     behaviour(a.out, a.results, pub, "fig1b_failing_question_test0")
     layer_order(pipe, pub, "fig4b_layer_order")

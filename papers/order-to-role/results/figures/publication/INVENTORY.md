@@ -35,18 +35,57 @@ progression plots.
 
 ## Semantic colours (all figures)
 
-| Colour | Meaning |
+| Colour / mark | Meaning |
 |:--|:--|
-| blue #4477AA | thematic role; the agent / correct name; working question; frozen heads; claims that pass |
-| vermilion #BB4433 | the patient / wrong name; failing question; "by"; claims that fail |
-| charcoal #555555 / #222222 | mention order / focus; answer-position patch; handover; active agent control |
-| grey #999999, pale #CCCCCC | grammatical function; random heads; one-name baseline; references and ranges |
-| green #228833, purple #AA3377 | object cleft, by-cleft (compass only; constructions are categories, not outcomes) |
+| blue #4477AA, filled circle | thematic role; working question; frozen heads; claims that pass; the agent where agent = correct |
+| vermilion #BB4433, diamond / dash-dot | failing question; "by"; claims that fail (open diamond) |
+| charcoal #555555 / #222222 | mention order / focus; answer-position patch; handover (square); active agent control |
+| grey #999999, pale #CCCCCC | grammatical function (dashed); random heads (open circle); one-name baseline; references |
+| agent vs patient (fig16) | agent blue filled circle, patient charcoal open square: roles are names, not outcomes |
+| green #228833, purple #AA3377 | object cleft, by-cleft (compass only; constructions are categories) |
 
-Line styles and markers repeat each distinction (solid / dashed / dash-dot lines; filled, open, square and
-diamond markers), so the figures read in greyscale.
+Blue and vermilion have almost the same lightness (L* 49 and 46), so every blue/vermilion contrast is also
+carried by marker shape or line style. Simulated deuteranopia and protanopia keep blue (blue) and vermilion
+(olive) apart; green and vermilion would merge under deuteranopia, which is why green appears only in the
+compass, where vermilion is not used and every construction is labelled directly.
 
-## What changed, per figure
+## Refinement pass (8 Dec): what changed
+
+- **Hierarchy:** bold panel headings (Liberation Serif has no semibold); primary curves 1.5 pt, comparison
+  curves 1.0 pt, reference lines 0.6–0.8 pt; confidence bands at alpha 0.22 (visible in print).
+- **Type:** body 7 pt, ticks / legends / notes 6.5 pt everywhere (was 6.3); annotation grey darkened to #444.
+- **fig2b, fig3b:** one shared y-axis label and one shared x-axis label; whole-question swap now dashed and
+  darker grey, so it separates from the answer-position curve in greyscale; frozen layers 0.7 pt dotted.
+- **fig7:** fail marker is an open diamond (shape and fill both differ from pass); thresholds 0.8 pt; bold C4
+  heading. Optional alternative `fig7_heldout_forest_alt_c4` (for approval) replaces the C4 text with a small
+  panel of frozen vs observed handover depth, and moves the key below the figure.
+- **fig8:** phi-4's control failure uses the same diamond as in fig7.
+- **fig16:** patient attention as charcoal open squares instead of vermilion, so the patient is not coded as
+  wrong (it is the correct answer to the patient question).
+- **Method overview:** all three headings bold at one size; the h_l row labels and the Delta formula removed
+  (the arrow label and "Measure: change in preference for Daniel" carry them); lighter annotation boxes in (c);
+  legend reduced to the three graphical conventions (the working / failing colours are labelled in the panels).
+
+## Quality-control audit
+
+- Every PDF rendered at its printed width and inspected; no clipping or overlapping text remains.
+- Values and intervals come from the original readers unchanged; fig1b re-asserts its accuracies against the
+  frozen scorer, fig7/fig8 read the confirmatory tables directly.
+- Fonts: all embedded (TrueType), text selectable in every PDF (checked with pdffonts / pdftotext).
+- Page sizes: column figures 3.03 in, full-width figures 6.30 in.
+
+## Remaining concerns
+
+- At 6.5 pt the smallest labels are at the lower end of comfortable; they match the ACL norm for figures.
+- fig2b/fig3b y ticks are now labelled at whole units where the panel is short (axis limits unchanged).
+- The compass arrows encode depth by transparency; in greyscale the construction is identified by its label.
+
+## For approval (not implemented)
+
+1. Use `fig7_heldout_forest_alt_c4` instead of `fig7_heldout_forest`.
+2. Drop the value labels above the bars in fig1b (the numbers are in the appendix table).
+
+## First pass (8 Dec): what changed, per figure (superseded where the refinement pass differs)
 
 - **All:** serif type matching the manuscript (Liberation Serif, Times metrics; STIX maths), drawn at printed
   ACL width so type is 6.3–7.4 pt as printed; thin axes (0.5 pt), light grids, white backgrounds; regular-weight
@@ -60,15 +99,5 @@ diamond markers), so the figures read in greyscale.
 - **fig10:** role direction blue, order direction charcoal (was orange), reference pale grey.
 - **fig13:** constructions in blue (passive), charcoal (active), green (object cleft), purple (by-cleft); the
   original used orange for the by-cleft, which here is reserved for failing / patient. Labels in italics.
-- **fig1b, fig16, fig14, fig15:** working / agent blue, failing / patient vermilion; patient markers are squares
-  (fig16) so agent and patient differ in shape too.
+- **fig1b, fig14, fig15:** working blue, failing vermilion. (fig16: see the refinement pass.)
 - **fig4b:** "by" peak open vermilion circle, role peak blue circle, handover charcoal square.
-
-## For approval (not implemented: would change structure or content)
-
-1. `fig3b` and `fig2b` repeat the y-axis label on both rows; a single shared label would save a little width.
-2. `fig7` shows C4 as text in the eighth cell; a small dot plot of frozen vs observed layer would make the
-   eighth cell a data panel, but it would add a visual element not in the original.
-3. `fig1b` prints a value above every bar; the values are in the appendix table, so they could be dropped.
-4. `fig13_otr18_compass_all` labels x ticks at −10, 0, 10 only (to avoid overlap between panels); the axis limits
-   are unchanged.
