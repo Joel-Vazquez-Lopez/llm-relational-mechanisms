@@ -15,7 +15,9 @@ Two scopes are run in one pass:
 Questions: working (agent), normal (agent), patient (patient), and failing ("Who was someone V-ed by?",
 agent), so that the gap working - failing can also be measured under each condition.
 Head means come from reference runs of the same question on development items (as OTR-19). Development
-data only: the items of family folds 0-2 give the means, folds 3-4 are evaluated. Not a frozen claim.
+data: the items of family folds 0-2 give the means, folds 3-4 are evaluated. With --split testN,
+the means still use development folds 0-2 (64 items per construction before folding), while evaluation
+uses the requested split (32 items per construction by default). See FREEZE_TEST2.md for test2.
 
     python scripts/otr21_faithfulness.py --model google/gemma-4-31B-it --chat-template \\
         --rank-from results/otr09_google__gemma-4-31B-it_dev_20261118T164326.json
@@ -112,7 +114,26 @@ def _val(rq, scope, cond):
     return rq[scope]["keep_top" if cond == "top" else cond]
 
 
+def select_items(make_pairs, answer_token, tok, args, cons, lead):
+    """Keep the original dev folds and sampling unchanged; never estimate means on test items."""
+    ref_n_per = args.n_per if args.split == "dev" else 64
+    trip = make_pairs(args.seed, QUESTIONS["failing"][0], QUESTIONS["working"][0], args.instruction, cons,
+                      ref_n_per, split="dev")
+    dev = [b for b, _, _ in trip if answer_token(tok, b.agent, lead) != answer_token(tok, b.patient, lead)]
+    fams = sorted({b.family_id for b in dev})
+    fold = {b.item_id: fams.index(b.family_id) % 5 for b in dev}
+    ref = [b for b in dev if fold[b.item_id] < 3]
+    if args.split == "dev":
+        ev = [b for b in dev if fold[b.item_id] >= 3]
+    else:
+        trip = make_pairs(args.seed, QUESTIONS["failing"][0], QUESTIONS["working"][0], args.instruction,
+                          cons, args.n_per, split=args.split)
+        ev = [b for b, _, _ in trip if answer_token(tok, b.agent, lead) != answer_token(tok, b.patient, lead)]
+    return ref, ev
+
+
 def main(argv=None):
+    from relational_lab.experiments.splits import SPLITS
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--model", required=True)
     p.add_argument("--rank-from", type=Path, required=True, help="frozen dev OTR-09 file; its head_scan.top20 are the heads")
@@ -120,7 +141,9 @@ def main(argv=None):
     p.add_argument("--n-random", type=int, default=5)
     p.add_argument("--instruction", default="Reply with one name only.")
     p.add_argument("--constructions", default="active,object_cleft,passive,by_cleft")
-    p.add_argument("--n-per", type=int, default=64, help="development items per construction (folds 0-2 means, 3-4 evaluated)")
+    p.add_argument("--split", choices=SPLITS, default="dev")
+    p.add_argument("--n-per", type=int, default=None,
+                   help="items per construction: dev defaults to 64 before folding; test splits to 32")
     p.add_argument("--chat-template", action="store_true")
     p.add_argument("--no-thinking", action="store_true")
     p.add_argument("--assistant-prefix", default="")
@@ -131,6 +154,8 @@ def main(argv=None):
     p.add_argument("--n-boot", type=int, default=N_BOOT)
     p.add_argument("--out-dir", type=Path, default=ROOT / "results")
     args = p.parse_args(argv)
+    if args.n_per is None:
+        args.n_per = 64 if args.split == "dev" else 32
 
     import otr09_answer_patching as o9
     from relational_lab.experiments.splits import status as split_status
@@ -166,13 +191,7 @@ def main(argv=None):
     lead = not args.chat_template
     cons = [c.strip() for c in args.constructions.split(",")]
 
-    trip = o9.make_pairs(args.seed, QUESTIONS["failing"][0], QUESTIONS["working"][0], args.instruction, cons,
-                         args.n_per, split="dev")
-    dev = [b for b, _, _ in trip if answer_token(tok, b.agent, lead) != answer_token(tok, b.patient, lead)]
-    fams = sorted({b.family_id for b in dev})
-    fold = {b.item_id: fams.index(b.family_id) % 5 for b in dev}
-    ref = [b for b in dev if fold[b.item_id] < 3]
-    ev = [b for b in dev if fold[b.item_id] >= 3]
+    ref, ev = select_items(o9.make_pairs, answer_token, tok, args, cons, lead)
 
     def forward(it, correct, keep=None, scope=None, capture=False):
         """keep: set of (layer, head) left intact; every other head in the scope's layers is replaced by
@@ -234,8 +253,8 @@ def main(argv=None):
             print(f"  {n}/{len(ev)} items, {time.time() - t1:.0f}s", flush=True)
 
     report = {
-        "experiment": "OTR-21 head faithfulness", "version": OTR21_VERSION, "status": split_status("dev"),
-        "split": "dev", "model": args.model, "rank_from": args.rank_from.name, "frozen_heads": frozen, "k": len(heads),
+        "experiment": "OTR-21 head faithfulness", "version": OTR21_VERSION, "status": split_status(args.split),
+        "split": args.split, "model": args.model, "rank_from": args.rank_from.name, "frozen_heads": frozen, "k": len(heads),
         "scopes": {s: ls for s, ls in scope_layers.items()},
         "scope_n_heads": {s: sum(attn[li][1] for li in ls) for s, ls in scope_layers.items()},
         "random_keep_sets": {s: [sorted(f"{li}.{h}" for li, h in ks) for ks in v] for s, v in rand_keep.items()},
@@ -245,8 +264,11 @@ def main(argv=None):
         "summary": summarise(records, n_boot=args.n_boot), "records": records,
         "ref_seconds": round(ref_seconds, 1), "eval_seconds": round(time.time() - t1, 1),
     }
+    if args.split != "dev":
+        report.update(seed=args.seed, n_per=args.n_per, n_boot=args.n_boot, seed_boot=SEED_BOOT,
+                      reference_split="dev", reference_n_per=64, reference_folds=[0, 1, 2])
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    out = args.out_dir / f"otr21_{args.model.replace('/', '__')}_dev_{time.strftime('%Y%m%dT%H%M%S')}.json"
+    out = args.out_dir / f"otr21_{args.model.replace('/', '__')}_{args.split}_{time.strftime('%Y%m%dT%H%M%S')}.json"
     out.write_text(json.dumps(report))
     print(f"Wrote {out}")
     for scope in SCOPES:

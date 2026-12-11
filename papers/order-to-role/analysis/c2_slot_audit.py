@@ -1,4 +1,4 @@
-"""Where does the C2 role effect come from? (exploratory reanalysis of development OTR-03 runs)
+"""Where does the C2 role effect come from? (development audit or a requested held-out OTR-03 split)
 
 The transplanted state is the hidden state at the LAST sub-token of a source name, so it can only
 reflect the text up to and including that name. This script breaks the pooled C2 role coefficient
@@ -15,7 +15,8 @@ down by the eight source conditions (4 constructions x 2 name slots) at each mod
      so their difference must be zero.
 
 Uncertainty: 2,000 bootstrap resamples over name-pair families, seed 2026 (as in the freeze).
-Development data only; no test set is read.
+Defaults to development data. --split test2 reads only the requested OTR-03 split, as frozen in
+FREEZE_TEST2.md, and writes separate tables and figures without replacing development outputs.
 
   python papers/order-to-role/analysis/c2_slot_audit.py --results results --out papers/order-to-role/results
 """
@@ -30,7 +31,6 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import build_results as B  # noqa: E402
 
 N_BOOT, SEED = 2000, 2026
 CONSTR = ["active", "passive", "object_cleft", "by_cleft"]
@@ -64,7 +64,7 @@ def labels(c, j):
     return tab[(c, j)]
 
 
-def analyse(d, layer):
+def analyse(d, layer, paired=False):
     L = d["layers"]
     li = int(np.argmin([abs(x - layer) for x in L]))
     recs = [r for r in d["records"] if r.get("base_correct") is not False]
@@ -109,13 +109,20 @@ def analyse(d, layer):
         bs = (W @ S[:, k]) / (W @ N[:, k])
         cond_rows.append((c, est, np.percentile(bs, 2.5), np.percentile(bs, 97.5)))
     out["conditions"] = cond_rows
+    role_boots = {}
     for j in ("first_name", "second_name"):
         XtX, Xty = mom[j]
         est = np.linalg.solve(XtX.sum(0), Xty.sum(0))
         bs = np.array([np.linalg.solve(np.tensordot(w, XtX, 1), np.tensordot(w, Xty, 1)) for w in W])
+        role_boots[j] = bs[:, 1]
         out[j] = dict(function=est[0], role=est[1], role_lo=np.percentile(bs[:, 1], 2.5),
                       role_hi=np.percentile(bs[:, 1], 97.5), function_lo=np.percentile(bs[:, 0], 2.5),
                       function_hi=np.percentile(bs[:, 0], 97.5))
+    if paired:
+        diff = role_boots["second_name"] - role_boots["first_name"]
+        out["second_minus_first"] = dict(
+            role=out["second_name"]["role"] - out["first_name"]["role"],
+            role_lo=np.percentile(diff, 2.5), role_hi=np.percentile(diff, 97.5))
     # four role contrasts with mention position and subjecthood held fixed (agent donor minus patient donor)
     def mean(k, w=None):
         return (S[:, k].sum() / N[:, k].sum()) if w is None else (w @ S[:, k]) / (w @ N[:, k])
@@ -130,6 +137,7 @@ def analyse(d, layer):
 
 
 def fig(results, path):
+    import build_results as B
     plt = B.plt
     fig, ax = plt.subplots(figsize=(9, 3.8))
     names = [p[0] for p in PAIRS]
@@ -153,20 +161,28 @@ def fig(results, path):
 
 
 def main():
+    import build_results as B
+    from pathlib import Path
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="papers/order-to-role/results")
+    ap.add_argument("--split", choices=("dev", "test0", "test1", "test2", "test3"), default="dev")
     a = ap.parse_args()
     rows, figdata = [], []
     for stim in ("core", "bx-transitive"):
         for label, slug, nL, role, by, ho in B.MODELS:
             if stim == "core":
-                f = B.FREEZE_FILES[slug]["otr03"]
+                f = (B.FREEZE_FILES[slug]["otr03"] if a.split == "dev" else
+                     B.pick(a.results, f"otr03_{slug}_{a.split}_2*.json"))
             else:
-                f = B.pick(a.results, f"otr03_{slug}_dev_bx-transitive_2*", keep=lambda x: "_aq_" not in x)
-                if not f:
-                    continue
-            res = analyse(B.load(a.results, f), role)
+                f = B.pick(a.results, f"otr03_{slug}_{a.split}_bx-transitive_2*", keep=lambda x: "_aq_" not in x)
+            if not f:
+                continue
+            data = B.load(a.results, f)
+            # Frozen OTR-03 files identify the split in the filename, not in a JSON field.
+            if a.split != "dev" and (data.get("split", a.split) != a.split or role not in data["layers"]):
+                raise ValueError(f"{f}: expected {a.split} at frozen layer {role}")
+            res = analyse(data, role, paired=a.split != "dev")
             if stim == "core":
                 figdata.append((label, res))
             base = dict(stimuli=stim, model=B.SHORT[slug], layer=res["layer"], families=res["families"],
@@ -174,6 +190,9 @@ def main():
             for j in ("first_name", "second_name"):
                 for k in ("role", "role_lo", "role_hi", "function", "function_lo", "function_hi"):
                     base[f"{j.split('_')[0]}_{k}"] = round(float(res[j][k]), 4)
+            if a.split != "dev":
+                for k, v in res["second_minus_first"].items():
+                    base[f"second_minus_first_{k}"] = float(v)
             for (c, j), e, lo, hi in res["conditions"]:
                 base[f"cond_{c}_{j.split('_')[0]}"] = round(float(e), 4)
             for (name, e, lo, hi), tag in zip(res["contrasts"], ("first_subj", "first_nonsubj", "second_nonsubj", "second_subj")):
@@ -181,11 +200,16 @@ def main():
                 base[f"contrast_{tag}_lo"] = round(float(lo), 4)
                 base[f"contrast_{tag}_hi"] = round(float(hi), 4)
             rows.append(base)
-    with open(os.path.join(a.out, "tables", "c2_slot_audit_dev.csv"), "w", newline="") as fh:
+    if not rows:
+        raise SystemExit(f"no OTR-03 {a.split} files found")
+    for subdir in ("tables", "figures"):
+        Path(a.out, subdir).mkdir(parents=True, exist_ok=True)
+    with open(os.path.join(a.out, "tables", f"c2_slot_audit_{a.split}.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    fig(figdata, os.path.join(a.out, "figures", "fig9_c2_slot_audit.svg"))
+    suffix = "" if a.split == "dev" else f"_{a.split}"
+    fig(figdata, os.path.join(a.out, "figures", f"fig9_c2_slot_audit{suffix}.svg"))
     for r in rows:
         print(f"{r['stimuli']:13s} {r['model']:12s} L{r['layer']:<3} first role {r['first_role']:+.2f} "
               f"[{r['first_role_lo']:+.2f},{r['first_role_hi']:+.2f}]  second role {r['second_role']:+.2f} "
