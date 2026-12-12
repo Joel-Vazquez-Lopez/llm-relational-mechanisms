@@ -4,12 +4,13 @@
 
 The findings below are presented in the order of the argument: what the models do, what the names encode, how a question reads it out, why that read-out can fail, how far it generalises, and what held on held-out data.
 
-**Two kinds of evidence are kept apart throughout:**
+**Development and frozen evaluations are kept apart throughout:**
 
 - **Development (exploratory).** Results on the development split (15% of name-pair families). All layers, heads and hypotheses were chosen here. Tables named `*_dev.csv`.
 - **Confirmatory (test set 0).** Eight claims frozen in a public commit ([`f6ea0e1`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/commit/f6ea0e1), 26 Nov), tested once on 59 held-out name-pair families with the frozen scorer. Spanish and Galician followed under a separate addendum ([`3811d7c`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/commit/3811d7c)). Marked **[test0]**.
+- **Later frozen evaluations.** Head removal uses test1 under [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). Role directions, selective head retention and the name-slot audit use test2 under [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md). Each has its own claims and scorer; their counts stay separate from C1–C8. The test2 outcome is [recorded below](#test2-confirmation-12-dec-2026).
 
-Every number comes from [`analysis/build_results.py`](analysis/build_results.py) run on results snapshot `25c6914`. The tables are in [`results/tables/`](results/tables/), the scorer outputs in [`results/confirmatory/`](results/confirmatory/), and input checksums in [`results/MANIFEST.json`](results/MANIFEST.json). The 38 development files the freeze was built from match the checksums recorded in [`freeze_inputs.sha256`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/freeze_inputs.sha256) (38 of 38).
+The original tables come from [`analysis/build_results.py`](analysis/build_results.py) run on results snapshot `25c6914`; later blocks name their own sources below. The tables are in [`results/tables/`](results/tables/), the scorer outputs in [`results/confirmatory/`](results/confirmatory/), and the original input checksums in [`results/MANIFEST.json`](results/MANIFEST.json). The 38 development files the original freeze was built from match the checksums recorded in [`freeze_inputs.sha256`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/freeze_inputs.sha256) (38 of 38).
 
 ---
 
@@ -75,6 +76,8 @@ At the frozen role layer (development peak), coefficients in logits of the name'
 <p align="center"><img src="results/figures/fig9_c2_slot_audit.svg" alt="Grouped bars per model for four role contrasts: same-prefix first names at zero, first names after 'by' small, second names after the verb largest, second names before the verb clearly positive." width="80%"></p>
 
 *Family-bootstrap intervals, 2,000 resamples. Source: [`c2_slot_audit_dev.csv`](results/tables/c2_slot_audit_dev.csv), script [`analysis/c2_slot_audit.py`](analysis/c2_slot_audit.py).*
+
+**[test2]** The later, frozen core-stimulus slot audit passes S1–S3 in all five core models: the second-name coefficient exceeds .50 at its lower bound, exceeds the first-name coefficient in the paired comparison, and the first-name upper bound stays at or below .50. This confirms those three predictions, not every contrast in the development breakdown above. [Full test2 results](#test2-confirmation-12-dec-2026).
 
 **Thematic rather than subject (development).** Psych verbs separate thematic role from subjecthood ("Mia fears the storm" vs "The storm frightens Mia"). The development log reports a stimulus–experiencer coefficient of +0.65 to +1.01 in the fear class, where the experiencer is the subject, in all five models ([results log, 20 Nov](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/state_2026-11-25/results_log.md)). This is transcribed from the log, not recomputed by this page's script. It is exploratory.
 
@@ -171,6 +174,24 @@ The 20 heads frozen on the English template sentences were applied, unchanged, t
 *Every frozen claim on held-out names (test0), seven models; dashed line = pass threshold. The 70B models are the separate addendum. Source: [`results/confirmatory/`](results/confirmatory/).*
 
 Scored with the frozen scorer `otr_freeze_score.py` v1.1.0 (2,000 family-bootstrap resamples, seed 2026) on the archived test0 outputs. No multiple-comparison correction is applied, as stated in the freeze. The 70B rows come from a separate addendum ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md), frozen 28 Nov from 70B dev runs only) and are scored with scorer v1.2.0 (`--set 70b`, 1 Dec); they are reported as their own block, not added to the core count. Full matrices with estimates and intervals: [Evidence ledger §1](EVIDENCE.md#1-confirmatory-results-test-set-0). Raw scorer output: [`results/confirmatory/`](results/confirmatory/). This scoring was produced for this page from the archived outputs, without rerunning any model or opening test sets 1–3.
+
+### Test2 confirmation (12 Dec 2026)
+
+Three development analyses were subsequently tested under [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md), committed at `67115e1` before the test2 runs. **All 53 claimed checks pass: 0 FAIL, 24 not claimed, no scoring errors.** The freeze was made after earlier test results were available. These are separate follow-up claims, not additions to the original C1–C8 count. Test3 remains sealed.
+
+| Block | Frozen question | PASS | FAIL | Not claimed |
+|:--|:--|--:|--:|--:|
+| D: OTR-17, seven models | Role-direction share in passives/clefts; its contrast with actives; order share in actives; random-direction control | 27 | 0 | 1 |
+| R: OTR-21, seven models | Selective retention of the frozen heads, with the frozen scope and interpretability predictions | 11 | 0 | 17 |
+| S: OTR-03 slot audit, five core models | Second-name role coefficient; second minus first; first-name upper bound | 15 | 0 | 6 |
+
+**Role directions (D).** The rank-one role direction carries at least half the whole-state reference movement in passives and clefts at the lower confidence bound in all seven models. Its share is larger there than in actives. The active order-swap prediction passes in the six models for which it was claimed; Qwen3.8 remains “not claimed.” The mean absolute random-direction share stays below .05 in every model. As in development, directions are fitted on half the test2 families and evaluated on the other half; these are English core-stimulus tests.
+
+**Selective retention (R).** Keeping the frozen heads while mean-ablating the other heads in `from_first` meets both working-margin and working–failing-gap rules in Gemma, phi-4, Granite and Llama 70B, including the paired comparison with random heads. Qwen2.5 72B passes its scope-dependent prediction: retention is high in `head_layers` and low in `from_first`, with both gates passing. Qwen3.8 and OLMo pass the prediction that all-head ablation removes less than half the working margin; their retention estimates are therefore not interpreted. Ablation means still come from development folds 0–2; evaluation uses 32 test2 items per construction, seed 2026.
+
+**Name slots (S).** All three coefficient predictions hold in each of the five core models. The frozen test confirms more role information at the second name than the first, with subjecthood controlled by the within-slot regression. It does not claim that every name position carries its role.
+
+Scorer: [`otr_t2_score.py`](../../scripts/otr_t2_score.py) at `39ff675`, unchanged. Raw results: `0044cda` (D/S), `9093212` (R). The [append-only scoring record](../../docs/order_to_role/FREEZE_TEST2.md#scoring-12-dec-2026) gives every model–claim estimate, interval and gate. Machine-readable sources are [`test2_score.json`](results/confirmatory/test2_score.json), including input checksums, and [`test2_summary.csv`](results/tables/test2_summary.csv), with one row per model and claim. Intervals use 2,000 family resamples, seed 2026, paired for contrasts; D4 and R4 use point-estimate rules without intervals. No multiplicity correction is applied. [Job log](../../docs/order_to_role/test2_attempts.md).
 
 ## 8. Larger models
 

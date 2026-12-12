@@ -4,7 +4,7 @@
 
 Every claim of the study is listed here with its status: confirmed on held-out data, exploratory, failed, inconclusive, dropped or ongoing. Negative results stay on the record.
 
-**Snapshot:** code `9c43792`, results `25c6914` (27 November 2026). The confirmatory tables are the frozen scorer's output on the archived test0 files. They were produced for this page by [`analysis/build_results.py`](analysis/build_results.py), which calls `scripts/otr_freeze_score.py` v1.1.0 unchanged. No model was run and no further test set was opened.
+**Original test0 snapshot:** code `9c43792`, results `25c6914` (27 November 2026). Those confirmatory tables are the frozen scorer's output on the archived test0 files. They were produced for this page by [`analysis/build_results.py`](analysis/build_results.py), which calls `scripts/otr_freeze_score.py` v1.1.0 unchanged; that rebuild ran no model and opened no further test set. Later frozen evaluations retain separate records. The test2 outcome was added on 12 December 2026, below.
 
 ---
 
@@ -92,14 +92,34 @@ C5 controls (frozen in FREEZE.md, scored as there): head outputs from another it
 
 **Provenance.** The canonical attempt logs are in `results/` on `main` (`results/test0_attempts_pelle.md`, with `results/test0_attempts.md`), imported byte for byte from the results branch. They list 48 English submissions at the freeze commit `f6ea0e1` (26 Nov, 10:10) and 40 Spanish/Galician submissions at `c40a1f7` (26 Nov, 19:11). `c40a1f7` only adds the native-speaker check that the addendum requires before submitting. No reruns are recorded. `docs/order_to_role/test0_attempts.md` is the empty template that the submit script was meant to fill.
 
-## 2. Exploratory findings (development only)
+## Test2 confirmation (12 Dec 2026)
 
-These shaped the frozen claims or extend them, but were not tested on held-out data.
+**53 PASS, 0 FAIL, 24 not claimed, no scoring errors.** The follow-up freeze [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md) was committed at `67115e1` after earlier test results were available, but before these test2 runs. Its D/R/S claims stay separate from C1–C8, the full-sentence predictions and the [test1 knockout block](GUIDE.md#latest-saved-results). Test3 remains sealed.
+
+| Block | Claim | Models claimed | PASS | FAIL | Not claimed |
+|:--|:--|:--|--:|--:|--:|
+| D | D1: role-direction share in passives/clefts, lower bound ≥ .50 | All seven | 7 | 0 | 0 |
+| D | D2: passive/cleft role share minus active role share, paired interval above 0 | All seven | 7 | 0 | 0 |
+| D | D3: order share in actives, interval above 0 | All except Qwen3.8 | 6 | 0 | 1 |
+| D | D4: mean absolute random share < .05 | All seven | 7 | 0 | 0 |
+| R | R1: working-margin retention in `from_first`, including gate and random comparison | Gemma, phi-4, Granite, Llama 70B | 4 | 0 | 3 |
+| R | R2: working–failing-gap retention in `from_first`, including gate and random comparison | Gemma, phi-4, Granite, Llama 70B | 4 | 0 | 3 |
+| R | R3: high `head_layers` retention, low `from_first` retention; both gates pass | Qwen2.5 72B | 1 | 0 | 6 |
+| R | R4: share removed in `from_first`, working < .50; retention not interpretable | Qwen3.8, OLMo | 2 | 0 | 5 |
+| S | S1: second-name coefficient, lower bound ≥ .50 | Five core models | 5 | 0 | 2 |
+| S | S2: second minus first coefficient, paired interval above 0 | Five core models | 5 | 0 | 2 |
+| S | S3: first-name coefficient, upper bound ≤ .50 | Five core models | 5 | 0 | 2 |
+
+Scored without changing [`otr_t2_score.py`](../../scripts/otr_t2_score.py) at `39ff675`. Raw outputs were committed in `0044cda` (D/S) and `9093212` (R). The [scoring record](../../docs/order_to_role/FREEZE_TEST2.md#scoring-12-dec-2026) lists every model–claim estimate and 95% family-bootstrap interval, plus all retention gates and paired random comparisons. D4 and R4 use frozen point-estimate rules, with no interval supplied by the scorer. Full precision and input checksums: [`test2_score.json`](results/confirmatory/test2_score.json); one row per model and claim: [`test2_summary.csv`](results/tables/test2_summary.csv). [Completed jobs](../../docs/order_to_role/test2_attempts.md). No model was rerun for this record; no multiplicity correction is applied.
+
+## 2. Exploratory findings (development measurements)
+
+These measurements shaped the frozen claims or extend them. Later held-out checks are noted separately; they do not turn every development analysis into a confirmatory result.
 
 | Finding | Evidence | Where |
 |:--|:--|:--|
 | Role is the largest transplant coefficient in all five models; order/focus carries a smaller signal in Gemma, phi-4 and Granite | OTR-03 core and BX | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
-| The role effect sits on name positions whose preceding text determines the role: about 0 on first names, largest on second names after the verb, clear on second names before the verb in clefts | C2 slot audit (re-analysis of dev OTR-03, 3 Dec) | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
+| The role effect sits on name positions whose preceding text determines the role: about 0 on first names, largest on second names after the verb, clear on second names before the verb in clefts | C2 slot audit (re-analysis of dev OTR-03, 3 Dec); the three frozen core slot-coefficient predictions S1–S3 later pass on test2, above. The full contrast breakdown and BX analysis remain development results. | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
 | Psych verbs: the code follows the experiencer, not the subject | OTR-03 BX psych (results log) | [Results §2](RESULTS.md#2-the-names-carry-their-thematic-role) |
 | The "by" effect passes mainly through the frozen heads in Gemma and phi-4 (about .8), half in OLMo; not interpretable in Qwen3.8 (no single-layer "by" effect at its frozen layer) | OTR-16 (dev, 1 Dec) | [Results §5](RESULTS.md#5-stored-correctly-retrieved-wrongly) |
 | Same layer order in every model: role and "by" peaks before the handover | OTR-03, OTR-13, OTR-09, OTR-14 | [Layers](LAYERS.md) |
@@ -153,12 +173,13 @@ These shaped the frozen claims or extend them, but were not tested on held-out d
 - **Swedish.** Excluded until a native speaker completes the [check sheet](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/swedish_check_sheet.md).
 - **A normative Galician variant** (without the prepositional accusative), possibly as an exploratory run.
 - **Development intervals.** Added 1 Dec by [`analysis/dev_intervals.py`](analysis/dev_intervals.py): behaviour, OTR-03 role/function/order (core and BX) with a bootstrap interval for the role-peak layer, and OTR-16. Still without intervals, because the archived files keep only means: OTR-09 head repair and the handover layer, OTR-13 "by" damage (a rerun with per-item output would be needed).
-- **Test sets 1–3 remain unopened.**
+- **Split status (12 Dec 2026).** Test1 was used for the separately frozen knockout study; test2 was used for D/R/S, recorded above. Test3 remains sealed.
 
 ## 6. Corrections and disclosures
 
 - **Donor leak in development OTR-03.** Development donor name pairs were drawn from all pairs, including test families; donors are counterbalanced and no donor-level result was inspected. Test runs draw donors from their own split only and abort on a leak (FREEZE.md §0).
 - **The Spanish/Galician addendum was frozen after English test0 had been seen**, but before any Spanish or Galician test run. Its values come from development es/gl runs, listed with checksums.
+- **The test2 addendum was frozen after earlier test results were available**, but before its own D/R/S runs. Its 53 passing checks are follow-up confirmations under their own rules, not additional successes in the original C1–C8 count.
 - **Some 16 November results were committed to the stimuli branch by mistake** (commits `91e66ca`, `e1bff8c`, `e725b8f`); their final versions are identical to copies on `main`, and the earlier versions (including the reverted 16 November run) remain in `main`'s history through the PR #19 merge.
 - **Repair is a conditional estimand.** It is computed on items with a working–failing gap above 1 logit, and is not an accuracy.
 - **No multiplicity correction** is applied to the replication criteria, as stated in the freeze.

@@ -81,7 +81,21 @@ python scripts/otr19_score.py --results results/knockout_dev --out "$OTR_BUILD_D
 python scripts/otr19_score.py --results results/knockout_test1 --out "$OTR_BUILD_DIR/tables"
 ```
 
-The test1 command re-scores completed runs against [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). It does not generate test items or run a model. Test1 was used for this separately frozen study; test2 and test3 remain outside this rebuild. Keep the K1–K5 verdicts separate from C1–C8, and keep the descriptive K0 check separate from the claim count.
+The test1 command re-scores completed runs against [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). It does not generate test items or run a model. Keep the K1–K5 verdicts separate from C1–C8, and keep the descriptive K0 check separate from the claim count. Test2 has its own scoring command below; test3 remains sealed.
+
+### Test2: directions, retention and name slots
+
+The completed test2 files were added in `0044cda` (OTR-17 directions and OTR-03 slot audit) and `9093212` (OTR-21 retention). Apply the unchanged scorer from `39ff675`:
+
+```bash
+python scripts/otr_t2_score.py --results results --out "$OTR_BUILD_DIR/confirmatory/test2_score.json"
+```
+
+This command only reads archived measurements. It runs no model and generates no stimuli. It is separate from `rebuild_saved.py` above. The default retention input directory is `results/faithfulness_test2/`; OTR-17 and OTR-03 inputs are in `results/`. Duplicate runs are rejected, and missing or invalid inputs are reported with exit status 2.
+
+The archived [output](results/confirmatory/test2_score.json) has **53 PASS, 0 FAIL, 24 not claimed and no errors**, with input SHA-256 checksums. [`test2_summary.csv`](results/tables/test2_summary.csv) is a direct projection of that JSON: 77 model–claim rows, full-precision primary and secondary estimates and intervals, retention gates, source paths and checksums. Blank interval fields for D4/R4 mean that their frozen rules use point estimates, not that an interval was estimated and omitted. Unclaimed rows have blank measurements.
+
+Rules and the appended scoring tables: [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md#scoring-12-dec-2026). The freeze at `67115e1` was made after earlier test results were available and before these test2 runs. Keep D/R/S separate from C1–C8, the full-sentence predictions and K1–K5. The record was added on 12 December 2026 without changing any runner, raw result or pass rule.
 
 ## Optional WIKI-ROLES item file
 
