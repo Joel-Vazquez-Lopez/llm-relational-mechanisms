@@ -1,3 +1,5 @@
+| time | commit | model | job id | status |
+|---|---|---|---|---|
 | 2026-12-11 16:15 | 67115e1 | gemma-4-31B-it (block D) | 8323592 | completed |
 | 2026-12-11 16:15 | 67115e1 | Qwen3.8-27B (block D) | 8323593 | completed |
 | 2026-12-11 16:15 | 67115e1 | phi-4 (block D) | 8323594 | completed |
