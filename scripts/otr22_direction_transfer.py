@@ -5,6 +5,8 @@ Identical to scripts/otr17_role_direction.py (v1.0.0) except: directions are fit
 --fit-constructions and evaluated only on prompts from --eval-constructions (families stay disjoint as in
 OTR-17). Fitting on {active, passive} or on {object_cleft, by_cleft} keeps role separable from order
 (function is collinear with order within each pair, so only the role direction is interpreted).
+1.1.0 adds equal-magnitude controls eqnorm_random_k1_<d>: each name is moved by the same distance as in
+swap_role_k1 (per item, the norm of the role-swap displacement), but along a random unit direction.
 Preregistration: docs/order_to_role/FREEZE_TEST3.md.
 
 Original OTR-17 description follows.
@@ -71,7 +73,7 @@ from relational_lab.experiments.splits import SPLITS, in_split  # noqa: E402
 from relational_lab.experiments.splits import status as split_status  # noqa: E402
 
 OTR17_VERSION = "1.0.0"
-OTR22_VERSION = "1.0.0"
+OTR22_VERSION = "1.1.0"
 PARTNER = {"active": "passive", "passive": "active", "object_cleft": "by_cleft", "by_cleft": "object_cleft"}
 SLOTS = ("first_name", "second_name")
 N_BOOT, BOOT_SEED = 2000, 2026
@@ -334,7 +336,11 @@ def main(argv=None):
             subspaces[f"random_k1_{d}"] = orthonormal(rs.standard_normal((1, D)))
         subspaces[f"random_k{max(ks)}"] = orthonormal(rs.standard_normal((max(ks), D)))
         means = {n: (Xf @ P.T).mean(0) for n, P in subspaces.items()}
-        edits = (["reference"] + [f"swap_{n}" for n in subspaces] + ["remove_role_k1", "remove_order", "remove_random_k1_0"])
+        # equal-magnitude controls (1.1.0): move each name by the same distance as the role swap
+        # (per item, ||d_role||), but along a random unit direction
+        eq_dirs = {f"eqnorm_random_k1_{d}": orthonormal(rs.standard_normal((1, D)))[0] for d in range(args.n_random)}
+        edits = (["reference"] + [f"swap_{n}" for n in subspaces] + ["remove_role_k1", "remove_order", "remove_random_k1_0"]
+                 + list(eq_dirs))
         u = {n: unit(v)[0] for n, v in (("role", dirs["r"]), ("order", dirs["o"]), ("function", dirs["f"]))}
         cos = {f"{a}_{b}": float(u[a] @ u[b]) for a, b in (("role", "order"), ("role", "function"), ("order", "function"))}
         tP = {}
@@ -364,6 +370,14 @@ def main(argv=None):
                     if edit == "reference":
                         rv = torch.tensor(ref_vecs, device=h.device)
                         n1, n2 = rv[:, 0], rv[:, 1]
+                    elif edit.startswith("eqnorm_"):
+                        P, _ = tens("role_k1", h)
+                        dn = ((h2 - h1) @ P.T @ P).norm(dim=1, keepdim=True)  # role-swap distance per item
+                        key = (edit, str(h.device))
+                        if key not in tP:
+                            tP[key] = torch.tensor(eq_dirs[edit], dtype=torch.float32, device=h.device)
+                        d = dn * tP[key][None, :]
+                        n1, n2 = h1 + d, h2 - d
                     elif edit.startswith("swap_"):
                         P, _ = tens(edit[5:], h)
                         d = (h2 - h1) @ P.T @ P

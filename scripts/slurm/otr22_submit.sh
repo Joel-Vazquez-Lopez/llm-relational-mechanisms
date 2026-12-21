@@ -13,8 +13,10 @@ SUBMIT=0; [[ "${2:-}" == "--submit" ]] && SUBMIT=1
 case "$SPLIT" in dev|test3) ;; *) echo "split must be dev or test3" >&2; exit 2 ;; esac
 if [[ "$SPLIT" == test3 ]]; then
   [[ -f docs/order_to_role/FREEZE_TEST3.md ]] || { echo "commit docs/order_to_role/FREEZE_TEST3.md first" >&2; exit 1; }
-  git diff --quiet HEAD -- scripts/otr22_direction_transfer.py docs/order_to_role/FREEZE_TEST3.md \
-    || { echo "commit the runner and the freeze before opening test3" >&2; exit 1; }
+  for f in scripts/otr22_direction_transfer.py docs/order_to_role/FREEZE_TEST3.md results/headbase_dev/otr23_control_heads.json; do
+    git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "$f is not committed (FREEZE_TEST3: all of block X and Y first)" >&2; exit 1; }
+    git diff --quiet HEAD -- "$f" || { echo "$f has uncommitted changes" >&2; exit 1; }
+  done
 fi
 INSTR="Reply with one name only."
 OUT="results/otr22_${SPLIT}"
