@@ -21,3 +21,38 @@
 | 2026-12-21 23:01 | c840cd5 | meta-llama/Llama-3.3-70B-Instruct | OTR-24 question-first | dev | 8430238 |
 | 2026-12-21 23:01 | c840cd5 | Qwen/Qwen2.5-72B-Instruct | OTR-24 sentence-first | dev | 8430239 |
 | 2026-12-21 23:01 | c840cd5 | Qwen/Qwen2.5-72B-Instruct | OTR-24 question-first | dev | 8430240 |
+| 2026-12-22 09:22 | 02a9bf2 | google/gemma-4-31B-it | active,passive -> object_cleft,by_cleft | test3 | 8435715 |
+| 2026-12-22 09:22 | 02a9bf2 | google/gemma-4-31B-it | object_cleft,by_cleft -> active,passive | test3 | 8435716 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen3.8-27B | active,passive -> object_cleft,by_cleft | test3 | 8435717 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen3.8-27B | object_cleft,by_cleft -> active,passive | test3 | 8435718 |
+| 2026-12-22 09:22 | 02a9bf2 | microsoft/phi-4 | active,passive -> object_cleft,by_cleft | test3 | 8435719 |
+| 2026-12-22 09:22 | 02a9bf2 | microsoft/phi-4 | object_cleft,by_cleft -> active,passive | test3 | 8435720 |
+| 2026-12-22 09:22 | 02a9bf2 | allenai/Olmo-3.1-32B-Instruct | active,passive -> object_cleft,by_cleft | test3 | 8435721 |
+| 2026-12-22 09:22 | 02a9bf2 | allenai/Olmo-3.1-32B-Instruct | object_cleft,by_cleft -> active,passive | test3 | 8435722 |
+| 2026-12-22 09:22 | 02a9bf2 | ibm-granite/granite-4.2-30b | active,passive -> object_cleft,by_cleft | test3 | 8435723 |
+| 2026-12-22 09:22 | 02a9bf2 | ibm-granite/granite-4.2-30b | object_cleft,by_cleft -> active,passive | test3 | 8435724 |
+| 2026-12-22 09:22 | 02a9bf2 | meta-llama/Llama-3.3-70B-Instruct | active,passive -> object_cleft,by_cleft | test3 | 8435725 |
+| 2026-12-22 09:22 | 02a9bf2 | meta-llama/Llama-3.3-70B-Instruct | object_cleft,by_cleft -> active,passive | test3 | 8435726 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | active,passive -> object_cleft,by_cleft | test3 | 8435727 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | object_cleft,by_cleft -> active,passive | test3 | 8435728 |
+| 2026-12-22 09:22 | 02a9bf2 | google/gemma-4-31B-it | repair | test3 | 8435729 |
+| 2026-12-22 09:22 | 02a9bf2 | google/gemma-4-31B-it | ko-frozen | test3 | 8435730 |
+| 2026-12-22 09:22 | 02a9bf2 | google/gemma-4-31B-it | ko-ctrl | test3 | 8435731 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen3.8-27B | repair | test3 | 8435732 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen3.8-27B | ko-frozen | test3 | 8435733 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen3.8-27B | ko-ctrl | test3 | 8435734 |
+| 2026-12-22 09:22 | 02a9bf2 | microsoft/phi-4 | repair | test3 | 8435735 |
+| 2026-12-22 09:22 | 02a9bf2 | microsoft/phi-4 | ko-frozen | test3 | 8435736 |
+| 2026-12-22 09:22 | 02a9bf2 | microsoft/phi-4 | ko-ctrl | test3 | 8435737 |
+| 2026-12-22 09:22 | 02a9bf2 | allenai/Olmo-3.1-32B-Instruct | repair | test3 | 8435738 |
+| 2026-12-22 09:22 | 02a9bf2 | allenai/Olmo-3.1-32B-Instruct | ko-frozen | test3 | 8435739 |
+| 2026-12-22 09:22 | 02a9bf2 | allenai/Olmo-3.1-32B-Instruct | ko-ctrl | test3 | 8435740 |
+| 2026-12-22 09:22 | 02a9bf2 | ibm-granite/granite-4.2-30b | repair | test3 | 8435741 |
+| 2026-12-22 09:22 | 02a9bf2 | ibm-granite/granite-4.2-30b | ko-frozen | test3 | 8435742 |
+| 2026-12-22 09:22 | 02a9bf2 | ibm-granite/granite-4.2-30b | ko-ctrl | test3 | 8435743 |
+| 2026-12-22 09:22 | 02a9bf2 | meta-llama/Llama-3.3-70B-Instruct | repair | test3 | 8435744 |
+| 2026-12-22 09:22 | 02a9bf2 | meta-llama/Llama-3.3-70B-Instruct | ko-frozen | test3 | 8435745 |
+| 2026-12-22 09:22 | 02a9bf2 | meta-llama/Llama-3.3-70B-Instruct | ko-ctrl | test3 | 8435746 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | repair | test3 | 8435747 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | ko-frozen | test3 | 8435748 |
+| 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | ko-ctrl | test3 | 8435749 |
