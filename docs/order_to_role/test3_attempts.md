@@ -56,3 +56,17 @@
 | 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | repair | test3 | 8435747 |
 | 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | ko-frozen | test3 | 8435748 |
 | 2026-12-22 09:22 | 02a9bf2 | Qwen/Qwen2.5-72B-Instruct | ko-ctrl | test3 | 8435749 |
+| 2026-12-22 13:27 | ebf6253 | google/gemma-4-31B-it | OTR-25 | dev | 8437155 |
+| 2026-12-22 13:27 | ebf6253 | google/gemma-4-31B-it | OTR-26 | dev | 8437156 |
+| 2026-12-22 13:27 | ebf6253 | Qwen/Qwen3.8-27B | OTR-25 | dev | 8437157 |
+| 2026-12-22 13:27 | ebf6253 | Qwen/Qwen3.8-27B | OTR-26 | dev | 8437158 |
+| 2026-12-22 13:27 | ebf6253 | microsoft/phi-4 | OTR-25 | dev | 8437159 |
+| 2026-12-22 13:27 | ebf6253 | microsoft/phi-4 | OTR-26 | dev | 8437160 |
+| 2026-12-22 13:27 | ebf6253 | allenai/Olmo-3.1-32B-Instruct | OTR-25 | dev | 8437161 |
+| 2026-12-22 13:27 | ebf6253 | allenai/Olmo-3.1-32B-Instruct | OTR-26 | dev | 8437162 |
+| 2026-12-22 13:27 | ebf6253 | ibm-granite/granite-4.2-30b | OTR-25 | dev | 8437163 |
+| 2026-12-22 13:27 | ebf6253 | ibm-granite/granite-4.2-30b | OTR-26 | dev | 8437164 |
+| 2026-12-22 13:27 | ebf6253 | meta-llama/Llama-3.3-70B-Instruct | OTR-25 | dev | 8437165 |
+| 2026-12-22 13:27 | ebf6253 | meta-llama/Llama-3.3-70B-Instruct | OTR-26 | dev | 8437166 |
+| 2026-12-22 13:27 | ebf6253 | Qwen/Qwen2.5-72B-Instruct | OTR-25 | dev | 8437167 |
+| 2026-12-22 13:27 | ebf6253 | Qwen/Qwen2.5-72B-Instruct | OTR-26 | dev | 8437168 |
