@@ -3,6 +3,7 @@
 Status: frozen before any run on test set 3. Commit this file, `scripts/otr22_direction_transfer.py` and
 `results/headbase_dev/otr23_control_heads.json` before submitting; the submit scripts refuse otherwise.
 Revision 2 (before test set 3 was opened): added X5 (equal-magnitude edits, runner v1.1.0) and block Y.
+Revision 3 (before test set 3 was opened): Y1 interpretation reworded after the dev control scan (see block Y).
 Earlier results (test sets 0–2, all development analyses) were available when these predictions were written.
 No OTR-22 run (dev or test) existed when they were written.
 
@@ -72,9 +73,17 @@ Reported, not claimed: overlap between the control scan's top-20 and the frozen 
 against random heads; knockout margin drops for both sets on the working, ordinary-agent and patient
 questions.
 
-Interpretation fixed in advance: Y1 passes → the frozen heads are specific to the failing question, not
-merely heads that matter for role questions. Y1 fails → the paper says the repair is carried by heads that
-serve role questions in general, and C5 is reported against this baseline.
+Revision 3 (after the dev control scan, before test set 3 was opened; prediction Y1 unchanged): the dev
+control scan's top-20 shares 10-19 heads with the frozen top-20 (Qwen2.5 72B 10, Llama 70B 13, Gemma 14,
+Granite 14, Qwen3.8 16, OLMo 17, phi-4 19; `results/headbase_dev/otr23_control_heads.json`). The failing
+question thus runs largely through the heads that select the participant for ordinary role questions
+(reported as exploratory, dev). control20 is therefore the next 20 role-relevant heads, and Y1 tests
+concentration, not specificity to the failing question.
+
+Interpretation fixed in advance: Y1 passes -> the repair is concentrated in the frozen top-20 rather than
+spread over the heads that serve role questions. Y1 fails -> the repair is spread over role-relevant heads
+generally, and C5 is reported against this baseline. Neither outcome makes the heads specific to the
+failing question; the paper does not claim that.
 
 ## Not frozen (exploratory, development data)
 OTR-24 (question-first prompts, `scripts/slurm/otr24_dev_submit.sh`) runs on dev only and is reported as
