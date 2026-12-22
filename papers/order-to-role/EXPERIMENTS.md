@@ -23,6 +23,16 @@ Each OTR experiment, the question it answers, its evidence status and where its 
 | OTR-14 | When are question and names read; how do the curves relate? | Development (pipeline exploratory); **C6, C8 [test0]** | Question-to-answer handover ([Layers §3](LAYERS.md#3-stage-three-the-handover-to-the-answer-position-otr-09-otr-14)) | [otr14](../../scripts/otr14_layer_pipeline.py) |
 | OTR-15 | Does the generation effect survive prompt-format changes? | Development | Exploratory | [otr15](../../scripts/otr15_prompt_robustness.py) |
 | OTR-16 | Does the "by" effect pass through the 20 frozen heads (mediation)? | Development | Exploratory | [otr16](../../scripts/otr16_by_to_heads.py) |
+| OTR-17 | How much of the transplant effect follows a role direction? | Development; **D1–D4 [test2]** | Large share in passives and clefts, small in actives ([Results §7](RESULTS.md#test2-confirmation-12-dec-2026)) | [otr17](../../scripts/otr17_role_direction.py) |
+| OTR-18 | Where do role and order lie in the state space? | Development | Illustrative geometry | [otr18](../../scripts/otr18_role_geometry.py) |
+| OTR-19 | Are the frozen heads necessary (mean ablation)? | Development; **K1–K5 [test1]** | Margin falls, most answers survive ([Guide](GUIDE.md#latest-saved-results)) | [otr19](../../scripts/otr19_head_knockout.py) |
+| OTR-20 | Where do the frozen heads attend? | Development | Exploratory | [otr20](../../scripts/otr20_head_attention.py) |
+| OTR-21 | What survives when only the frozen heads are kept? | **R1–R4 [test2]** | Retention in four models; scope-dependent in Qwen2.5 72B | [otr21](../../scripts/otr21_faithfulness.py) |
+| OTR-22 | Does the role direction transfer between construction families? | **X1–X5 [test3]** | Yes in all seven models, asymmetrically; Gemma not specific ([Results §7](RESULTS.md#test3-confirmation)) | [otr22](../../scripts/otr22_direction_transfer.py) |
+| OTR-23 | Do the frozen heads repair more than other role-question heads? | Control scan on development data; **Y1 [test3]** | Yes in all seven models ([Results §7](RESULTS.md#test3-confirmation)) | [otr23](../../scripts/otr23_control_heads.py) |
+| OTR-24 | Does putting the question first change the failure? | Development | Exploratory ([Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory)) | [otr24](../../scripts/otr24_question_first.py) |
+| OTR-25 | Is the failing question read as a patient question? | Development | Exploratory ([Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory)) | [otr25](../../scripts/otr25_question_reading.py) |
+| OTR-26 | Do heads before 55% depth matter? | Development | Exploratory ([Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory)) | [otr26](../../scripts/slurm/otr26_pelle.sbatch) |
 
 A dash in the Result column means the run exists but is not summarised on these pages.
 

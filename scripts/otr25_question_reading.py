@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """OTR-25: do models MISREAD the failing question, or read it right and still pick the wrong name?
-(exploratory, development data only; answers course review R3, major point 1)
+(exploratory, development data only)
 
 For each of four questions about the same sentences, three greedy generations per item:
   answer     the standard prompt + "Reply with one name only."  (as in the generation checks)

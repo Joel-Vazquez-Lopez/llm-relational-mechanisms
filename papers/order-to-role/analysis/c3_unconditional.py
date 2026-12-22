@@ -1,5 +1,8 @@
 """Exploratory unconditional C3 on stored test-set-0 transplants (no inference).
 
+    python papers/order-to-role/analysis/c3_unconditional.py results
+
+
 Role coefficient under ordinary questions vs the failing question, using ALL failing-question
 items, plus the frozen-style wrong-only and the correct-only strata. Same within-(base, slot)
 OLS on order/function/role as c3_selection_control.py (source-slot nuisance omitted, as there).
@@ -83,3 +86,18 @@ for r in rows:
                       fmt(r['ord_minus_fail_wrong'], r['ord_minus_fail_wrong_ci']),
                       f"{r['n_fail']} ({r['n_wrong']})"]))
 json.dump(rows, open(f'{D}/c3_unconditional_test0.json', 'w'), indent=1, default=float)
+
+# table for the paper repository
+import csv, pathlib
+out = pathlib.Path(__file__).resolve().parents[1] / 'results' / 'tables' / 'test0_c3_unconditional.csv'
+with open(out, 'w', newline='') as f:
+    w = csv.writer(f)
+    w.writerow(['model', 'role_ordinary', 'ci_lo', 'ci_hi', 'role_failing_all', 'ci_lo', 'ci_hi',
+                'role_failing_wrong', 'ci_lo', 'ci_hi', 'role_failing_correct', 'ci_lo', 'ci_hi',
+                'ordinary_minus_failing_all', 'ci_lo', 'ci_hi', 'ordinary_minus_failing_wrong', 'ci_lo', 'ci_hi',
+                'n_failing_bases', 'n_wrong_bases'])
+    for r in rows:
+        w.writerow([r['model']] + [round(float(x), 4) for k in ('ord', 'fail_all', 'fail_wrong', 'fail_correct',
+                    'ord_minus_fail_all', 'ord_minus_fail_wrong') for x in (r[k], *r[k + '_ci'])]
+                   + [r['n_fail'], r['n_wrong']])
+print('wrote', out)

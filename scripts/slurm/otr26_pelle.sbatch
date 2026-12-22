@@ -1,5 +1,5 @@
 #!/bin/bash
-# OTR-26 (exploratory, dev): head search from an earlier depth (course review R1). One job per model:
+# OTR-26 (exploratory, dev): head search from an earlier depth. One job per model:
 #   1. OTR-09 head scan with --head-from 0.30 (frozen scans used 0.55), standard failing/working questions
 #   2. OTR-19 removal of the NEW top-20 on dev
 #   3. OTR-19 removal of the FROZEN top-20 on dev (same items, for a like-for-like comparison)

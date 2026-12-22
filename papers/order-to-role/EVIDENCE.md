@@ -94,7 +94,7 @@ C5 controls (frozen in FREEZE.md, scored as there): head outputs from another it
 
 ## Test2 confirmation (12 Dec 2026)
 
-**53 PASS, 0 FAIL, 24 not claimed, no scoring errors.** The follow-up freeze [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md) was committed at `67115e1` after earlier test results were available, but before these test2 runs. Its D/R/S claims stay separate from C1–C8, the full-sentence predictions and the [test1 knockout block](GUIDE.md#latest-saved-results). Test3 remains sealed.
+**53 PASS, 0 FAIL, 24 not claimed, no scoring errors.** The follow-up freeze [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md) was committed at `67115e1` after earlier test results were available, but before these test2 runs. Its D/R/S claims stay separate from C1–C8, the full-sentence predictions and the [test1 knockout block](GUIDE.md#latest-saved-results). Test set 3 was used later ([below](#test3-confirmation)).
 
 | Block | Claim | Models claimed | PASS | FAIL | Not claimed |
 |:--|:--|:--|--:|--:|--:|
@@ -111,6 +111,21 @@ C5 controls (frozen in FREEZE.md, scored as there): head outputs from another it
 | S | S3: first-name coefficient, upper bound ≤ .50 | Five core models | 5 | 0 | 2 |
 
 Scored without changing [`otr_t2_score.py`](../../scripts/otr_t2_score.py) at `39ff675`. Raw outputs were committed in `0044cda` (D/S) and `9093212` (R). The [scoring record](../../docs/order_to_role/FREEZE_TEST2.md#scoring-12-dec-2026) lists every model–claim estimate and 95% family-bootstrap interval, plus all retention gates and paired random comparisons. D4 and R4 use frozen point-estimate rules, with no interval supplied by the scorer. Full precision and input checksums: [`test2_score.json`](results/confirmatory/test2_score.json); one row per model and claim: [`test2_summary.csv`](results/tables/test2_summary.csv). [Completed jobs](../../docs/order_to_role/test2_attempts.md). No model was rerun for this record; no multiplicity correction is applied.
+
+## Test3 confirmation
+
+**All predictions pass.** [FREEZE_TEST3.md](../../docs/order_to_role/FREEZE_TEST3.md) (revision 3) was committed before any test3 run, after all earlier results were available; revision 3 changed only the interpretation of Y1, after the development control-head scan and before test3 was opened. The control heads were fixed on development data by the freeze's rule and committed first. Blocks X and Y stay separate from C1–C8 and from the test1 and test2 blocks. All four test sets have now been used.
+
+| Block | Prediction | Models | PASS | FAIL |
+|:--|:--|:--|--:|--:|
+| X | X1: role swap, fitted on actives/passives, tested on clefts, interval below 0 (rule: ≥ 5 of 7) | seven | 7 | 0 |
+| X | X2: the reverse direction (rule: ≥ 5 of 7) | seven | 7 | 0 |
+| X | X3: random one-direction swaps < 1/5 of the role swap, wherever X1/X2 holds | 14 model–directions | 14 | 0 |
+| X | X4: share of the whole-state effect ≥ .30, actives/passives → clefts (rule: ≥ 4 of 7) | seven | 6 | 1 (Qwen2.5 72B, .27) |
+| X | X5: random edits of equal size < 1/2 of the role swap (rule: ≥ 5 of 7 per direction) | seven × 2 | 12 | 2 (Gemma, both directions) |
+| Y | Y1: frozen top-20 repair minus control-20 repair, paired interval above 0 (rule: ≥ 5 of 7) | seven | 7 | 0 |
+
+The per-model misses in X4 and X5 are within the block rules, so every prediction passes; they are reported, not counted away. Sources: [`test3_transfer.csv`](results/tables/test3_transfer.csv), [`test3_head_baseline.csv`](results/tables/test3_head_baseline.csv), [`test3_head_removal.csv`](results/tables/test3_head_removal.csv), built by [`followup_tables.py`](analysis/followup_tables.py) from the raw outputs in `results/otr22_test3/` and `results/headbase_test3/`. [Job log](../../docs/order_to_role/test3_attempts.md). No multiplicity correction is applied.
 
 ## 2. Exploratory findings (development measurements)
 
@@ -129,7 +144,12 @@ These measurements shaped the frozen claims or extend them. Later held-out check
 | Ditransitive and psych blocks also fail under the stranded "by" question | Generation, BX | [Generality](TRANSFER.md) |
 | Knockout of the selected heads and an averaged role vector | OTR-12 | [Answers and interventions](INTERVENTIONS.md) |
 | Prompt-format robustness of the generation effect | OTR-15 | [Answers and interventions](INTERVENTIONS.md) |
-| Llama 3.3 70B and Qwen2.5 72B show a handover and repairing heads | OTR-03, OTR-09 (dev, 27 Nov) | [Results §8](RESULTS.md#8-larger-models-exploratory) |
+| Llama 3.3 70B and Qwen2.5 72B show a handover and repairing heads | OTR-03, OTR-09 (dev, 27 Nov) | [Results §8](RESULTS.md#8-larger-models) |
+| Over all failing-question items, the role coefficient is below its ordinary value in all seven models; reliably negative in four | Re-analysis of stored test0 transplants | [Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory) |
+| The failing question is often rewritten as a patient question (3–62%); a patient rewrite predicts errors in four to five models; many errors follow a correct rewrite | OTR-25 rephrase probe | [Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory) |
+| Putting the question before the sentence lowers failing-question accuracy in six models; handover and heads largely unchanged | OTR-24 | [Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory) |
+| 10–19 of the frozen top-20 heads are also top heads for the ordinary agent-vs-patient question | OTR-23 stage A | [Results §7](RESULTS.md#test3-confirmation) |
+| A head search from 30% depth finds stronger earlier heads in OLMo and Llama 70B; the other models get the same heads | OTR-26 | [Results §9](RESULTS.md#9-follow-up-analyses-development-exploratory) |
 
 ## 3. Failed predictions and negative results
 
@@ -165,7 +185,9 @@ These measurements shaped the frozen claims or extend them. Later held-out check
 *Generation accuracy; "Mary"/"John" stand for the item's own patient/agent. Family-bootstrap intervals in the CSV, built by [`analysis/extra_tables.py`](analysis/extra_tables.py).*
 - **BX `long_object_cleft` anomaly.** Several models score low on ordinary questions for this construction but high under the failing question. Raw outputs still need to be inspected before the construction is used.
 - **Qwen3.8's random-head baseline** is the highest among the models (.11 on held-out development items), and negative on several transfer sets.
-- **A complete native pathway.** Interventions show sufficiency under patching. Knockout (OTR-12, development) shows partial necessity: 51–82% of the agent margin is lost in four models (16% in OLMo), but most answers survive. Exclusivity is not tested.
+- **Specificity of the role direction in Gemma.** On test3, random edits of the same size as the role swap move Gemma's answers as much as the role swap (X5), so its direction is not shown to be specific.
+- **Reading versus selecting.** The rewrite probe (OTR-25) separates the two only behaviourally, in a separate generation. A forced-choice probe was also run and is not interpreted, because its patient option repeats the failing question's wording and Qwen3.8 prefers the first option.
+- **A complete native pathway.** Interventions show sufficiency under patching. Knockout (OTR-12, development) shows partial necessity: 51–82% of the agent margin is lost in four models (16% in OLMo), but most answers survive. A later search from 30% depth finds heads in OLMo whose removal keeps only .31 of the margin (OTR-26, development). Exclusivity is not tested.
 
 ## 5. Ongoing
 
@@ -173,13 +195,14 @@ These measurements shaped the frozen claims or extend them. Later held-out check
 - **Swedish.** Excluded until a native speaker completes the [check sheet](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/swedish_check_sheet.md).
 - **A normative Galician variant** (without the prepositional accusative), possibly as an exploratory run.
 - **Development intervals.** Added 1 Dec by [`analysis/dev_intervals.py`](analysis/dev_intervals.py): behaviour, OTR-03 role/function/order (core and BX) with a bootstrap interval for the role-peak layer, and OTR-16. Still without intervals, because the archived files keep only means: OTR-09 head repair and the handover layer, OTR-13 "by" damage (a rerun with per-item output would be needed).
-- **Split status (12 Dec 2026).** Test1 was used for the separately frozen knockout study; test2 was used for D/R/S, recorded above. Test3 remains sealed.
+- **Split status.** Test1 was used for the separately frozen knockout study, test2 for D/R/S and test3 for blocks X and Y, all recorded above. No test set remains sealed; later analyses use development data.
 
 ## 6. Corrections and disclosures
 
 - **Donor leak in development OTR-03.** Development donor name pairs were drawn from all pairs, including test families; donors are counterbalanced and no donor-level result was inspected. Test runs draw donors from their own split only and abort on a leak (FREEZE.md §0).
 - **The Spanish/Galician addendum was frozen after English test0 had been seen**, but before any Spanish or Galician test run. Its values come from development es/gl runs, listed with checksums.
 - **The test2 addendum was frozen after earlier test results were available**, but before its own D/R/S runs. Its 53 passing checks are follow-up confirmations under their own rules, not additional successes in the original C1–C8 count.
+- **The test3 freeze was written after all earlier results were available**, but before any test3 run. Its revision 3 reworded the interpretation of Y1 after the development control-head scan, with the prediction unchanged and test3 still unopened.
 - **Some 16 November results were committed to the stimuli branch by mistake** (commits `91e66ca`, `e1bff8c`, `e725b8f`); their final versions are identical to copies on `main`, and the earlier versions (including the reverted 16 November run) remain in `main`'s history through the PR #19 merge.
 - **Repair is a conditional estimand.** It is computed on items with a working–failing gap above 1 logit, and is not an accuracy.
 - **No multiplicity correction** is applied to the replication criteria, as stated in the freeze.

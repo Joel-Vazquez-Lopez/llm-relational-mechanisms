@@ -81,7 +81,7 @@ python scripts/otr19_score.py --results results/knockout_dev --out "$OTR_BUILD_D
 python scripts/otr19_score.py --results results/knockout_test1 --out "$OTR_BUILD_DIR/tables"
 ```
 
-The test1 command re-scores completed runs against [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). It does not generate test items or run a model. Keep the K1–K5 verdicts separate from C1–C8, and keep the descriptive K0 check separate from the claim count. Test2 has its own scoring command below; test3 remains sealed.
+The test1 command re-scores completed runs against [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). It does not generate test items or run a model. Keep the K1–K5 verdicts separate from C1–C8, and keep the descriptive K0 check separate from the claim count. Test2 and test3 have their own commands below.
 
 ### Test2: directions, retention and name slots
 
@@ -96,6 +96,17 @@ This command only reads archived measurements. It runs no model and generates no
 The archived [output](results/confirmatory/test2_score.json) has **53 PASS, 0 FAIL, 24 not claimed and no errors**, with input SHA-256 checksums. [`test2_summary.csv`](results/tables/test2_summary.csv) is a direct projection of that JSON: 77 model–claim rows, full-precision primary and secondary estimates and intervals, retention gates, source paths and checksums. Blank interval fields for D4/R4 mean that their frozen rules use point estimates, not that an interval was estimated and omitted. Unclaimed rows have blank measurements.
 
 Rules and the appended scoring tables: [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md#scoring-12-dec-2026). The freeze at `67115e1` was made after earlier test results were available and before these test2 runs. Keep D/R/S separate from C1–C8, the full-sentence predictions and K1–K5. The record was added on 12 December 2026 without changing any runner, raw result or pass rule.
+
+### Test3 and the later follow-ups
+
+Blocks X and Y of [FREEZE_TEST3.md](../../docs/order_to_role/FREEZE_TEST3.md), and the development follow-ups OTR-23 (control-head scan), OTR-24, OTR-25 and OTR-26, are rebuilt from their archived outputs by one script; the unconditional C3 re-analysis has its own:
+
+```bash
+python papers/order-to-role/analysis/followup_tables.py
+python papers/order-to-role/analysis/c3_unconditional.py results
+```
+
+Both only read archived measurements and write to `papers/order-to-role/results/tables/`. The control heads themselves are re-derived from the development scan with `python scripts/otr23_control_heads.py`. The model runs were submitted with `scripts/slurm/otr22_submit.sh`, `otr23_dev_submit.sh`, `otr23_submit.sh`, `otr24_dev_submit.sh` and `otr25_26_dev_submit.sh`; the test3 submit scripts refuse to run unless the freeze and the control heads are committed.
 
 ## Optional WIKI-ROLES item file
 

@@ -8,7 +8,7 @@ The findings below are presented in the order of the argument: what the models d
 
 - **Development (exploratory).** Results on the development split (15% of name-pair families). All layers, heads and hypotheses were chosen here. Tables named `*_dev.csv`.
 - **Confirmatory (test set 0).** Eight claims frozen in a public commit ([`f6ea0e1`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/commit/f6ea0e1), 26 Nov), tested once on 59 held-out name-pair families with the frozen scorer. Spanish and Galician followed under a separate addendum ([`3811d7c`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/commit/3811d7c)). Marked **[test0]**.
-- **Later frozen evaluations.** Head removal uses test1 under [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). Role directions, selective head retention and the name-slot audit use test2 under [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md). Each has its own claims and scorer; their counts stay separate from C1–C8. The test2 outcome is [recorded below](#test2-confirmation-12-dec-2026).
+- **Later frozen evaluations.** Head removal uses test1 under [FREEZE_KNOCKOUT.md](../../docs/order_to_role/FREEZE_KNOCKOUT.md). Role directions, selective head retention and the name-slot audit use test2 under [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md). Each has its own claims and scorer; their counts stay separate from C1–C8. The test2 outcome is [recorded below](#test2-confirmation-12-dec-2026). Test set 3 was used once, for the last frozen block (role-direction transfer and a stronger head baseline, [FREEZE_TEST3.md](../../docs/order_to_role/FREEZE_TEST3.md); [recorded below](#test3-confirmation)). Analyses added after that use development data and are [kept in their own section](#9-follow-up-analyses-development-exploratory).
 
 The original tables come from [`analysis/build_results.py`](analysis/build_results.py) run on results snapshot `25c6914`; later blocks name their own sources below. The tables are in [`results/tables/`](results/tables/), the scorer outputs in [`results/confirmatory/`](results/confirmatory/), and the original input checksums in [`results/MANIFEST.json`](results/MANIFEST.json). The 38 development files the original freeze was built from match the checksums recorded in [`freeze_inputs.sha256`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/freeze_inputs.sha256) (38 of 38).
 
@@ -127,11 +127,11 @@ Ranking single attention heads by how much they repair the failing answer, on on
 
 *Held-out names (test0): frozen top-20 heads vs 20 random heads from the same layers; open markers = the same English heads on BX, Spanish and Galician test0. Source: [`results/confirmatory/`](results/confirmatory/).*
 
-**Are the heads also needed? (development, exploratory).** Mean-ablating the same top-20 heads in correctly answered questions removes 51–82% of the agent margin in phi-4, Gemma, Qwen3.8 and Granite, and 16% in OLMo, whose head scan started after its handover. Twenty random heads from the same layers remove none of it. Most answers still name the agent (65–100%), so the heads carry much of the read-out but not all of it ([Interventions §4](INTERVENTIONS.md#4-knockout-and-steering-otr-12)).
+**Are the heads also needed? (development, exploratory).** Mean-ablating the same top-20 heads in correctly answered questions removes 51–82% of the agent margin in phi-4, Gemma, Qwen3.8 and Granite, and 16% in OLMo, whose head scan started after its handover. Twenty random heads from the same layers remove none of it. Most answers still name the agent (65–100%), so the heads carry much of the read-out but not all of it ([Interventions §4](INTERVENTIONS.md#4-knockout-and-steering-otr-12)). A later head search starting at 30% depth finds earlier heads in OLMo and Llama 70B that repair and remove considerably more ([§9](#9-follow-up-analyses-development-exploratory)); the frozen heads are kept as preregistered.
 
 ## 5. Stored correctly, retrieved wrongly
 
-This is the study's sharpest result. **The models attend only to earlier tokens and the sentence comes before the question, so the hidden states of the names are identical under the working and the failing question, at every layer.** Whatever goes wrong happens when the question retrieves them.
+This is the study's sharpest result. **The models attend only to earlier tokens and the sentence comes before the question, so the hidden states of the names are identical under the working and the failing question, at every layer.** Whatever goes wrong happens when the question retrieves them, that is, when the question is read and a participant is selected. A follow-up shows both parts: the failing question is often read as a patient question, and errors also occur when it is read correctly ([§9](#9-follow-up-analyses-development-exploratory)).
 
 - **The read-out weakens or reverses.** On items the model gets wrong under the failing question, the role coefficient falls well below its value under ordinary questions in every model (C3, C2 − C3 from .45 to 1.53) **[test0]**. In Qwen3.8, phi-4 and OLMo it changes sign (−0.19 to −0.70); in Gemma it drops to about zero and in Granite to +0.15 (test0 estimates).
 - **The failure enters at "by".** Swapping only the state of "by" from the failing question into the working one damages the working answer: Granite 1.55, OLMo 1.12, Gemma .78, Qwen3.8 .59 and phi-4 .35 of the gap, at the "by" peak (development; C6 passes in all five models **[test0]**). "by" taken from a patient question ("Who was praised by someone?") damages the working answer too (C8, all five **[test0]**). The end of the question carries part of the difference as well, so "by" is the main entry point, not the only one.
@@ -177,7 +177,7 @@ Scored with the frozen scorer `otr_freeze_score.py` v1.1.0 (2,000 family-bootstr
 
 ### Test2 confirmation (12 Dec 2026)
 
-Three development analyses were subsequently tested under [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md), committed at `67115e1` before the test2 runs. **All 53 claimed checks pass: 0 FAIL, 24 not claimed, no scoring errors.** The freeze was made after earlier test results were available. These are separate follow-up claims, not additions to the original C1–C8 count. Test3 remains sealed.
+Three development analyses were subsequently tested under [FREEZE_TEST2.md](../../docs/order_to_role/FREEZE_TEST2.md), committed at `67115e1` before the test2 runs. **All 53 claimed checks pass: 0 FAIL, 24 not claimed, no scoring errors.** The freeze was made after earlier test results were available. These are separate follow-up claims, not additions to the original C1–C8 count. Test set 3 was used later, for the block below.
 
 | Block | Frozen question | PASS | FAIL | Not claimed |
 |:--|:--|--:|--:|--:|
@@ -193,6 +193,39 @@ Three development analyses were subsequently tested under [FREEZE_TEST2.md](../.
 
 Scorer: [`otr_t2_score.py`](../../scripts/otr_t2_score.py) at `39ff675`, unchanged. Raw results: `0044cda` (D/S), `9093212` (R). The [append-only scoring record](../../docs/order_to_role/FREEZE_TEST2.md#scoring-12-dec-2026) gives every model–claim estimate, interval and gate. Machine-readable sources are [`test2_score.json`](results/confirmatory/test2_score.json), including input checksums, and [`test2_summary.csv`](results/tables/test2_summary.csv), with one row per model and claim. Intervals use 2,000 family resamples, seed 2026, paired for contrasts; D4 and R4 use point-estimate rules without intervals. No multiplicity correction is applied. [Job log](../../docs/order_to_role/test2_attempts.md).
 
+### Test3 confirmation
+
+Two development analyses were tested once on test set 3 under [FREEZE_TEST3.md](../../docs/order_to_role/FREEZE_TEST3.md). The freeze was committed before any test3 run and written after all earlier results were available. Its third revision, also before test3 was opened, reworded only how Y1 is interpreted, after the development control-head scan; the predictions did not change. The 20 control heads per model were chosen on development data by the freeze's fixed rule and committed before test3 was opened. **Every prediction passes.**
+
+| Block | Prediction | Rule | Result |
+|:--|:--|:--|:--|
+| X: OTR-22 role-direction transfer | X1: fitted on actives and passives, tested on clefts | role-swap shift towards the other name, interval below 0, in ≥ 5 of 7 models | **7/7** |
+| | X2: fitted on clefts, tested on actives and passives | same | **7/7** |
+| | X3: random one-direction swaps | mean size < 1/5 of the role swap wherever X1/X2 holds | **14/14** |
+| | X4: share of the whole-state effect, actives/passives → clefts | ≥ .30 in ≥ 4 of 7 | **6/7** |
+| | X5: random edits of the same size as the role swap | mean size < 1/2 of the role swap in ≥ 5 of 7, per direction | **6/7** in each direction |
+| Y: OTR-23 head baseline | Y1: repair by the frozen top-20 minus repair by 20 control heads | paired interval above 0 in ≥ 5 of 7 | **7/7** |
+
+**Transfer (X).** The role direction carries across construction families in both directions, but asymmetrically: it moves .27–.51 of the whole-state effect from actives/passives to clefts, and .05–.14 the other way. In Gemma, random edits of the same size move the answer as much as the role swap or more, in both directions, so Gemma's direction is not specific by this test. Source: [`test3_transfer.csv`](results/tables/test3_transfer.csv).
+
+**Head baseline (Y).** The control heads are the 20 best heads for the ordinary agent-versus-patient question that are not in the frozen set; on development data 10–19 of the frozen top-20 are also among the best heads for that ordinary question ([`dev_control_head_overlap.csv`](results/tables/dev_control_head_overlap.csv)).
+
+| Model | Frozen top-20 | Control 20 | Random 20 | Frozen − control [95% CI] |
+|:--|--:|--:|--:|:--|
+| Gemma 4 31B | .79 | .30 | .02 | .49 [.46, .52] |
+| phi-4 14B | .74 | .29 | .04 | .45 [.43, .46] |
+| Llama 3.3 70B | .48 | .09 | .00 | .39 [.37, .42] |
+| OLMo 3.1 32B | .40 | .07 | .00 | .32 [.28, .36] |
+| Qwen3.8 27B | .37 | .05 | .02 | .32 [.29, .35] |
+| Granite 4.2 30B | .54 | .25 | .01 | .29 [.26, .32] |
+| Qwen2.5 72B | .43 | .23 | .00 | .20 [.18, .21] |
+
+*Repair of the failing answer, test3; paired over items, 2,000 family resamples, seed 2026. Source: [`test3_head_baseline.csv`](results/tables/test3_head_baseline.csv).*
+
+Reported, not claimed: removing the frozen heads keeps .16–.80 of the working-question margin, against .68–1.04 for the control heads and 1.00–1.13 for random heads, with similar patterns for the ordinary agent and patient questions ([`test3_head_removal.csv`](results/tables/test3_head_removal.csv)). The selected heads thus support participant selection in general, and the repair is concentrated in them.
+
+Runners: `otr22_direction_transfer.py` v1.1.0, `otr09_answer_patching.py` and `otr19_head_knockout.py` unchanged. The freeze's rules are applied to the raw outputs by [`followup_tables.py`](analysis/followup_tables.py). [Job log](../../docs/order_to_role/test3_attempts.md).
+
 ## 8. Larger models
 
 Two 70B-class models from two further labs were added under their own freeze ([FREEZE_70B.md](../../docs/order_to_role/FREEZE_70B.md)): layers and heads were chosen on development data only, frozen on 28 November, and test0 was then run once.
@@ -204,13 +237,26 @@ Two 70B-class models from two further labs were added under their own freeze ([F
 
 **[test0]** Every frozen claim holds in both models: the failing question fails selectively, the names carry their role at the frozen layer, the read-out is weaker on wrong items, the handover sits at the frozen layer, the frozen heads repair the answer (with both controls below the limit), "by" carries the failure, and the models know the agent but answer with the patient. The role code on the names is larger than in any of the five core models. Matrices: [Evidence ledger §1](EVIDENCE.md#70b-addendum-separate-block-not-merged-into-the-core-3738). Development profile: [`big_models_dev_exploratory.csv`](results/tables/big_models_dev_exploratory.csv).
 
-## 9. What these results do not show
+## 9. Follow-up analyses (development, exploratory)
+
+These analyses were run after the last frozen block, mostly to test explanations of the failure. None of them was frozen, and none uses a test set except the re-analysis of stored test0 transplants in the first item.
+
+- **The weaker read-out is not only a property of wrong answers.** Over all failing-question items, correct and wrong, the role coefficient stays below its ordinary-question value in all seven models (ordinary minus failing .31 to 2.25, all intervals above zero), and is reliably negative in Qwen3.8, phi-4, OLMo and Llama 70B. Re-analysis of the stored test0 transplants: [`test0_c3_unconditional.csv`](results/tables/test0_c3_unconditional.csv), [`c3_unconditional.py`](analysis/c3_unconditional.py).
+- **The failing question is often read as a patient question (OTR-25).** Asked to rewrite the failing question in their own words, the models turn it into a patient question ("Who did Maria blame?") in 3% (Llama 70B) to 62% (phi-4) of items; ordinary agent and patient questions are rewritten the wrong way in at most 3%. In Gemma, Qwen3.8, OLMo, Granite and Qwen2.5, answers are more accurate when the rewrite asks for the agent (gap .21 to .56, intervals above zero); the gap holds within construction in all five and within verb in four (Granite: .00). Many errors also follow a correct rewrite (Qwen3.8 64% of errors, Llama 51%, Granite 40%), and phi-4 is wrong whatever its rewrite. The failure thus has two observable parts, reading the question and selecting the participant, in proportions that differ by model. The rewrite is a separate generation from the answer. A forced-choice version of this probe is not interpreted: its patient option repeats the failing question's words, and Qwen3.8 prefers the first option. Sources: [`dev_question_reading.csv`](results/tables/dev_question_reading.csv), [`dev_question_reading_gap.csv`](results/tables/dev_question_reading_gap.csv).
+- **Putting the question first does not help (OTR-24).** With the question before the sentence, so that the names are read with the question in view, failing-question accuracy falls in six of seven models (e.g. Gemma .73 → .34, Qwen3.8 .57 → .05, Llama 70B .73 → .24). The handover stays at the same relative depth in four models and moves slightly in three, and 13–19 of the top-20 heads are shared between the two prompt orders. The sentence-first rerun reproduces every frozen top-20 exactly. Source: [`dev_question_first.csv`](results/tables/dev_question_first.csv).
+- **Searching for heads from 30% depth (OTR-26).** The frozen head scan started at 55% depth. Started at 30%, it returns the same 20 heads in Gemma, Qwen3.8, Granite and Qwen2.5. In OLMo 16 of the new 20 lie below 55% depth; they repair .80 of the gap (frozen heads .42), and removing them keeps .31 of the working-question margin (frozen .84). Llama 70B: repair .60 vs .47, margin kept .36 vs .55. phi-4: repair .88 vs .75. The frozen results stand as preregistered; the frozen sets understate the head effects in OLMo and Llama 70B. Source: [`dev_head_search_30.csv`](results/tables/dev_head_search_30.csv).
+
+Tables: [`followup_tables.py`](analysis/followup_tables.py) (OTR-22 to OTR-26) and [`c3_unconditional.py`](analysis/c3_unconditional.py).
+
+## 10. What these results do not show
 
 - **They do not show a complete or unique native pathway.** Interventions show that information at a layer or head is sufficient to change the answer. Knockout reduces much of the margin and changes some answers, while most answers survive (development only). The layer order is descriptive.
 - **They do not show that models "have" thematic roles in a theoretical sense.** The states are organised by role, and psych verbs point to thematic rather than subject coding (development only).
 - **The repair numbers are not accuracies.** They are per-item shares of a logit-margin gap, computed on items with a large enough gap.
 - **The natural-text sets (UD, WIKI-ROLES) have no held-out split.** They are validation, not confirmation.
 - **Swedish is excluded** until a native speaker checks the materials. The Spanish and Galician materials were checked by one native speaker, who is an author. Galician uses a widespread but non-normative prepositional accusative ([FREEZE_XL §6](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c437928f61351a72e8d7be4cac6d3a964844a7e/docs/order_to_role/FREEZE_XL.md)).
+- **Transfer of the role direction is asymmetric,** and in Gemma it is not specific by the equal-size control (test3, above).
+- **Reading and selection are separated only behaviourally.** The rewrite probe shows how a model can read the question, in a separate generation, not how it read it while answering.
 - **One family of failing questions.** We locate where it enters ("by", the end of the question), but do not give a general account of which questions fail.
 
 See the [evidence ledger](EVIDENCE.md) for all failed, inconclusive, dropped and ongoing analyses.
