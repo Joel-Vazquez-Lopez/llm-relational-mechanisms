@@ -2,7 +2,8 @@
 
 # Fork tests: is it the data or the state?
 
-*Stage G of Paper I. Exploratory, unpublished, not peer reviewed. Status as of 24 December 2026.*
+*Stage G of Paper I: experiments in development. Exploratory, not a paper and not peer reviewed; results are added
+as each experiment finishes. Status as of 24 December 2026.*
 
 ## Question
 
@@ -49,20 +50,19 @@ data escape together, on two tasks. Changing or skipping data does not move it. 
 specifically the first attention layer, not by Adam's moments. A brief learning-rate increase runs the same
 clock faster.
 
-## What this adds
+## Open questions guiding the next experiments
 
-1. **A distinction.** "Random emergence" across seeds (e.g. Zhao et al. 2025; Baherwani et al. 2026) can be
-   variance in state rather than in luck. Only forking separates them.
-2. **A method others can run.** [`forktest`](../../scripts/fork_tests/forktest/forktest.py) plans the children,
-   runs them through the user's own training code, and applies the pre-stated rules. Its tests reproduce E6 and
-   E7 B from the logs in this repository.
-3. **A resource.** Child logs are in [`reports/fork_tests/logs`](../../reports/fork_tests/logs); the plateau states
-   themselves (about 2.6 MB each on the induction task) can be shared for testing precursor measures against known
-   remaining time.
-4. **A mechanistic lead.** Which part of the first attention layer carries the clock, and whether it is the
-   component other work points to (previous-token heads; query–key alignment), is open.
+1. Is the "random" delay reported across seeds in other work variance in state or in luck? Forking separates them.
+2. Which part of the first attention layer carries the delay, and is it the component other work points to
+   (previous-token heads; query–key alignment)?
+3. When during training is the delay set (E7 A)?
+4. Does the same test apply to loss spikes, where the common fix is to rewind and skip data (E9)?
+5. Does the result hold on real text at a scale where induction forms?
 
-## Limits
+The analysis code is packaged as [`forktest`](../../scripts/fork_tests/forktest/forktest.py) so each new
+experiment uses the same pre-stated rules; its tests reproduce E6 and E7 B from the logs in this repository.
+
+## Current limits
 
 Small models on synthetic tasks; induction did not form on real text at laptop scale (E5). E7 A and E9 are not
 finished. Related work and the gap are mapped in [NOVELTY.md](../../reports/fork_tests/NOVELTY.md); verified

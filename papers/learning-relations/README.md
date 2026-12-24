@@ -55,8 +55,8 @@ These findings summarise the researcher-provided 27 November handover; see [evid
 
 Copies of one plateau state, continued on new data, escape together (rank-ICC 0.85 on role binding, 0.99 on
 induction), so the delay that looks random across seeds is fixed within a run. Changing the data does not move it; a
-short learning-rate increase does, and re-initialising the first attention layer resets it. Exploratory and
-unpublished. See [Fork tests](FORK_TESTS.md).
+short learning-rate increase does, and re-initialising the first attention layer resets it. Experiments in
+development, exploratory. See [Fork tests](FORK_TESTS.md).
 
 ## Earlier study: ROLE-LEARNING-ORIGINS-v0
 
