@@ -86,7 +86,23 @@ The following 15 studies follow the researcher-provided handover. Reported findi
 
 | Study | Outcome and evidence status | Source locations |
 |:--|:--|:--|
-| **ROLE-LEARNING-ORIGINS-v0** | ONGOING locally as of 27 Nov; engineering pilot reported passed; no scientific results. Fully crossed 8 initialisation × 8 independent training-stream seeds, 64 models, 51,200 updates/model; dense development, event/conditional-role loss, gradient magnitudes/alignment, preserved snapshots and resumable checkpoints. | [Branch](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/experiments/role-learning-origins-v0) · [Snapshot](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702) · [Protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_LEARNING_ORIGINS_V0_PROTOCOL.md) · [Implementation](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/role_learning_origins_v0.py) · [Manifest](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_learning_origins_v0/study_manifest.json) · No scientific summary yet. |
+| **ROLE-LEARNING-ORIGINS-v0** | Completed: all 64 models preserved at commit [`557b2bd`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/557b2bd) (branch only). Follow-up analyses and fork tests are Stage G. *Original entry (27 Nov):* engineering pilot reported passed; no scientific results. Fully crossed 8 initialisation × 8 independent training-stream seeds, 64 models, 51,200 updates/model; dense development, event/conditional-role loss, gradient magnitudes/alignment, preserved snapshots and resumable checkpoints. | [Branch](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/experiments/role-learning-origins-v0) · [Snapshot](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702) · [Protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_LEARNING_ORIGINS_V0_PROTOCOL.md) · [Implementation](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/role_learning_origins_v0.py) · [Manifest](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_learning_origins_v0/study_manifest.json) · No scientific summary yet. |
+
+### Stage G — Fork tests: is it the data or the state? (exploratory, December 2026)
+
+| Study | Outcome and evidence status | Source locations |
+|:--|:--|:--|
+| **E1** continuation | 15/19 stuck origins runs exit by 102.4k (prediction ≈ 15); 4 remain collapsed. | [Protocol](../../reports/fork_tests/EXPERIMENTS_PLAN.md) · [Result](../../reports/fork_tests/RESULTS_E1.md) |
+| **E2** plateau probes | No hidden role information on the plateau (0.60, below untrained 0.69); rises at exit. | [Result](../../reports/fork_tests/RESULTS_E2.md) |
+| **E3** fork test, role binding | Rank-ICC 0.854, p = .0001: delay set by the state. | [Result](../../reports/fork_tests/RESULTS_E3.md) |
+| **E4** warning signals | No published label-free signal reaches held-out C ≥ 0.70. | [Result](../../reports/fork_tests/RESULTS_E4.md) |
+| **E5** real-text induction | Uninformative: induction did not form at laptop scale. | [Protocol](../../reports/fork_tests/EXPERIMENTS_PLAN.md) |
+| **E6** fork test, induction | Rank-ICC 0.992, p = .0001: delay set by the state. | [Result](../../reports/fork_tests/RESULTS_E6.md) |
+| **E7** fixes at the fork | Short learning-rate increase shortens 12/12 (same clock); optimiser reset and weight noise do not help; re-initialising the first attention layer resets the clock. Part A (when the clock is set) running. | [Result](../../reports/fork_tests/RESULTS_E7.md) |
+| **E8** PolyPythias pre-checks | Exploratory, no claim; used to scope a real-scale test. | [Result](../../reports/fork_tests/RESULTS_E8_PRECHECK.md) |
+| **E9** loss spikes | Planned before running; not yet run. | [Protocol](../../reports/fork_tests/EXPERIMENTS_PLAN.md) |
+
+Overview: [Fork tests](FORK_TESTS.md). Code and the reusable `forktest` tool: [scripts/fork_tests](../../scripts/fork_tests/README.md).
 
 Do not rerun frozen tests, change selection rules, open protected splits or interfere with the ongoing local origins study. See [reproducibility](REPRODUCE.md) and [evidence](EVIDENCE.md).
 

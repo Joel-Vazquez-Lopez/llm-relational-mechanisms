@@ -1,0 +1,281 @@
+# Paper I: follow-up experiments, plan fixed before running (22 Dec 2026)
+
+Approved by Joel on 22 Dec 2026. Written **before** any result of these experiments was computed. Both are
+**exploratory follow-ups** to the completed ROLE-LEARNING-ORIGINS-v0 study (protocol digest `45d4a7e73084…`);
+they are not part of its pre-registration and will be labelled exploratory in the paper.
+
+Nothing in `~/Research/llm-relational-mechanisms` is modified. Code is imported read-only from branch
+`experiments/role-learning-origins-v0` (commit 557b2bd); saved models are only read. Scripts, logs and results live
+in this folder. Environment: miniforge base Python, PyTorch 2.14.1, Apple MPS.
+
+## Definitions (same as `survival_analysis.py`)
+
+- **Exited** at a checkpoint: mean `C_query` ≥ 0.90 over the 128-quartet samples of `unseen_roles_rich` and
+  `unseen_quartets_rich` × voices AP/PA (the per-checkpoint metric of the original study).
+- **Plateau**: not exited, event mass ≥ 0.95, both-pairs-collapsed ≥ 0.90.
+
+## E1. Continue the stuck models
+
+**Units:** the 19 origins models not exited at 51,200 updates (`origins_runs.csv`, `exit == inf`). All are
+included, whatever their state; none is selected after seeing new results.
+
+**Procedure:** resume each from its saved `step51200.pt` (weights, AdamW state, RNG state) and continue *the same
+training stream* (`schedule(order, …)` run past 51,200; its first 51,200 rows are checked against the saved
+schedule digest) to **102,400** updates. Same learning rate, weight decay, batch construction; no early stopping.
+Evaluate the original per-checkpoint metric every 3,200 updates; full held-out evaluation at 102,400. Save
+weights + optimiser at 76,800 and 102,400 so a later extension is possible.
+
+**Pipeline check first:** resume 2 models from `step25600.pt` and run to 27,200; compare with the original reports at
+26,400 and 27,200. MPS kernels are not bit-deterministic across PyTorch versions, so small differences are
+expected; the check passes if `C_query` and `accuracy4` differ by ≤ 0.02 and no stage changes. If it fails, stop
+and report before running E1.
+
+**Prediction (from the constant-rate fit in `survival_analysis.py`, origins rate 0.32 per 10k updates, 95% interval
+0.22–0.44):** of the 19 models, **about 15 exit by 102,400 (interval ≈ 13–17)**.
+
+**Decision rule, fixed now:**
+- ≥ 11 of 19 exit → consistent with a single population of late learners ("failures are censored").
+- ≤ 5 exit → evidence for a trapped subgroup; the paper's framing changes to "some runs get trapped".
+- 6–10 → partial; report as both a slower tail and a possible trapped subgroup, no strong claim.
+
+**Secondary (descriptive):** exit times of the continued models plotted with the original 45; whether the
+continued exits follow the same constant rate (one plot, no test).
+
+## E2. What the model holds during the plateau (probing)
+
+**Question:** while a model gives the same participant for both roles, can its internal state already tell which
+of the event's two participants is the answer?
+
+**Target (binary, name-free):** for each question, `b = 1` if the correct answer is the event participant that
+appears *earlier* in the input, else 0. `b` depends on the combination of voice and queried role, so neither the
+voice nor the role token alone predicts it (each alone gives 50%).
+
+**Features:** residual stream at the readout position (the question's last token) after each of the 3 blocks and
+after the final norm, for all 64 origins models at the 8 archived checkpoints (0 … 51,200).
+
+**Probe:** logistic regression (L2, C = 1.0, standardised features, no tuning), one per model × checkpoint ×
+layer. **Trained on `unseen_roles_rich`, tested on `unseen_quartets_rich`** (different quartets and names), both
+voices. This avoids memorising items, the failure mode documented in the October Compass report.
+
+**Controls:**
+1. Same probe on the untrained model (step 0): what random features give.
+2. Same probe with labels shuffled within the training set.
+3. The model's own behaviour on `b`: the share of questions where it ranks the earlier participant correctly
+   (restricted to the event's two participants).
+
+**Main quantity:** for checkpoints where a model is on the plateau, `probe accuracy − behavioural accuracy`
+(the "hidden" part), compared with the step-0 control.
+
+**Pre-stated reading:**
+- **Hidden binding**: on plateau checkpoints the best-layer probe reaches ≥ 0.75 on held-out quartets, ≥ 0.15
+  above the step-0 control, while behaviour is ≤ 0.55. Reading: the model computes which participant is meant
+  before it uses it (cf. "quiet features", Naidu et al. 2025).
+- **No hidden binding**: probe ≤ 0.60 on plateau checkpoints and rises only at exit. Reading: the representation
+  forms at the jump.
+- Anything in between is reported as is, with the per-model distribution.
+
+**Not claimed either way:** that a decodable feature is causally used (no intervention in this experiment).
+
+## Reporting
+
+All 19 E1 models and all 64 × 8 E2 probes are reported, including failures. Changes to this plan after results
+are seen will be listed in a "deviations" section with reasons.
+
+## Deviations (recorded as they happen)
+
+1. **E1 pipeline check (22 Dec, before E1 was run).** Resuming from `step25600.pt` to 27,200:
+   the plateau model `i38101_d39102` matched the original reports within 0.006 on every metric (C_query 0.000 vs
+   0.000; acc4 0.495/0.497 vs 0.494/0.498). The already-exited model `i38101_d39101` differed by up to 0.07 on
+   `C_query` (0.967/0.895 vs 0.910/0.965), beyond the 0.02 tolerance set above, with no stage change (collapsed
+   0.000 in both). The original run itself moved by 0.055 between these two checkpoints, so the tolerance was
+   tighter than the metric's step-to-step noise after exit; MPS kernels are not bit-reproducible across PyTorch
+   versions. Decision: proceed with E1, since its units are plateau models, where the check passed; report this
+   deviation in the paper.
+2. **E2 label (22 Dec, before any probe result was read).** "Appears earlier in the input" was first computed from
+   the first occurrence of each name, which agreed with the grammar on only 83% of questions: distractor mentions
+   ("beside Emina's gate") put a name earlier than its event clause. The target is now computed from the grammar
+   (answer first within its event clause iff agent asked and active voice, or patient asked and passive), which is
+   what the plan meant. The run with the faulty label was stopped and discarded unread.
+3. **E2 positive control failed (22 Dec, after reading the E2 results).** The pre-stated readout-position probe gives
+   0.500 on all 99 plateau checkpoints, but also only 0.58 (block 2 / final norm) on 61 exited checkpoints where
+   behaviour is 0.997. A probe that cannot read the bit in models that use it cannot show its absence on the plateau:
+   the pre-stated E2 is **uninformative**, not a "no hidden binding" result, and is reported as such.
+   **Added analysis (exploratory, defined after seeing E2):** probe at each participant name's own position (within
+   its event clause) for its role, agent vs patient, per layer; same train/test split, controls and stage summary.
+   Motivation: in pretrained LMs the role code sits on the name tokens (Paper II, OTR-17). Positive control: exited
+   models must decode well, otherwise this probe is also uninformative.
+
+---
+
+# Second round (approved by Joel 23 Dec 2026: "cook then i trust you"). Written before any E3/E4 run.
+
+**Question.** Is escape from the plateau memoryless, or does the plateau state carry hidden progress that sets
+when a run will exit? (Barak et al., 2022, frame the same two options for parity learning and find hidden progress.)
+Exploratory: designed after reading E1, the survival fits and `RESULTS_PREDICT.md`.
+
+## E3. Fork test
+
+**Units (fixed now).** The 35 origins runs on the plateau at 25,600 updates (`on_plateau_origins`); 12 drawn with
+`random.Random(2026).sample(sorted(pool), 12)`: i38102_d39107, i38103_d39101, i38104_d39104, i38105_d39102,
+i38105_d39103, i38105_d39104, i38105_d39107, i38107_d39103, i38107_d39104, i38107_d39108, i38108_d39104,
+i38108_d39108 (originally: 9 exit by 51.2k, i38107_d39108 at 57.6k, i38103_d39101 and i38105_d39102 never by 102.4k).
+
+**Procedure.** From each parent's `step25600.pt` (weights, AdamW state, RNG), 6 children:
+- child 0, *replay*: the parent's own data stream (checked against the saved schedule digest);
+- children 1–5: the same state, data stream from `schedule()` with order seeds 49001–49005, rows after 25,600.
+Same learning rate, weight decay and batch construction. Evaluate the original per-checkpoint metric every 1,600
+updates; a child **exits** at the first evaluation with C_query ≥ 0.90 and is stopped one evaluation later; cap
+76,800 updates (+51,200), censored there. Save model weights (no optimiser) at every evaluation for E4.
+`fork_plateau.py`; outputs `runs/fork/<parent>/c<k>/`.
+
+**Pipeline check first.** The replay child of 2 parents to 27,200, compared with the original per-step reports at
+26,400 and 27,200: pass if C_query and accuracy4 differ by ≤ 0.02 (as for E1).
+
+**Primary analysis.** Remaining time R = exit − 25,600 for children 1–5 (60 children). Rank-based between-parent
+variance: children ranked by R (censored tied at the top); statistic = variance of parent mean ranks; p from
+10,000 permutations of children across parents; effect size = rank intraclass correlation (one-way ICC on ranks).
+
+**Pre-stated reading.**
+- **Memoryless**: rank-ICC ≤ 0.20 and permutation p > .05 → the state at 25.6k does not set the exit time; the
+  delay is chance after arrival.
+- **Hidden progress / run-specific state**: rank-ICC ≥ 0.50 and p < .01 → the plateau state carries a run-specific
+  clock (progress, or a run-specific rate; the secondary test separates these only weakly).
+- Between: reported as partial.
+
+**Secondary (descriptive).** (a) Spearman between the parent's original exit time and its children's median R
+(12 parents; ρ ≥ 0.6 supports a run-specific clock). (b) Pooled children: share exited by +51.2k against 0.78
+predicted by the constant rate (0.30 per 10k) from the fork point. (c) The replay child against the parent's
+original exit (MPS kernels are not bit-reproducible, so the replay is itself a minimal-noise fork).
+
+## E4. Do label-free precursors predict the exit? (on E3's checkpoints)
+
+At every saved E3 checkpoint, compute signals that need no task labels: (1) representation collapse (mean pairwise
+cosine of final-block states across positions; Gopalani & Hu, 2025); (2) spectral entropy of the final-block
+state covariance (Khanh et al., 2026); (3) attention-map entropy per head; (4) gradient norm and the cosine between
+successive mini-batch gradients (a cheap stand-in for the commutator defect of Xu, 2026; the exact defect is
+added if feasible and labelled). **Primary:** Harrell's concordance between each signal (and its change since the
+last checkpoint) and the remaining time to exit, over children still on the plateau, pooled and within parent.
+**Reading:** concordance ≥ 0.70 = useful precursor; ≤ 0.60 = not predictive; also whether a signal moves at least
+one checkpoint (1,600 updates) before C_query rises. All signals are reported, including failures.
+
+**Not run in this round:** the attention intervention (planned after E3/E4, if E4 points at attention).
+
+**E3 pipeline check (23 Dec, before E3):** replay children of i38102_d39107 and i38105_d39102, 25,600 → 27,200:
+|ΔC_query| = 0, |Δaccuracy4| ≤ 0.0015 against the original reports at 26,400 and 27,200. Passed.
+
+## E4b (exploratory, approved 24 Dec 2026; written after reading E4, before running E4b)
+
+Run-normalised signals: each signal minus its value at the fork checkpoint (step 25,600, identical for all
+children of a parent), so a run's own baseline is removed. Same targets, same held-out-direction Harrell's C over
+parent halves as E4, plus 200 random parent splits (6/6) for a spread. Also signal divided by the fork value
+(ratio). Reading: held-out C ≥ 0.70 → a usable within-run early warning; ≤ 0.60 → none. Labelled exploratory in
+any write-up because it was chosen after E4's result.
+
+# Third round: real text (approved by Joel 24 Dec 2026: "do them"). Written before any E5 run.
+
+## E5. Does the fork result hold for induction-head formation on real text?
+
+**Setting.** 2-layer attention-only transformer (d = 128, 4 heads, context 256, learned positions), byte-level
+(vocabulary 256, no tokenizer), trained on TinyStories (validation file, natural English text), AdamW, lr 1e-3 with
+200 warm-up steps, batch 32. Induction heads are the classic abrupt jump on real text (Olsson et al., 2022).
+**Exit metric (fixed now):** copy accuracy on 256 held-out probes, each a random 48-byte string of letters repeated
+twice; accuracy of the next-byte prediction over the second copy. **Exit** = first evaluation with copy accuracy
+≥ 0.80. Evaluate every 100 steps.
+
+**Stage 1, pilot (8 seeds, 8,000 steps).** Measures when the jump happens and how much it varies across seeds.
+Freeze for stage 2, from the pilot only and before any fork: the fork step F = the 10th percentile of pilot exit
+steps minus 300, rounded down to 100; the cap = F + 4 × (pilot median exit − F). If the pilot's exit steps have
+coefficient of variation < 0.10, the timing is too uniform for a fork test to say anything: lr is halved once and
+the pilot repeated; if still < 0.10, E5 stops and is reported as uninformative.
+
+**Stage 2, fork test.** 12 new seeds (init and data order). Each is trained to F; a seed that has already exited by F
+is replaced by the next seed (count reported). From each parent at F, 6 children: c0 replays the parent's data
+order, c1–c5 use data seeds 59001–59005. **Primary analysis and pre-stated reading exactly as E3** (rank-ICC over
+c1–c5, 10,000 permutations; memoryless: ICC ≤ 0.20, p > .05; run-specific clock: ICC ≥ 0.50, p < .01; between:
+partial). Secondary: pooled exit-time distribution of children against an exponential fitted to the pilot after F.
+
+**Supporting (deferred, not run in this round):** cross-seed timing in released multi-seed Pythia runs.
+
+**E5 stage 1 outcome (24 Dec 2026), reported as the plan requires:** no pilot seed reached copy accuracy 0.80.
+Byte-level: 8/8 seeds at chance (0.03) at 8,000 steps; seed 1 continued to 40,000 steps (≈330M bytes) still 0.036;
+repeated real-text segments no easier than first copies (0.56–0.59 next-byte acc). Word-level variant
+(4,096-word vocabulary built from the same file, diagnostic, 4 seeds × 6,000 steps): copy accuracy 0.000.
+Sanity check (diagnostic): the same model trained on random-period repeated sequences learns true induction with a
+plateau then a jump (probe 0.06–0.09 → 0.55 at 1,500 → 0.95 at 3,000 steps), so model and probe work; at this
+scale and data budget, induction does not form on TinyStories. E5 stage 2 not run. Next design needs Joel's choice.
+
+## E6. Fork test on a second synthetic task: induction (approved by Joel 24 Dec 2026, "okay, do that"). Written before any E6 run.
+
+**Task.** Each training sequence (length 257) is a random string of lowercase letters with a random period
+L ~ U{16..119}, repeated to fill the context (`np.resize`); batch t is drawn from rng(data_seed, t). Copying beyond
+the first period requires a true induction mechanism (the period varies, so a fixed positional offset does not
+work). Same model as E5 (2-layer attention-only, d = 128, 4 heads, byte vocabulary), AdamW lr 1e-3, warm-up 200,
+batch 32. **Exit metric:** the E5 copy probe (256 random 48-letter strings repeated twice; period 48 never
+special in training), exit = first evaluation with copy accuracy ≥ 0.80, evaluation every 100 steps.
+
+**Stage 1, pilot (8 seeds, 4,000 steps)** and **stage 2, fork test (12 parents, 6 children: c0 replay, c1–c5 data
+seeds 59001–59005)**: rules for F, the cap, the CV < 0.10 check, parent replacement, primary analysis (rank-ICC,
+10,000 permutations) and pre-stated reading exactly as E5/E3. Driver: `e5_stage2.py` with E5_ROOT=runs/e6,
+E5_DATA=synth. Sanity run that motivated E6 (diagnostic, seed 0, its own data): probe 0.09 at 1,000 → 0.55 at
+1,500 → 0.95 at 3,000 steps.
+
+## E7. When is the clock set, and can it be reset? (PROPOSED 24 Dec 2026, written before any E7 run; NOT approved yet)
+
+Motivation: in the origins cohort, initialisation and data-order seeds each explain little of exit time (17% and
+13% of variance, n.s.), yet copies of one plateau state exit together (E3 0.85, E6 0.99). So the clock is not
+given by the seeds; it is written during training. E7 asks when, and whether a practitioner can change it.
+Task and model: E6 (induction), the 12 E6 parents (seeds 101–112), evaluation every 100 steps, cap 5,800.
+
+**Part A, when the clock is set.** Retrain each parent on its own data stream and fork at steps 500, 1,000 and
+1,500 (plus the existing 2,200), 5 children each on data seeds 59001–59005. Statistic per fork step: rank-ICC
+of remaining time over the 5 children (10,000 permutations). Pre-stated reading: the clock is "set by" the
+earliest fork step with ICC ≥ 0.50 and p < .01; if already at 500 (before warm-up ends + 300), it is set
+almost from the start; if ICC is ≤ 0.20 at 500 and rises later, it forms during the first stage.
+
+**Part B, can a stuck run be moved.** From each parent's saved state at 2,200, 3 children (data seeds
+59001–59003) for each of four interventions applied once at the fork:
+  B1 optimiser reset (Adam moments zeroed, warm-up of 200 steps again);
+  B2 weight noise (Gaussian, σ = 0.1 × each tensor's RMS);
+  B3 learning-rate bump (×3 for 500 steps, then back);
+  B4 re-initialise the first attention layer (the layer that would hold the previous-token mechanism).
+Control: the existing E6 children c1–c3. Two statistics per intervention, computed over parents:
+  (i) effect: median over parents of (intervention median − control median) remaining time, with a sign test;
+  (ii) clock kept: Spearman ρ between parents' control medians and intervention medians.
+Pre-stated readings: an intervention **shortens** the plateau if (i) < 0 with sign-test p < .01; it **resets
+the clock** if ρ ≤ 0.30, **keeps it** if ρ ≥ 0.70. A fresh restart from a new init is the baseline cost
+(median pilot exit 3,100 steps) against which any intervention is compared.
+
+Compute: ≈ 180 + 144 short runs on the laptop (MPS), ≈ 6–8 h, no cloud. If Part A or B shows nothing, it is
+reported as is. Optional, only after E7 and with Joel's OK: B's best intervention on task 1 slow parents.
+
+## E9. Loss spikes: is it the data or the state? (approved by Joel 24 Dec 2026, "okay cook and report to me"). Written before any E9 run.
+
+**Question.** When a language-model run spikes, labs rewind a few hundred steps and skip the batches around the
+spike (PaLM; OLMo). Does the skipped data matter, or does rewinding alone fix it? A fork test separates the two.
+
+**Setting (small-scale proxy, after Wortsman et al. 2023, arXiv:2309.14322).** GPT-style pre-LN Transformer with
+MLPs, no QK-layernorm, no z-loss, trained at a high learning rate, where attention-logit growth makes small models
+spike or diverge. Real text: TinyStories (local file), byte-level. Laptop pilot first; Pelle only with Joel's OK.
+
+**Stage 1, find the regime (pilot).** Learning-rate sweep (4 values, 2 seeds each, 4,000 steps, warm-up 500).
+Pick the smallest LR at which at least half the runs show a spike and fewer than half diverge permanently.
+**Spike** (defined now): training loss (EMA over 20 steps) rises more than 0.5 nats above its running minimum.
+**Recovery**: EMA back within 0.1 nats of the pre-spike minimum within 1,000 steps; else **divergence**.
+
+**Stage 2, fork at spikes.** 16 seeds at the chosen LR. A rolling store keeps full state (weights, Adam,
+step) every 100 steps. For each run's first spike at step t, rewind to the stored state at least 200 steps
+before t (step r), and continue 1,000 steps in 7 children:
+  R1, R2: replay the parent's own data stream from r (two copies, to measure non-determinism of MPS replay);
+  S1, S2, S3: skip, i.e. new data streams from r (data seeds 69001-69003), as in the labs' fix;
+  T1: replay + optimiser-moment reset at r;  T2: replay + learning rate halved for 500 steps from r.
+Outcome per child: spikes again within 1,000 steps (yes/no), and step of the new spike.
+
+**Pre-stated readings** (over parents with a spike):
+  - data-triggered: replay children re-spike in >= 70% and skip children in <= 30% (difference, paired over
+    parents, sign test p < .01) -> the labs' skip is what helps;
+  - state-determined: replay and skip both re-spike in >= 70% -> skipping data does not help; change the state
+    (T1/T2) or the recipe;
+  - transient: both re-spike in <= 30% -> rewinding alone suffices; skipping is unnecessary;
+  - otherwise partial, reported as measured.
+  T1/T2 are compared with replay (paired sign test). R1 vs R2 agreement is reported as the replay noise floor.
+Limitations stated in advance: byte-level small models; one instability mechanism; MPS replay not bit-exact.

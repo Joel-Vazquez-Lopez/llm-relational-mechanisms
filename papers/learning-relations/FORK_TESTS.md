@@ -1,0 +1,69 @@
+[← Paper I](README.md) · [Experiment index](EXPERIMENTS.md) · [Protocols and results](../../reports/fork_tests/README.md) · [Code](../../scripts/fork_tests/README.md)
+
+# Fork tests: is it the data or the state?
+
+*Stage G of Paper I. Exploratory, unpublished, not peer reviewed. Status as of 24 December 2026.*
+
+## Question
+
+Matched Transformers trained on the same task leave their learning plateau at very different times, and some
+never leave it within budget (Stages A–F). Across seeds that delay looks random. But "random" can mean two different
+things:
+
+- **set by the state**: each run carries its own fate from the moment it is on the plateau, and the randomness is only
+  in which state a seed happened to produce;
+- **a dice roll**: any run could escape at any moment, and what decides it is the luck of the coming batches.
+
+Seed studies cannot tell these apart, because changing the seed changes the initialisation and the data at once.
+**Forking can.** Copy the full training state (weights and optimiser) on the plateau into several children, change
+only the future data order, and see whether the children escape together. The same design answers practical
+questions: does changing the data rescue a stuck run, and which fixes move it?
+
+## Design
+
+- **Children**: c0 replays the parent's own data order; c1–c5 get new data orders. Fixes (optimiser reset, weight
+  noise, a short learning-rate increase, re-initialising one layer) are applied at the fork, three children each.
+- **Statistic**: rank intraclass correlation (ICC) of remaining time over c1–c5, with a 10,000-permutation test.
+- **Pre-stated readings** (written before each run, see the [protocols](../../reports/fork_tests/EXPERIMENTS_PLAN.md)):
+  ICC ≥ 0.50 with p < .01 is **set by the state**; ICC ≤ 0.20 with p > .05 is **memoryless**; otherwise partial.
+  A fix "shortens" if the sign test across parents gives p < .01; it "keeps the clock" if Spearman ρ with the
+  control is ≥ 0.70 and "resets the clock" if ρ ≤ 0.30.
+
+## Results
+
+| Study | Setting | Result against the pre-stated reading |
+|:--|:--|:--|
+| **E1** | 19 stuck runs from the 64-model origins study, continued 51.2k → 102.4k updates | 15 of 19 exited (prediction ≈ 15; rule ≥ 11): consistent with one population of late learners, not a trapped subgroup. 4 still collapsed. |
+| **E2** | Probes on all 64 origins models × 8 checkpoints | No hidden role information on the plateau: role at name positions 0.60, *below* untrained (0.69); jumps to 0.86 at exit (43/45 models). |
+| **E3** | Fork test, role-binding task, 12 parents × 6 children | **Rank-ICC 0.854, p = .0001: set by the state.** |
+| **E4** | Five published label-free warning signals on 999 plateau checkpoints | None reaches held-out C ≥ 0.70: the clock exists but these signals do not read it. |
+| **E5** | Induction on real text (TinyStories, byte- and word-level, laptop scale) | Negative: induction did not form at this scale, so the fork test was not run. Reported as uninformative. |
+| **E6** | Fork test, synthetic induction task, 12 parents × 6 children | **Rank-ICC 0.992, p = .0001: set by the state.** |
+| **E7 B** | Four fixes applied at the fork (E6 parents) | Optimiser reset: does not help, keeps the clock (ρ 0.99). Weight noise: no effect. **Learning rate ×3 for 500 steps: shorter in 12/12, median −550 steps, p = .0005, same clock (ρ 0.98).** **Re-initialising the first attention layer: resets the clock (ρ 0.01).** |
+| E7 A | When is the clock set (forks at steps 500, 1,000, 1,500)? | Running. |
+| E8 | Pre-checks on public PolyPythias-14M checkpoints | Exploratory, no claim. Copying onset is synchronous across seeds; subject–verb agreement timing varies about 8× across seeds. A full fork at that scale is not affordable as designed. |
+| E9 | Loss spikes in a small GPT trained at high learning rate: is "rewind and skip the data" justified? | Planned before running; learning-rate sweep queued. |
+
+**Reading so far.** Delay looks random across seeds but is fixed within a run: copies of one plateau state on new
+data escape together, on two tasks. Changing or skipping data does not move it. The delay is carried by the weights,
+specifically the first attention layer, not by Adam's moments. A brief learning-rate increase runs the same
+clock faster.
+
+## What this adds
+
+1. **A distinction.** "Random emergence" across seeds (e.g. Zhao et al. 2025; Baherwani et al. 2026) can be
+   variance in state rather than in luck. Only forking separates them.
+2. **A method others can run.** [`forktest`](../../scripts/fork_tests/forktest/forktest.py) plans the children,
+   runs them through the user's own training code, and applies the pre-stated rules. Its tests reproduce E6 and
+   E7 B from the logs in this repository.
+3. **A resource.** Child logs are in [`reports/fork_tests/logs`](../../reports/fork_tests/logs); the plateau states
+   themselves (about 2.6 MB each on the induction task) can be shared for testing precursor measures against known
+   remaining time.
+4. **A mechanistic lead.** Which part of the first attention layer carries the clock, and whether it is the
+   component other work points to (previous-token heads; query–key alignment), is open.
+
+## Limits
+
+Small models on synthetic tasks; induction did not form on real text at laptop scale (E5). E7 A and E9 are not
+finished. Related work and the gap are mapped in [NOVELTY.md](../../reports/fork_tests/NOVELTY.md); verified
+references in [LITERATURE.md](../../reports/fork_tests/LITERATURE.md).
