@@ -65,5 +65,7 @@ experiment uses the same pre-stated rules; its tests reproduce E6 and E7 B from 
 ## Current limits
 
 Small models on synthetic tasks; induction did not form on real text at laptop scale (E5). E7 A and E9 are not
-finished. Related work and the gap are mapped in [NOVELTY.md](../../reports/fork_tests/NOVELTY.md); verified
+finished. Where this sits in the literature: [POSITIONING.md](../../reports/fork_tests/POSITIONING.md) (the fork design
+itself goes back to Frankle et al. 2020; what is new is applying it to the timing of abrupt learning). Earlier gap notes:
+[NOVELTY.md](../../reports/fork_tests/NOVELTY.md); verified
 references in [LITERATURE.md](../../reports/fork_tests/LITERATURE.md).

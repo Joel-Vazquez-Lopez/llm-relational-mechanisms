@@ -6,7 +6,7 @@ Code: [scripts/fork_tests](../../scripts/fork_tests/README.md).
 - `EXPERIMENTS_PLAN.md`: every experiment's plan, predictions and decision rules, written before it ran, with
   deviations and outcomes logged in place. Dates are when each part was written.
 - `RESULTS_E1.md` … `RESULTS_E8_PRECHECK.md`, `RESULTS_PREDICT.md`: results against the pre-stated readings.
-- `NOVELTY.md`: related work and the gap. `LITERATURE.md`: verified references.
+- `POSITIONING.md`: where this sits in the literature (checked 24 Dec 2026). `NOVELTY.md`: earlier gap notes. `LITERATURE.md`: verified references.
   `PROTOCOL_DRAFT_plateau_continuation.md`: the first draft of the E1 protocol.
 - `origins_runs.csv`, `replication_table.txt`: per-run summaries extracted from the origins study.
 - `figures/`: SVG figures.
