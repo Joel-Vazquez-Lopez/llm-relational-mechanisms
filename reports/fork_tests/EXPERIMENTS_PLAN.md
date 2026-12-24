@@ -324,3 +324,6 @@ extended from `e7.py`, analysis with `forktest`. Results go to the public repo a
 
 E10's targeted-data arm and E11's layer test on 6 of the E3 role-binding parents, using Paper I's targeted-training
 arms (Stage E: role-weighted loss) at the fork. Costlier (children run to 76,800 updates); planned only after E10/E11.
+
+**E9 stage 1 outcome (25 Dec 2026), reported as the plan requires:** no spike in 8 runs (LR 3e-3 to 1e-1, 2 seeds,
+4,000 steps); no LR meets the rule; stage 2 not run. Details: RESULTS_E9.md. Next design needs Joel's choice.

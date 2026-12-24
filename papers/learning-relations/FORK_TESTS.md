@@ -44,7 +44,7 @@ questions: does changing the data rescue a stuck run, and which fixes move it?
 | **E7 A** | When is the clock set (forks at steps 500, 1,000, 1,500)? | **Already at step 500 (ICC 0.76, p = .0001); 0.96 at 1,000, 0.98 at 1,500.** Parents' exit order at 1,000 matches the order at 2,200 (ρ 0.99). The delay is decided early, about a third of the way to the typical exit. |
 | E11 diagnostic | Previous-token heads at the fork (no training) | Every stuck parent already has a strong previous-token head (0.79–0.93); the head forms between steps 1,000 and 1,500, after the timing is already largely set. Strongest head vs remaining time ρ −0.61 (p = .035): a lead, not a finding. [Details](../../reports/fork_tests/RESULTS_E10_E11.md). |
 | E8 | Pre-checks on public PolyPythias-14M checkpoints | Exploratory, no claim. Copying onset is synchronous across seeds; subject–verb agreement timing varies about 8× across seeds. A full fork at that scale is not affordable as designed. |
-| E9 | Loss spikes in a small GPT trained at high learning rate: is "rewind and skip the data" justified? | Planned before running; learning-rate sweep queued. |
+| E9 | Loss spikes in a small GPT trained at high learning rate: is "rewind and skip the data" justified? | Stage 1 sweep (LR 3e-3 to 1e-1): **no run spiked**, so by the pre-stated rule stage 2 was not run. At 1e-1 training fails slowly rather than spiking. [Details](../../reports/fork_tests/RESULTS_E9.md). A model that spikes needs a new design. |
 
 **Reading so far.** Delay looks random across seeds but is fixed within a run: copies of one plateau state on new
 data escape together, on two tasks. Changing or skipping data does not move it. The delay is carried by the weights,
