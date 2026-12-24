@@ -280,7 +280,7 @@ Outcome per child: spikes again within 1,000 steps (yes/no), and step of the new
   T1/T2 are compared with replay (paired sign test). R1 vs R2 agreement is reported as the replay noise floor.
 Limitations stated in advance: byte-level small models; one instability mechanism; MPS replay not bit-exact.
 
-# Fourth round (PROPOSED 24 Dec 2026, written before any run; NOT approved yet). Motivated by POSITIONING.md.
+# Fourth round (written 24 Dec 2026 before any run; E10 and E11 approved by Joel 24 Dec 2026, "do, work and go on"; E12 not approved). Motivated by POSITIONING.md.
 
 ## E10. Can targeted data move the clock when reshuffled data cannot?
 
