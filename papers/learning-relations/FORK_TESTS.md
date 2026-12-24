@@ -41,7 +41,7 @@ questions: does changing the data rescue a stuck run, and which fixes move it?
 | **E5** | Induction on real text (TinyStories, byte- and word-level, laptop scale) | Negative: induction did not form at this scale, so the fork test was not run. Reported as uninformative. |
 | **E6** | Fork test, synthetic induction task, 12 parents × 6 children | **Rank-ICC 0.992, p = .0001: set by the state.** |
 | **E7 B** | Four fixes applied at the fork (E6 parents) | Optimiser reset: does not help, keeps the clock (ρ 0.99). Weight noise: no effect. **Learning rate ×3 for 500 steps: shorter in 12/12, median −550 steps, p = .0005, same clock (ρ 0.98).** **Re-initialising the first attention layer: resets the clock (ρ 0.01).** |
-| E7 A | When is the clock set (forks at steps 500, 1,000, 1,500)? | Running. |
+| **E7 A** | When is the clock set (forks at steps 500, 1,000, 1,500)? | **Already at step 500 (ICC 0.76, p = .0001); 0.96 at 1,000, 0.98 at 1,500.** Parents' exit order at 1,000 matches the order at 2,200 (ρ 0.99). The delay is decided early, about a third of the way to the typical exit. |
 | E8 | Pre-checks on public PolyPythias-14M checkpoints | Exploratory, no claim. Copying onset is synchronous across seeds; subject–verb agreement timing varies about 8× across seeds. A full fork at that scale is not affordable as designed. |
 | E9 | Loss spikes in a small GPT trained at high learning rate: is "rewind and skip the data" justified? | Planned before running; learning-rate sweep queued. |
 
@@ -53,9 +53,9 @@ clock faster.
 ## Open questions guiding the next experiments
 
 1. Is the "random" delay reported across seeds in other work variance in state or in luck? Forking separates them.
-2. Which part of the first attention layer carries the delay, and is it the component other work points to
+2. Which part of the first attention layer carries the delay (planned E11), and is it the component other work points to
    (previous-token heads; query–key alignment)?
-3. When during training is the delay set (E7 A)?
+3. Can targeted data at the fork move the delay when reshuffled data cannot (planned E10)?
 4. Does the same test apply to loss spikes, where the common fix is to rewind and skip data (E9)?
 5. Does the result hold on real text at a scale where induction forms?
 
@@ -64,7 +64,7 @@ experiment uses the same pre-stated rules; its tests reproduce E6 and E7 B from 
 
 ## Current limits
 
-Small models on synthetic tasks; induction did not form on real text at laptop scale (E5). E7 A and E9 are not
+Small models on synthetic tasks; induction did not form on real text at laptop scale (E5). E9 is not
 finished. Where this sits in the literature: [POSITIONING.md](../../reports/fork_tests/POSITIONING.md) (the fork design
 itself goes back to Frankle et al. 2020; what is new is applying it to the timing of abrupt learning). Earlier gap notes:
 [NOVELTY.md](../../reports/fork_tests/NOVELTY.md); verified

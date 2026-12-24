@@ -95,7 +95,7 @@ def analyse():
         rho = spearmanr([statistics.median(ctrl[s]) for s in ps], [res[i][s] for s in ps])
         cens = sum(v > CAP - F6 for v in res[i].values())
         out.append(f'{i}: median diff {statistics.median(d):+.0f} steps (shorter in {neg}, longer in {pos}, '
-                   f'sign p={p:.4f}); clock kept rho={rho.statistic:.2f} (p={rho.pvalue:.3f}); censored medians {cens}')
+                   f'sign p={p:.4f}); clock {"kept" if rho.statistic >= 0.70 else "reset" if rho.statistic <= 0.30 else "partial"} rho={rho.statistic:.2f} (p={rho.pvalue:.3f}); censored medians {cens}')
     out.append('\nPart A (rank-ICC of remaining time over 5 children, 10,000 permutations)')
     for t in ASTEPS:
         g = [[exit_step(f'{ROOT}/A/s{s}/f{t}/c{k}') for k in range(1, 6)] for s in PARENTS]

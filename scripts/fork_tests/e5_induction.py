@@ -48,8 +48,17 @@ def load_corpus():
     cut = int(len(b) * 0.95); return b[:cut], b[cut:]  # last 5% held out for loss
 
 
+E10_DATA = os.environ.get('E10_DATA', '')  # E10: training distribution after the fork (default: E6's)
+
+
 def synth_batch(r, n):  # E6: random letters, random period 16..119, repeated to fill the context
-    rows = [np.resize(r.integers(97, 123, r.integers(16, 120)), CTX + 1) for _ in range(n)]
+    if E10_DATA == 'short': lo, hi = 16, 41    # D1: more induction signal
+    elif E10_DATA == 'long': lo, hi = 80, 120  # D2: less induction signal
+    elif E10_DATA in ('', 'probe'): lo, hi = 16, 120
+    else: raise SystemExit(f'unknown E10_DATA {E10_DATA}')
+    rows = [np.resize(r.integers(97, 123, r.integers(lo, hi)), CTX + 1) for _ in range(n)]
+    if E10_DATA == 'probe':  # D3: half of each batch in the probe-like regime (period 48)
+        rows[: n // 2] = [np.resize(r.integers(97, 123, 48), CTX + 1) for _ in range(n // 2)]
     return torch.tensor(np.stack(rows), dtype=torch.long, device=dev)
 
 
@@ -102,6 +111,20 @@ def main():
     elif INT == 'reinit1':
         torch.manual_seed(ds)
         for mod in m.att[0].modules():
+            if isinstance(mod, nn.Linear):
+                mod.reset_parameters(); opt.state.pop(mod.weight, None)
+    elif INT in ('reinit1qk', 'reinit1ov'):  # E11: part of layer 1; Adam moments zeroed for the re-initialised rows
+        torch.manual_seed(ds); fresh = nn.Linear(D, 3 * D, bias=False).to(dev); W = m.att[0].qkv.weight
+        rows = slice(0, 2 * D) if INT == 'reinit1qk' else slice(2 * D, 3 * D)
+        with torch.no_grad():
+            W[rows] = fresh.weight[rows]
+            for key in ('exp_avg', 'exp_avg_sq'):
+                if W in opt.state and key in opt.state[W]: opt.state[W][key][rows] = 0
+        if INT == 'reinit1ov':
+            m.att[0].o.reset_parameters(); opt.state.pop(m.att[0].o.weight, None)
+    elif INT == 'reinit2':  # E11 control: re-initialise layer 2 entirely
+        torch.manual_seed(ds)
+        for mod in m.att[1].modules():
             if isinstance(mod, nn.Linear):
                 mod.reset_parameters(); opt.state.pop(mod.weight, None)
     elif INT: raise SystemExit(f'unknown E7_INT {INT}')

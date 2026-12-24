@@ -279,3 +279,48 @@ Outcome per child: spikes again within 1,000 steps (yes/no), and step of the new
   - otherwise partial, reported as measured.
   T1/T2 are compared with replay (paired sign test). R1 vs R2 agreement is reported as the replay noise floor.
 Limitations stated in advance: byte-level small models; one instability mechanism; MPS replay not bit-exact.
+
+# Fourth round (PROPOSED 24 Dec 2026, written before any run; NOT approved yet). Motivated by POSITIONING.md.
+
+## E10. Can targeted data move the clock when reshuffled data cannot?
+
+**Question.** E3/E6: new random orders of the *same* data distribution do not change when a stuck run escapes.
+Other work finds that the data *distribution* does matter (curricula and support: Kotte 2026; task diversity:
+Kim et al. 2024; repetition statistics: Aoyama et al. 2026), and Wen et al. 2026 hypothesise that "the data in each
+window decides which circuits win". Does a change of distribution *at the fork* move a stuck run, and does it run the
+same clock faster (like the LR bump in E7 B) or replace it (like the layer re-init)?
+
+**Setting.** Exactly E7 B: induction task, the 12 E6 parents forked at step 2,200, 3 children each (data seeds
+59001-59003), cap 5,800, control = E6 children c1-c3. Only the training distribution after the fork changes:
+  D1 **more induction signal**: periods L ~ U{16..40} (each sequence repeats 6-16 times instead of 2-16);
+  D2 **less induction signal**: periods L ~ U{80..119} (each sequence repeats 2-3 times);
+  D3 **targeted replay**: half of each batch from the probe-like regime (period 48, as the copy probe), half as
+  before. (D3 is the analogue of Paper I's targeted repair: data aimed at the measured skill.)
+**Analysis and pre-stated readings:** identical to E7 B (`forktest.intervention_test`): shortens / lengthens if the
+sign test p < .01; clock kept if ρ ≥ 0.70, reset if ρ ≤ 0.30. Prediction (stated now): D1 shortens and keeps the
+clock; D2 lengthens and keeps it; D3 shortens. If D1-D3 all keep the clock, the state sets *the order* of escape
+and data sets only *the speed*: the paper's main claim then reads "data changes the rate, the state sets the rank".
+
+## E11. Which part of the first attention layer carries the clock?
+
+**Question.** E7 B: re-initialising all of layer 1 erases the run's timing (ρ 0.01). Howe 2026 times induction from
+the layer-0 previous-token head; Gopalani & Hu 2025 point at slow learning of attention patterns. Is the clock in
+where layer 1 attends (queries/keys) or in what it writes (values/output)? And is it specific to layer 1?
+**Setting.** As E7 B. Interventions at the fork (re-initialise with the model's default init, seed = data seed;
+drop Adam state for the re-initialised parameters):
+  A1 layer 1 **QK only** (rows 0..2D of the fused qkv weight);
+  A2 layer 1 **OV only** (rows 2D..3D of qkv, and the output projection);
+  A3 **layer 2 entirely** (control: does re-initialising the other layer also reset the clock?).
+Also measured on the parents, without training (diagnostic, stated now): previous-token score of each layer-1 head
+at the fork, Spearman with control remaining time (connects to Howe 2026).
+**Pre-stated readings:** as E7 B. Prediction: A1 resets the clock (ρ ≤ 0.30); A2 keeps it; A3 resets it only if the
+clock is distributed. If both A1 and A2 keep it, the clock lies in their combination (reported as such).
+
+**Compute (E10 + E11).** 6 arms × 12 parents × 3 children = 216 short laptop runs, ≈ 8-10 h, after the E9 sweep.
+Code: data options and A1-A3 added to `e5_induction.py` behind `E7_INT`/`E10_DATA` (default unchanged), driver
+extended from `e7.py`, analysis with `forktest`. Results go to the public repo as experiments in development.
+
+## E12 (sketch, needs its own plan). The same questions on role binding (Paper I's task)
+
+E10's targeted-data arm and E11's layer test on 6 of the E3 role-binding parents, using Paper I's targeted-training
+arms (Stage E: role-weighted loss) at the fork. Costlier (children run to 76,800 updates); planned only after E10/E11.
