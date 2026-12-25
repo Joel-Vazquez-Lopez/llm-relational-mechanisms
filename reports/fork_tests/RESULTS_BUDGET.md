@@ -27,3 +27,11 @@ Readings:
 - Per run: the exit step of a single copy predicts another copy's rank across runs with Spearman 0.97-1.00 when
   ICC >= 0.95, 0.77 at 0.76, and 0.43-0.46 near 0.4. Where the state decides, one copy already says which runs will
   escape late.
+
+## Reviewer check: does the weight norm at the fork predict the order? (fork_norm.py, runs/fork_norm.out)
+After Khanh et al. 2026 (grokking delay as first passage of the weight norm). Spearman over 12 parents between the
+squared norm of all weights at the fork and the median exit of its children: -0.33 (step 200), -0.47 (500),
+-0.60 (1,000, p = .04), -0.64 (1,500, p = .03), -0.45 (2,200); per-layer norms -0.44 to +0.57, none p < .05.
+A larger norm goes weakly with an earlier escape, but it accounts for far less than the state does (the children's
+own exits agree at ICC 0.96-0.99 from step 1,000). The norm is not what carries the order here. Exploratory; 12
+parents; no correction for the 15 correlations.

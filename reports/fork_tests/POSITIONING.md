@@ -97,3 +97,24 @@ escape order. Two new ones, neither a threat:
   define it early; consider citing to avoid confusion.
 - Guo, Yang & Sun 2026 (arXiv:2612.36159): theory; two data orders with identical subsequence counts can still lead to
   different limiting risk. Supports, in theory, that history beyond data statistics can matter; tangential.
+
+## External review check (ChatGPT, pasted by Joel 25 Dec 2026), each citation verified against paper search
+All six cited papers exist and say what was claimed. New to our notes:
+- Chan, Zhang, Shang, Zhang & Yang 2026 (arXiv:2608.01833), "Tunneling the loss landscape". **Closest method so far.**
+  Verified from the methods: train to a waiting time t_w, spawn replicas, evolve them under perturbation; full-batch
+  Adam(W), no dropout, so replicas are identical without noise; probe = Gaussian parameter noise (sigma 1e-5);
+  readout = Pearson correlation of replica parameters over time (glass-like ageing), not when each replica groks.
+  Our distinction: future *data order* as the only source of difference (minibatch SGD), and the outcome is each
+  child's escape time, ranked across parents (rank-ICC), plus interventions that change rate but keep order.
+- Khanh, Hoa, Trung & Duc 2026 (arXiv:2605.18845): grokking delay as a first-passage time of the squared weight norm
+  under AdamW; calibrated law, 17.7% MAPE on 26 held-out runs. Also their arXiv:2603.13331 (norm-separation delay
+  law). Distinction: deterministic prediction from norm dynamics vs our conditional spread of escape time given an
+  identical state. Our E10-E11 interventions do not test the norm; a reviewer may ask whether weight norm at the
+  fork predicts our ranks (cheap check on saved states: no training).
+- Shapira (Harvard; unpublished PDF on personal site, no venue): loss barrier between branches sharing k1 steps;
+  cite as prior use of branching with a controlled shared history, outcome = connectivity.
+ChatGPT did not list Howe 2026 (arXiv:2609.19000; already in NOVELTY.md): previous-token head formation time
+forecasts per-seed induction-head emergence at rho 0.977. Still the main reviewer point against our layer-1 claim;
+our E11 diagnostic (every parent already has a strong previous-token head at the fork) is the answer to it.
+Proposed wording (from the review, which we accept): "Once a model is stuck, how much of its remaining waiting time
+is set by its current training state, and how much by the examples it sees next?"

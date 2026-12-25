@@ -49,32 +49,37 @@ for t in (500, 1000, 1500):
     d = f'{HERE}/runs/e7/A/s101/f{t}'
     ks = sorted(int(x[1:]) for x in os.listdir(d) if x.startswith('c')) if os.path.isdir(d) else []
     SETS[t] = children(lambda s, k, t=t: f'{HERE}/runs/e7/A/s{s}/f{t}/c{k}', ks)
-out = []
-rng = random.Random(0)
-for t in sorted(SETS):
-    g = SETS[t]; nk = min(len(v) for v in g.values()) if g else 0
-    if len(g) < 12 or nk < 2: out.append(f'fork {t}: incomplete ({len(g)} parents, {nk} children)'); continue
-    full = ft.timing_test({s: {f'c{i}': v[i] for i in range(nk)} for s, v in g.items()}, [f'c{i}' for i in range(nk)], 2000)
-    chk = fast_timing_test({s: v[:nk] for s, v in g.items()})
-    out.append(f'\nfork {t}: full design {len(g)} x {nk}: {full}; numpy check: {chk}')
-    for P in (4, 6, 8, 12):
-        for K in (2, 3, 5):
-            if K > nk: continue
-            same = state = 0; iccs = []
-            for _ in range(400 if P < 12 or K < nk else 1):
-                ps = rng.sample(sorted(g), P)
-                sub = {s: rng.sample(g[s], K) for s in ps}
-                r = fast_timing_test(sub)
-                same += r['verdict'] == full['verdict']; state += r['verdict'] == 'state'; iccs.append(r['icc'])
-            n = 400 if P < 12 or K < nk else 1
-            out.append(f'  P={P:2d} K={K}: same verdict {same / n:.2f}, "state" {state / n:.2f}, ICC median {statistics.median(iccs):.2f}')
-    for K in range(1, nk):
-        rhos = []
-        for _ in range(200):
-            held = {s: rng.randrange(nk) for s in g}
-            pred = [statistics.median(rng.sample([v for i, v in enumerate(g[s]) if i != held[s]], K)) for s in sorted(g)]
-            act = [g[s][held[s]] for s in sorted(g)]
-            rhos.append(spearmanr(pred, act).statistic)
-        out.append(f'  predict a held-out child from K={K}: Spearman median {statistics.median(rhos):.2f}')
-    print('\n'.join(out[-14:]), flush=True)
-open(f'{HERE}/runs/fork_budget.out', 'w').write('\n'.join(out) + '\n')
+def main():
+    out = []
+    rng = random.Random(0)
+    for t in sorted(SETS):
+        g = SETS[t]; nk = min(len(v) for v in g.values()) if g else 0
+        if len(g) < 12 or nk < 2: out.append(f'fork {t}: incomplete ({len(g)} parents, {nk} children)'); continue
+        full = ft.timing_test({s: {f'c{i}': v[i] for i in range(nk)} for s, v in g.items()}, [f'c{i}' for i in range(nk)], 2000)
+        chk = fast_timing_test({s: v[:nk] for s, v in g.items()})
+        out.append(f'\nfork {t}: full design {len(g)} x {nk}: {full}; numpy check: {chk}')
+        for P in (4, 6, 8, 12):
+            for K in (2, 3, 5):
+                if K > nk: continue
+                same = state = 0; iccs = []
+                for _ in range(400 if P < 12 or K < nk else 1):
+                    ps = rng.sample(sorted(g), P)
+                    sub = {s: rng.sample(g[s], K) for s in ps}
+                    r = fast_timing_test(sub)
+                    same += r['verdict'] == full['verdict']; state += r['verdict'] == 'state'; iccs.append(r['icc'])
+                n = 400 if P < 12 or K < nk else 1
+                out.append(f'  P={P:2d} K={K}: same verdict {same / n:.2f}, "state" {state / n:.2f}, ICC median {statistics.median(iccs):.2f}')
+        for K in range(1, nk):
+            rhos = []
+            for _ in range(200):
+                held = {s: rng.randrange(nk) for s in g}
+                pred = [statistics.median(rng.sample([v for i, v in enumerate(g[s]) if i != held[s]], K)) for s in sorted(g)]
+                act = [g[s][held[s]] for s in sorted(g)]
+                rhos.append(spearmanr(pred, act).statistic)
+            out.append(f'  predict a held-out child from K={K}: Spearman median {statistics.median(rhos):.2f}')
+        print('\n'.join(out[-14:]), flush=True)
+    open(f'{HERE}/runs/fork_budget.out', 'w').write('\n'.join(out) + '\n')
+
+
+if __name__ == '__main__':
+    main()
