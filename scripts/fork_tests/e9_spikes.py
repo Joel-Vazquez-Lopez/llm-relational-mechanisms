@@ -11,7 +11,9 @@ import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORPUS = os.environ.get('E9_CORPUS', os.path.join(HERE, 'data', 'TinyStories-valid.txt'))
-CTX, D, L, H, BS, WARM, V = 256, 256, 4, 4, 32, 500, 256
+CTX, L, H, BS, V = 256, 4, 4, 32, 256
+D, WARM = int(os.environ.get('E9_D', 256)), int(os.environ.get('E9_WARM', 500))  # stage 1b: 512, 0
+GATE = max(WARM, int(os.environ.get('E9_DETECT', 0)))  # spikes counted only after this step (stage 1: = WARM)
 SPIKE, RECOV, WIN = 0.5, 0.1, 1000
 dev = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
 
@@ -56,7 +58,7 @@ def main():
     if a.int == 'optreset':
         opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=0.1, betas=(0.9, 0.95))
     elif a.int not in ('', 'lrhalf'): raise SystemExit(f'unknown --int {a.int}')
-    lr_at = lambda s: a.lr * min(1.0, (s + 1) / WARM) * (0.5 if a.int == 'lrhalf' and s < r0 + 500 else 1.0)
+    lr_at = lambda s: a.lr * (min(1.0, (s + 1) / WARM) if WARM else 1.0) * (0.5 if a.int == 'lrhalf' and s < r0 + 500 else 1.0)
     ev = {'spike': None, 'recovered': None, 'diverged': None, 'start': r0}
     log = open(os.path.join(a.out, 'loss.jsonl'), 'a'); store = []; t0 = time.time()
     while step < a.end:
@@ -75,8 +77,8 @@ def main():
         if not math.isfinite(lv):
             ev['diverged'] = step; break
         ema = lv if ema is None else 0.95 * ema + 0.05 * lv
-        if step > WARM: runmin = min(runmin, ema)
-        if ev['spike'] is None and step > WARM and ema > runmin + SPIKE:
+        if step > GATE: runmin = min(runmin, ema)
+        if ev['spike'] is None and step > GATE and ema > runmin + SPIKE:
             ev['spike'] = step; ev['premin'] = runmin
             if a.store:  # keep the stored state at least 200 steps before the spike as the rewind point
                 cand = [(s_, p) for s_, p in store if s_ <= step - 200]

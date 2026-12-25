@@ -12,8 +12,9 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); PY = sys.executable
 sys.path.insert(0, f'{HERE}/forktest'); import forktest as ft  # noqa: E402
 
-SWEEP = f'{HERE}/runs/e9/sweep'; ROOT = f'{HERE}/runs/e9/stage2'
-SEEDS = list(range(11, 27)); END = 4000; HORIZON = 1000
+SWEEP = os.environ.get('E9_SWEEP', f'{HERE}/runs/e9/sweep'); ROOT = os.environ.get('E9_STAGE2', f'{HERE}/runs/e9/stage2')
+# stage 1b: E9_SWEEP=runs/e9/sweep1b E9_STAGE2=runs/e9/stage2b, with E9_D/E9_WARM/E9_DETECT set as in the sweep
+SEEDS = list(range(11, 27)); END = int(os.environ.get('E9_END', 4000)); HORIZON = 1000
 KIDS = {'R1': {}, 'R2': {}, 'S1': {'--data-seed': '69001'}, 'S2': {'--data-seed': '69002'},
         'S3': {'--data-seed': '69003'}, 'T1': {'--int': 'optreset'}, 'T2': {'--int': 'lrhalf'}}
 

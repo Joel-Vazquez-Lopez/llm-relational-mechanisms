@@ -327,3 +327,13 @@ arms (Stage E: role-weighted loss) at the fork. Costlier (children run to 76,800
 
 **E9 stage 1 outcome (25 Dec 2026), reported as the plan requires:** no spike in 8 runs (LR 3e-3 to 1e-1, 2 seeds,
 4,000 steps); no LR meets the rule; stage 2 not run. Details: RESULTS_E9.md. Next design needs Joel's choice.
+
+**E9 stage 1b (written 25 Dec 2026 before any run; approved by Joel 25 Dec, "go on working", after option 1 was
+proposed: one more cheap laptop try, and drop the spike question if it also finds nothing).** Same model code,
+same data, same spike/recovery/divergence definitions and the same LR-choice rule as stage 1. Changed, toward the
+conditions in which Wortsman et al. 2023 report attention-logit growth in small models: width d = 512 (4 heads, so
+head dimension 128), no warm-up, 6,000 steps, LRs {3e-2, 1e-1, 3e-1}, 2 seeds each (6 runs, ≈ 4-6 h on the laptop,
+after E10/E11). Set through environment variables E9_D, E9_WARM (defaults unchanged). Spikes are counted only after step 500, as in
+stage 1 (E9_DETECT=500), so the start-up transient without warm-up is not a spike (found in a 30-step smoke test). If a learning rate meets the
+rule, stage 2 runs as written, at that LR and with the stage-1b settings. If none does, the spike question is
+dropped from Paper I and reported as a negative at laptop scale.
