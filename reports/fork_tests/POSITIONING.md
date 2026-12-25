@@ -88,3 +88,12 @@ rewind-and-skip justified at spikes (meets Bai 2025, PaLM).
 - "We introduce forking" (Frankle 2020; Sevetlidis & Pavlidis 2026).
 - "Data never matters" (Kotte 2026; LeDoux 2026; Kim 2024): say "random reshuffles of the same distribution".
 - "Timing is predictable" as our contribution (Howe 2026 owns forecasting; ours is the causal source).
+
+## Check of 25 Dec 2026 (Firecrawl paper search: fork / state vs data; seed timing; data order and early training)
+Re-found everything already listed; no paper copies a stuck run into children with new data orders and tests the
+escape order. Two new ones, neither a threat:
+- Yu, Guo & Zhao 2026 (arXiv:2610.00394), "Forking: sudden overfitting under replay": a different phenomenon that
+  uses the same word (train/validation gap at epoch boundaries under data replay). Name clash: say "fork test" and
+  define it early; consider citing to avoid confusion.
+- Guo, Yang & Sun 2026 (arXiv:2612.36159): theory; two data orders with identical subsequence counts can still lead to
+  different limiting risk. Supports, in theory, that history beyond data statistics can matter; tangential.

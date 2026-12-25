@@ -390,3 +390,27 @@ at 28,800, two identical reruns gave C_query 0.72 and 0.30 at 27,200 (E3: 0.03):
 edge, the same noise as in E3's replay children, not a pipeline difference.
 **E9 stage 1b outcome (25 Dec 2026):** no real spikes; the rule's pick (3e-1) came from runs that had already
 diverged (10-30 nats) (details and the gap in the rule: RESULTS_E9.md). Stage 2 stopped; spikes dropped from Paper I.
+
+# Sixth round, proposed 25 Dec 2026: NOT approved, NOT run. Needs Joel's approval (Pelle job and one download).
+
+## E14. A fork test on a small language model trained on real text
+
+Why: every fork test so far uses synthetic tasks. A reviewer will ask whether "the state sets the order" holds when a
+real language model learns a skill abruptly. E8 showed that public PolyPythias-14M checkpoints start copying at the
+same step in every seed, so there is nothing to fork there; we need a setting where onset varies across seeds.
+
+Setting: a small decoder-only transformer (4 layers, d = 256, 4 heads, context 256; about 10M parameters with the
+embedding) trained from scratch on TinyStories (synthetic, openly licensed (CDLA-Sharing-1.0); download about
+1-2 GB, to be approved). Event: induction-head formation, read as the step at which an in-context copying score
+(loss on the second half of repeated random token sequences, as in Olsson et al. 2022) first drops below a threshold
+fixed on the pilot.
+
+Stage 0, pilot (gate): 16 seeds to 3,000 steps, evaluated every 50 steps. Proceed only if the onset step varies across
+seeds with coefficient of variation >= 0.20 and no seed is censored; otherwise stop and report, as with E8.
+Stage 1, fork: 12 parents, forked at a step inside the pilot's plateau (fixed from the pilot before forking), 3
+children each with new data orders; plus 3 children with the learning rate x 3 for 500 steps (E11's intervention).
+Readings: forktest.timing_test and intervention_test, the E3/E7 rules unchanged.
+
+Compute: 16 + 48 runs of about 20-30 GPU-minutes each, one GPU, one job at a time: about 25-35 GPU-hours.
+Disk: one state per parent at the fork (about 120 MB each with optimiser state) plus eval logs: < 5 GB; data
+pre-tokenised once (about 1 GB); scratch cleaned after each stage. Exploratory, labelled as such.
