@@ -43,6 +43,8 @@ questions: does changing the data rescue a stuck run, and which fixes move it?
 | **E7 B** | Four fixes applied at the fork (E6 parents) | Optimiser reset: does not help, keeps the clock (ρ 0.99). Weight noise: no effect. **Learning rate ×3 for 500 steps: shorter in 12/12, median −550 steps, p = .0005, same clock (ρ 0.98).** **Re-initialising the first attention layer: resets the clock (ρ 0.01).** |
 | **E7 A** | When is the clock set (forks at steps 500, 1,000, 1,500)? | **Already at step 500 (ICC 0.76, p = .0001); 0.96 at 1,000, 0.98 at 1,500.** Parents' exit order at 1,000 matches the order at 2,200 (ρ 0.99). The delay is decided early, about a third of the way to the typical exit. |
 | E11 diagnostic | Previous-token heads at the fork (no training) | Every stuck parent already has a strong previous-token head (0.79–0.93); the head forms between steps 1,000 and 1,500, after the timing is already largely set. Strongest head vs remaining time ρ −0.61 (p = .035): a lead, not a finding. [Details](../../reports/fork_tests/RESULTS_E10_E11.md). |
+| **E10** | Changed data distribution at the fork | Fewer repeats per sequence: no child exits by the cap (12/12 parents longer). More repeats: shorter in 10/11, p = .012 (just short of the rule), same order (ρ 0.94). Data changes the speed; the order stays. A third arm (half the data at the probe's own period) was confounded by design. [Details](../../reports/fork_tests/RESULTS_E10_E11.md). |
+| **E11** | Re-initialise half of layer 1 | Where layer 1 looks (QK) or what it writes (OV): **each keeps the order (ρ 0.96)**; all of layer 1 erased it (E7 B). Layer 2: +750 steps in 12/12, order kept. The timing survives while either half of layer 1 is intact. |
 | E8 | Pre-checks on public PolyPythias-14M checkpoints | Exploratory, no claim. Copying onset is synchronous across seeds; subject–verb agreement timing varies about 8× across seeds. A full fork at that scale is not affordable as designed. |
 | E9 | Loss spikes in a small GPT trained at high learning rate: is "rewind and skip the data" justified? | Stage 1 sweep (LR 3e-3 to 1e-1): **no run spiked**, so by the pre-stated rule stage 2 was not run. At 1e-1 training fails slowly rather than spiking. [Details](../../reports/fork_tests/RESULTS_E9.md). A model that spikes needs a new design. |
 
@@ -54,9 +56,9 @@ clock faster.
 ## Open questions guiding the next experiments
 
 1. Is the "random" delay reported across seeds in other work variance in state or in luck? Forking separates them.
-2. Which part of the first attention layer carries the delay (planned E11), and is it the component other work points to
+2. Neither half of layer 1 carries the delay alone (E11): what in their combination does, and is it the component other work points to
    (previous-token heads; query–key alignment)?
-3. Can targeted data at the fork move the delay when reshuffled data cannot (planned E10)?
+3. Can data aimed at the skill (without the probe confound) move a stuck run's place in the order, not just its speed?
 4. Does the same test apply to loss spikes, where the common fix is to rewind and skip data (E9)?
 5. Does the result hold on real text at a scale where induction forms?
 
@@ -66,7 +68,7 @@ experiment uses the same pre-stated rules; its tests reproduce E6 and E7 B from 
 ## Current limits
 
 Small models on synthetic tasks; induction did not form on real text at laptop scale (E5). E9 found no setting
-that spikes at laptop scale. E10 and E11 are running. Where this sits in the literature: [POSITIONING.md](../../reports/fork_tests/POSITIONING.md) (the fork design
+that spikes at laptop scale. E10 and E11 are done. Where this sits in the literature: [POSITIONING.md](../../reports/fork_tests/POSITIONING.md) (the fork design
 itself goes back to Frankle et al. 2020; what is new is applying it to the timing of abrupt learning). Earlier gap notes:
 [NOVELTY.md](../../reports/fork_tests/NOVELTY.md); verified
 references in [LITERATURE.md](../../reports/fork_tests/LITERATURE.md).
