@@ -365,3 +365,26 @@ the initialisation**; ICC <= 0.20 and p > .05 at 0 and rising by 500 -> it is wr
 steps of data, as with stability in Frankle et al. Otherwise partial. Exploratory: Spearman of each seed's median
 exit step at 0 and 200 with its exit step from the 2,200 forks.
 Compute (E10b + E13): 72 + 120 runs, about 5-6 h on the laptop.
+
+## E12. The E7 B / E11 findings on role binding (Paper I's task). Written 25 Dec 2026 before any run; approved by
+Joel 25 Dec ("yes i think if we show this in it could be stronger so we need to cook"). Laptop, after E10b/E13.
+
+**Question.** Do the induction-task findings hold on the task the paper is about: (i) a short learning-rate increase
+shortens the plateau and keeps each run's place in the order; (ii) re-initialising the first attention layer erases
+the run's timing; (iii) the timing is not in a later layer?
+**Setting.** The 12 E3 parents at 25,600 updates (3-layer Transformer, d = 96, MLPs, AdamW lr 2e-3, wd 0.01),
+3 children each on order seeds 49001-49003, exactly as E3 (same metric: exit = first evaluation with C_query >= 0.90,
+evaluation every 1,600 updates, cap 76,800, censored there). Control = the E3 children c1-c3 (same seeds).
+  R1 **LR x3 for 6,400 updates** (about 40% of the median remaining time in E3, as 500 steps was about 50% in E7 B);
+  R2 **re-initialise block 1's attention** (in- and out-projections; default init, seed = order seed; Adam state
+     dropped for those parameters; torch RNG restored afterwards so nothing else changes);
+  R3 **re-initialise block 3's attention** (control: a later layer).
+No weights saved (disk). 108 children, ≈ 10-12 h on the laptop.
+**Pre-stated readings:** `forktest.intervention_test`, as E7 B (shortens / lengthens: sign test p < .01; clock kept
+rho >= 0.70, reset rho <= 0.30). Censored children tie at the top. Predictions from the induction results: R1
+shortens and keeps the clock; R2 resets it; R3 keeps it. If R2 keeps the clock here, the layer-1 location is
+specific to induction and is reported so.
+E12 pipeline check (25 Dec, before E12): a no-intervention child of i38102_d39107 matches E3 c1 at 27,200
+(C_query 0.000 vs 0.000; acc4 0.4995 vs 0.5000; collapse 0.998 vs 1.000). For i38104_d39104, whose E3 child exits
+at 28,800, two identical reruns gave C_query 0.72 and 0.30 at 27,200 (E3: 0.03): MPS non-determinism at an exit
+edge, the same noise as in E3's replay children, not a pipeline difference.
