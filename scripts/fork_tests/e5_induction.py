@@ -54,11 +54,16 @@ E10_DATA = os.environ.get('E10_DATA', '')  # E10: training distribution after th
 def synth_batch(r, n):  # E6: random letters, random period 16..119, repeated to fill the context
     if E10_DATA == 'short': lo, hi = 16, 41    # D1: more induction signal
     elif E10_DATA == 'long': lo, hi = 80, 120  # D2: less induction signal
-    elif E10_DATA in ('', 'probe'): lo, hi = 16, 120
+    elif E10_DATA in ('', 'probe', 'twocopy', 'twocopyhalf'): lo, hi = 16, 120
     else: raise SystemExit(f'unknown E10_DATA {E10_DATA}')
     rows = [np.resize(r.integers(97, 123, r.integers(lo, hi)), CTX + 1) for _ in range(n)]
     if E10_DATA == 'probe':  # D3: half of each batch in the probe-like regime (period 48)
         rows[: n // 2] = [np.resize(r.integers(97, 123, 48), CTX + 1) for _ in range(n // 2)]
+    if E10_DATA in ('twocopy', 'twocopyhalf'):  # E10b: the probe's structure (string, then once more), lengths != 40..56
+        k = n if E10_DATA == 'twocopy' else n // 2
+        for j in range(k):
+            L = int(r.choice(np.r_[16:40, 57:120])); s_ = r.integers(97, 123, L)
+            rows[j] = np.concatenate([s_, s_, r.integers(97, 123, CTX + 1 - 2 * L)])
     return torch.tensor(np.stack(rows), dtype=torch.long, device=dev)
 
 

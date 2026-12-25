@@ -337,3 +337,31 @@ after E10/E11). Set through environment variables E9_D, E9_WARM (defaults unchan
 stage 1 (E9_DETECT=500), so the start-up transient without warm-up is not a spike (found in a 30-step smoke test). If a learning rate meets the
 rule, stage 2 runs as written, at that LR and with the stage-1b settings. If none does, the spike question is
 dropped from Paper I and reported as a negative at laptop scale.
+
+# Fifth round (written 25 Dec 2026 before any run; approved by Joel 25 Dec, "okay, so we need to cook it tho").
+Laptop only, exploratory, after the E9 stage 1b runs. Readings use `forktest` with the rules already stated.
+
+## E10b. Targeted data without the probe confound
+
+E10's D3 trained half of each batch at the probe's own period (48), so a fixed offset could pass the probe.
+Here the targeted rows copy the probe's *structure*, not its period: a random string of length L, then the same
+string once more, then fresh random letters to fill the context, with L ~ U{16..119} **excluding 40..56**.
+A fixed offset cannot pass the probe, and the probe length is never trained. Same setting as E10 (12 E6 parents at
+2,200, 3 children, data seeds 59001-59003, cap 5,800, control E6 c1-c3).
+  T1: half of each batch two-copy rows, half as in E6;   T2: all rows two-copy.
+Readings as E7 B. Prediction: both shorten; T1 keeps the clock. The question that matters: if T2 *resets* the
+clock (rho <= 0.30), targeted data can change which runs escape first, not only how fast; if it keeps it, the
+paper's claim "data sets the rate, the state sets the rank" is strengthened.
+
+## E13. Is the clock already in the initialisation?
+
+E7 A: the timing is largely set by step 500 (ICC 0.76). Frankle et al. 2020 find that stability to SGD noise is
+not present at initialisation but appears early in training. Is the same true of the timing of abrupt learning?
+Each of the 12 E6 seeds is started from its own initialisation with 5 different data streams from step 0
+(data seeds 59001-59005; nothing else changes), and, second, forked at step 200 (end of warm-up) after training on
+its own stream. 120 runs to exit (cap 5,800). Statistic per fork step: rank-ICC over the 5 children, 10,000
+permutations, the E3 rules. Pre-stated reading: ICC >= 0.50 and p < .01 at step 0 -> **the timing is largely in
+the initialisation**; ICC <= 0.20 and p > .05 at 0 and rising by 500 -> it is written by the first few hundred
+steps of data, as with stability in Frankle et al. Otherwise partial. Exploratory: Spearman of each seed's median
+exit step at 0 and 200 with its exit step from the 2,200 forks.
+Compute (E10b + E13): 72 + 120 runs, about 5-6 h on the laptop.
