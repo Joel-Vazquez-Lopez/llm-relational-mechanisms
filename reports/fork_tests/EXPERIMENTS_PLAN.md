@@ -388,3 +388,5 @@ E12 pipeline check (25 Dec, before E12): a no-intervention child of i38102_d3910
 (C_query 0.000 vs 0.000; acc4 0.4995 vs 0.5000; collapse 0.998 vs 1.000). For i38104_d39104, whose E3 child exits
 at 28,800, two identical reruns gave C_query 0.72 and 0.30 at 27,200 (E3: 0.03): MPS non-determinism at an exit
 edge, the same noise as in E3's replay children, not a pipeline difference.
+**E9 stage 1b outcome (25 Dec 2026):** no real spikes; the rule's pick (3e-1) came from runs that had already
+diverged (10-30 nats) (details and the gap in the rule: RESULTS_E9.md). Stage 2 stopped; spikes dropped from Paper I.

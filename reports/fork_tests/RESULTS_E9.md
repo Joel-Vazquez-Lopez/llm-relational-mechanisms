@@ -23,3 +23,24 @@ worse than 0.78 at 3e-3): the model fails gradually, not through a spike. At thi
 4,000 steps) the attention-logit growth that Wortsman et al. 2023 use to make small models spike does not show
 up within the run. A new stage-1 design (longer runs, larger width, no warm-up, or a higher LR range) is a
 change to the plan and needs Joel's approval before anything runs.
+
+## Stage 1b (25 Dec 2026): d = 512, no warm-up, 6,000 steps; spikes counted after step 500
+
+| run | lowest EMA | final EMA | "spike" step by the rule |
+|---|---:|---:|---|
+| lr1e-1_s1 | 2.77 | 2.93 | None |
+| lr1e-1_s2 | 2.78 | 2.91 | None |
+| lr3e-1_s1 | 15.10 | 23.24 | 505 |
+| lr3e-1_s2 | 10.65 | 30.01 | 503 |
+| lr3e-2_s1 | 2.45 | 2.47 | None |
+| lr3e-2_s2 | 2.43 | 2.52 | None |
+
+Without warm-up no run trained properly: at 3e-2 and 1e-1 the loss stayed at 2.5-3.0 nats (stage 1 reached 0.78),
+and at 3e-1 both runs blew up in the first steps and stayed between about 10 and 30 nats, far above the 5.5 nats of a model that
+predicts all 256 bytes equally. The rule picked 3e-1 because both of those runs crossed the threshold at steps
+503-505, the first steps counted: fluctuations of a run that had already failed, not spikes of a trained model.
+**The rule as written did not exclude this case; that is a gap in the rule, found after the run.** I stopped stage 2
+(started automatically at 3e-1) after its first parents, deleted their stored states, and do not count the pick.
+**Reading:** no learning rate produced real spikes at laptop scale in either sweep. As pre-stated, the spike
+question is dropped from Paper I and reported as a negative: this proxy (Wortsman et al. 2023 style, 4 layers,
+d = 256-512, byte-level TinyStories, up to 6,000 steps) does not spike on a laptop.
