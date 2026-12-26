@@ -388,6 +388,11 @@ E12 pipeline check (25 Dec, before E12): a no-intervention child of i38102_d3910
 (C_query 0.000 vs 0.000; acc4 0.4995 vs 0.5000; collapse 0.998 vs 1.000). For i38104_d39104, whose E3 child exits
 at 28,800, two identical reruns gave C_query 0.72 and 0.30 at 27,200 (E3: 0.03): MPS non-determinism at an exit
 edge, the same noise as in E3's replay children, not a pipeline difference.
+**E12 outcome (26 Dec 2026):** 108/108 children done. No arm passes the effect rule. R1 leans *longer*
+(median +15,200 updates, 1 shorter / 8 longer, p = .039, rho 0.56, clock partly kept); R2 leans shorter (-6,400,
+9 / 2, p = .065, rho 0.66, partly kept, not reset); R3 keeps the clock (-1,600, 7 / 2, p = .18, rho 0.87).
+Predictions (R1 shortens, R2 resets) not met: the induction findings do not carry over to role binding as stated.
+Details: RESULTS_E12.md.
 **E9 stage 1b outcome (25 Dec 2026):** no real spikes; the rule's pick (3e-1) came from runs that had already
 diverged (10-30 nats) (details and the gap in the rule: RESULTS_E9.md). Stage 2 stopped; spikes dropped from Paper I.
 
@@ -414,3 +419,35 @@ Readings: forktest.timing_test and intervention_test, the E3/E7 rules unchanged.
 Compute: 16 + 48 runs of about 20-30 GPU-minutes each, one GPU, one job at a time: about 25-35 GPU-hours.
 Disk: one state per parent at the fork (about 120 MB each with optimiser state) plus eval logs: < 5 GB; data
 pre-tokenised once (about 1 GB); scratch cleaned after each stage. Exploratory, labelled as such.
+
+### E14 stage 0, details fixed before any run (26 Dec 2026). Still NOT approved: no download, no job.
+
+Prepared so that Joel can approve one concrete job. Code: `e14_lm.py`, `e14_gate.py`, `e14_download_pelle.sh`,
+`e14_pilot_pelle.sbatch` (draft folder). The original E14 text left these open; they are fixed here:
+- **Data:** `roneneldan/TinyStories`, files `TinyStories-train.txt` (about 1.9 GB) and `TinyStories-valid.txt`,
+  CDLA-Sharing-1.0, downloaded once on a Pelle login node into `/proj/<project>/e14/raw`. Nothing else is downloaded.
+- **Tokenizer:** byte-level BPE with 8,192 tokens, trained by the job on the training file (no pretrained tokenizer).
+- **Model:** 4 layers, d = 256, 4 heads, MLP 4x, pre-LN, learned positions, context 256, untied output:
+  7.4M parameters (the plan said "about 10M"; the smaller vocabulary is the reason).
+- **Training:** AdamW, lr 1e-3 after 200 warm-up steps, then constant (no decay, so a plateau is not a schedule
+  effect), betas (0.9, 0.95), weight decay 0.1 on matrices, gradient clip 1.0, batch 64 x 256 tokens, bf16 on GPU.
+  Batch t draws random windows from rng([data_seed, t]); in the pilot the seed sets both the initialisation and the data.
+- **Copy probe:** 256 sequences of 64 random token ids (ids 256-8,191), each shown twice; copy accuracy = next-token
+  accuracy on the second copy (also logged: loss on both copies, held-out text loss). Evaluated every 50 steps.
+- **Pilot:** seeds 1401-1416, 3,000 steps each.
+- **Onset and gate (`e14_gate.py`):** theta = midpoint of the median copy accuracy over seeds at step 100 and at
+  step 3,000, computed once before reading any seed's onset; onset = first of two consecutive evaluations >= theta.
+  Proceed to stage 1 only if every seed has an onset, the coefficient of variation of onsets is >= 0.20 (as before),
+  and theta exceeds the step-100 median by >= 0.20 (if it does not, no seed counts as having an onset). Otherwise
+  stop and report, as with E5 and E8.
+- **Code checked locally (26 Dec, CPU, 4 MB slice of the local validation file, batch 4; no download):** tokenizer
+  training and token files work; a copy resumed from a saved step on the parent's data reproduces the parent exactly
+  (all logged values equal at step 40); the learning-rate arm diverges from it as intended; the gate stops when
+  accuracy never rises and, on made-up curves with known onsets, finds every onset (50 steps after the crossing,
+  from the two-evaluation rule). Saved state with optimiser: 89 MB.
+- **Compute, revised:** about 1-2 GPU-minutes per pilot seed on one L40s at this size, plus about 20 CPU-minutes of
+  tokenising: under one GPU-hour for stage 0, one job, 4-hour ceiling. Stage 1 would again need its own approval,
+  with F and the cap fixed from the pilot. Actual use is reported from sacct.
+- **Known risk:** E5 (2-layer byte-level, valid file only) and E8 (Pythia-14M, copying started in the same window in
+  every seed) both failed to give a usable spread. This design uses a larger model with MLPs and a real tokenizer on
+  the full training file; it may still fail the gate, which is what stage 0 is for.
