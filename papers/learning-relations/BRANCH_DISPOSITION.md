@@ -18,7 +18,7 @@ This section supersedes the statements below that no archive tag exists and that
   `protocol/exp101-mps-same-origin-check`; every file of `docs/two-paper-research-navigation` is in the history of `main`.
 - **Still open:** the register asked for #14 and #22 to be merged before the cumulative branches were retired. They are
   not merged. The tags preserve the material, but this is not integration, and the scientific, completeness and rights
-  gates below are unchanged. All other branches stay.
+  gates below are unchanged. A second round follows the table.
 
 To restore a branch: `git push origin 'refs/tags/archive/paper-i/<name>^{commit}:refs/heads/<name>'`.
 
@@ -45,6 +45,25 @@ To restore a branch: `git push origin 'refs/tags/archive/paper-i/<name>^{commit}
 | `experiments/role-repair-specificity-v1` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/role-repair-specificity-v1) | `4df81c3faad045db0bfdff2386ef022067eeae58` |
 | `experiments/train-surface-factorial-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/train-surface-factorial-v0) | `5bffaf016abe2cc8c591934189f55bc6c5569420` |
 | `protocol/exp101-mps-resume-diagnostic` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/protocol/exp101-mps-resume-diagnostic) | `5b7aba0c488e10792219287ea97e234c345784ae` |
+
+### Second round, 26 December 2026: seven more branches retired
+
+| Retired branch | Archive | Commit | Where the work is |
+|---|---|---|---|
+| `analysis/position-cb-core-transfer-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/position-cb-core-transfer-v0) | `378342b82acdf5523299d212fa7d6fea24467678` | Reports, scripts and protocols are in #14 and #22; only three old CI workflows are not |
+| `analysis/role-anchor-probe-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-anchor-probe-v0) | `10ab4c7bf2b56d3e8c8e396eee22e2e732a41910` | Reports and scripts are in #14; only eight old CI workflows are not |
+| `audit/paper-i-pr14-clean-checkout-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/audit/paper-i-pr14-clean-checkout-v0) | `e651f89711a6b6aa729658fad74702ff6085ec9a` | One-off checking script for #14; its audit has run |
+| `experiments/ml097-p0-archive` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/ml097-p0-archive) | `4e90d91832806723ac166a4eb71921c596a92813` | Script, plan and summary are in #24. **Only in this tag:** the raw `calibration_observations.json` (5.1 MB) |
+| `paper/construction-sensitive-roles-20261121` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/paper/construction-sensitive-roles-20261121) | `a261bd847b4119dcc10b26a0f9890c22f17780b5` | **Only in this tag:** an alternative construction-shift manuscript, with five audit notes, a roadmap and one figure; the version kept is in #14 |
+| `analysis/exp101-familiar-readonly-rc7` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/exp101-familiar-readonly-rc7) | `014c6fe75df2339d37187e4ef70b0878d07d1f23` | **Only in this tag:** one diagnostic script that by design refuses to run on `main` |
+| `protocol/exp101-mps-same-origin-check` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/protocol/exp101-mps-same-origin-check) | `3665871e95f28a7471380bda136bca9f1a398e86` | **Only in this tag:** two old MPS resume diagnostics and a note |
+
+**Branches kept, because their work is useful and not yet in `main`:** `integration/paper-i-scientific-lineage` (#14; the
+missing EXP107 script was restored on 30 November and matches the frozen SHA-256),
+`integration/paper-i-core-transfer-reports` (#22), `integration/paper-i-historical-calibration` (#24),
+`audit/ml090-correction-ml097-prospective` (#5; documents an indexing defect in ML-090),
+`analysis/relational-learning-counterfactuals-v0` (analyses of the 64-model origins study) and
+`experiments/role-learning-origins-v0`.
 
 ## Integration gates
 
