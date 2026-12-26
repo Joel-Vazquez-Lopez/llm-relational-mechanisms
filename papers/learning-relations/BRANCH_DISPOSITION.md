@@ -6,6 +6,46 @@
 
 **27 November 2026 · Draft for coordinating review.** This extends the prior tree inventory; it is not a new scientific phase, a release approval, or an authorisation to retire branches. Main at audit: `da7d463b10955f02cf342205e5e0a03f450cfcb1`. #14: `910c320a3696be4a4807ef554602adff3965d091`. #22: `0bb6c18af1e2f9f4371335ddc866c93a8f917e9a`. Branch census: 57 remote branch names, including shared/Paper II refs. Original scientific paths and the #18 reading order remain unchanged.
 
+## Update, 26 December 2026: archive tags and branch retirement
+
+This section supersedes the statements below that no archive tag exists and that no branch may be deleted.
+
+- All 35 branches other than `main` were tagged `archive/paper-i/<branch name>` (annotated, not moved afterwards).
+  In a separate fresh clone, each tag's commit and file tree matched the branch, 35 of 35.
+- The 21 branches below are retired, as approved by the repository owner. The tags keep every commit. For 18, the full
+  history is also in `experiments/role-learning-origins-v0`; `analysis/role-learning-origins-v0` is contained in
+  `analysis/relational-learning-counterfactuals-v0`, and `protocol/exp101-mps-resume-diagnostic` in
+  `protocol/exp101-mps-same-origin-check`; every file of `docs/two-paper-research-navigation` is in the history of `main`.
+- **Still open:** the register asked for #14 and #22 to be merged before the cumulative branches were retired. They are
+  not merged. The tags preserve the material, but this is not integration, and the scientific, completeness and rights
+  gates below are unchanged. All other branches stay.
+
+To restore a branch: `git push origin 'refs/tags/archive/paper-i/<name>^{commit}:refs/heads/<name>'`.
+
+| Retired branch | Archive | Commit |
+|---|---|---|
+| `analysis/position-cb-train-dev-audit` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/position-cb-train-dev-audit) | `bbd1200835ecab5b1edef1214ce5e965d8ff9072` |
+| `analysis/role-binding-causal-validation-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-binding-causal-validation-v0) | `b1414f11ea5c218be7d3eabc30c1e767dec1f12a` |
+| `analysis/role-binding-localisation-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-binding-localisation-v0) | `7b339a816a87099560390e4a1f37d82ab08d8a35` |
+| `analysis/role-causal-pathways-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-causal-pathways-v0) | `cc034ffa7b70cb693215b41e45a031a19695f9b0` |
+| `analysis/role-causal-routing-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-causal-routing-v0) | `f667fd9a6b7c8b4dab5c97dd13879a9171f831dd` |
+| `analysis/role-circuit-diagnostics-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-circuit-diagnostics-v0) | `b780f381d0679a053127c7a65caa46343f0a0c98` |
+| `analysis/role-learning-origins-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-learning-origins-v0) | `cb2aec26f09ec129db934fbcbff3514a147fff4f` |
+| `analysis/role-mechanism-discovery-v1` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-mechanism-discovery-v1) | `646be52ee330fa668947e02f63aec03752490651` |
+| `analysis/role-representation-localisation-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/role-representation-localisation-v0) | `44a8de194f17b06db55d016f84ce137ca5736940` |
+| `analysis/train-surface-cross-eval-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/analysis/train-surface-cross-eval-v0) | `c207ea8b96ea7ab78a6c0de73a4de3afcddfa45d` |
+| `design/position-cb-core-diversity-v1` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/design/position-cb-core-diversity-v1) | `ae63e94e4da9f48fad00194010ab6adfb1656702` |
+| `design/role-diversity-complex-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/design/role-diversity-complex-v0) | `21c5e8d374fdaccbeedb40eb4b5bfee467dec56b` |
+| `docs/two-paper-research-navigation` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/docs/two-paper-research-navigation) | `90b92b9b2e48cb2dbe79507bfeb7219c0ce420d3` |
+| `experiments/exp102-clean-design` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/exp102-clean-design) | `df82ab3ad9db5e13db80cf47caf8f2142afa3dc7` |
+| `experiments/position-counterbalanced-roles-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/position-counterbalanced-roles-v0) | `e6db0c23ea642cb773176f2dfb76d63d1f6da6ef` |
+| `experiments/role-diversity-recovery-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/role-diversity-recovery-v0) | `b38aa3d4c916b7b62c4cb796ab6c5bdbd3f8549e` |
+| `experiments/role-mechanism-repair-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/role-mechanism-repair-v0) | `11bd5e2e895dc26432409cbff709f2f54b08f906` |
+| `experiments/role-mechanism-replication-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/role-mechanism-replication-v0) | `6860c60fd3262d070d2ac81918b452c6db5eb3eb` |
+| `experiments/role-repair-specificity-v1` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/role-repair-specificity-v1) | `4df81c3faad045db0bfdff2386ef022067eeae58` |
+| `experiments/train-surface-factorial-v0` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/experiments/train-surface-factorial-v0) | `5bffaf016abe2cc8c591934189f55bc6c5569420` |
+| `protocol/exp101-mps-resume-diagnostic` | [tag](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/archive/paper-i/protocol/exp101-mps-resume-diagnostic) | `5b7aba0c488e10792219287ea97e234c345784ae` |
+
 ## Integration gates
 
 - [#14](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/pull/14) retains 1,479 additions; ordinary Python 3.10/3.12 CI passed. [Isolated audit](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/actions/runs/46067016850) failed its final scientific gate: 38 Python and 27 shell files syntax-clean; one unresolved import and one named hash failure, both the missing EXP107 script. 27 manifest protocol digests passed; 131 named path checks, one failed; 185 additional hashes matched tracked bytes. 1,356 reports (1,269 JSON, 86 CSV, 1 Markdown; 128,452 CSV rows) parsed, no report-manifest digest mismatch or flagged raw text/scope field. Existing 60 unit tests, 11 toy CPU smoke checks, five central result recomputations and construction-shift figure checks passed. Automated screening is not publication clearance.
