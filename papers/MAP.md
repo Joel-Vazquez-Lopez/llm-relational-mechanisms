@@ -40,7 +40,7 @@ The repository has **two paper-facing paths** under `papers/` and one shared tec
 | `main` | Canonical | Paper II code, protocols, tracked raw and curated results; Paper I manuscript and established studies |
 | `order-to-role/stimuli` | **Merged into `main`** | Historical. Keep pinned links to `9c437928` for provenance; no new work here. |
 | `order-to-role/results-dev` | Files imported into `main`; branch retained | **Keep:** pinned links to `25c6914e` depend on it. Read-only provenance; the four Wikipedia text files remain excluded from Git. |
-| `experiments/exp102-clean-design` | Not merged | Paper I EXP-109–116 and PHASE2; review against its protocols before integrating |
+| `experiments/exp102-clean-design` (tag `archive/paper-i/experiments/exp102-clean-design`) | Not merged; archived as a tag | Paper I EXP-109–116 and PHASE2; review against its protocols before integrating |
 | [Paper I study branches](learning-relations/EXPERIMENTS.md) | Mostly not merged | See the Paper I experiment index and [branch disposition](learning-relations/BRANCH_DISPOSITION.md) |
 | Other branches | Mixed | Many are merged or superseded; see the integration plan. No branch deletion without archival review. |
 

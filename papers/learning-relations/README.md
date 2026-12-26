@@ -40,7 +40,8 @@ The emerging question is how distinct relational abilities emerge, diverge and s
 | C · Computational organisation | Which representations and components support successful binding? | Exploratory localisation, causal routing, pathways and transfer |
 | D · Independent replication | Do behavioural outcomes and candidate mechanism categories replicate? | Behavioural heterogeneity reproduced; original mechanism criterion failed; expanded search exploratory |
 | E · Repair | Can targeted training restore role discrimination earlier or more specifically than controls? | Acceleration did not replicate; specificity inconclusive |
-| F · Origins | Is divergence associated with initialisation, training stream or their interaction? | Ongoing 64-model factorial; no scientific results yet |
+| F · Origins | Is divergence associated with initialisation, training stream or their interaction? | 64-model factorial completed (branch); analysed in Stage G |
+| G · Fork tests | Is a run's delay set by its state or by the coming data, and which fixes move it? | Exploratory: set by the state on two tasks; a short learning-rate increase shortens it. [Fork tests](FORK_TESTS.md) |
 
 [All studies, source branches, protocols and implementations](EXPERIMENTS.md).
 
@@ -50,11 +51,18 @@ In the independent replication, 9 of 16 models were successful, 3 intermediate a
 
 These findings summarise the researcher-provided 27 November handover; see [evidence and limitations](EVIDENCE.md) for claim status and scope.
 
-## Active study: ROLE-LEARNING-ORIGINS-v0
+## Current study: fork tests (Stage G)
+
+Copies of one plateau state, continued on new data, escape together (rank-ICC 0.85 on role binding, 0.99 on
+induction), so the delay that looks random across seeds is fixed within a run. Changing the data does not move it; a
+short learning-rate increase does, and re-initialising the first attention layer resets it. Experiments in
+development, exploratory. See [Fork tests](FORK_TESTS.md).
+
+## Earlier study: ROLE-LEARNING-ORIGINS-v0
 
 Eight initialisation seeds crossed with eight independent training-stream seeds, 64 models, each scheduled for 51,200 updates. Dense developmental measurements, event/conditional-role loss decomposition, gradient magnitudes and alignment, preserved model snapshots and resumable checkpoints investigate the origins and timing of divergent learning trajectories.
 
-**Ongoing locally. Engineering pilot reported passed; no scientific findings yet.** See [experiment record](EXPERIMENTS.md#stage-f--current-learning-origins-study). Do not disturb the active research worktree or training jobs.
+**Completed (all 64 models preserved at commit `557b2bd`, branch only); analysed in Stage G.** *Original note:* engineering pilot reported passed. See [experiment record](EXPERIMENTS.md#stage-f--current-learning-origins-study). Do not disturb the active research worktree or training jobs.
 
 ## Paper questions
 
@@ -68,7 +76,8 @@ Eight initialisation seeds crossed with eight independent training-stream seeds,
 ## Navigation
 
 - [Evidence and limitations](EVIDENCE.md): positive, negative and inconclusive results.
-- [Experiment index](EXPERIMENTS.md): foundations, position controls and all 15 handover studies.
+- [Experiment index](EXPERIMENTS.md): foundations, position controls, all 15 handover studies and the Stage G fork tests.
+- [Fork tests](FORK_TESTS.md): is it the data or the state?
 - [Reproducibility](REPRODUCE.md): source snapshots, safeguards and active-run protection.
 - [Existing manuscript](../../paper/manuscript.md): title and content unchanged.
 - [Historical research](../../investigations/README.md): shared origins, not a duplicate of current studies.
