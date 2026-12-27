@@ -388,6 +388,11 @@ E12 pipeline check (25 Dec, before E12): a no-intervention child of i38102_d3910
 (C_query 0.000 vs 0.000; acc4 0.4995 vs 0.5000; collapse 0.998 vs 1.000). For i38104_d39104, whose E3 child exits
 at 28,800, two identical reruns gave C_query 0.72 and 0.30 at 27,200 (E3: 0.03): MPS non-determinism at an exit
 edge, the same noise as in E3's replay children, not a pipeline difference.
+**E12 outcome (26 Dec 2026):** 108/108 children done. No arm passes the effect rule. R1 leans *longer*
+(median +15,200 updates, 1 shorter / 8 longer, p = .039, rho 0.56, clock partly kept); R2 leans shorter (-6,400,
+9 / 2, p = .065, rho 0.66, partly kept, not reset); R3 keeps the clock (-1,600, 7 / 2, p = .18, rho 0.87).
+Predictions (R1 shortens, R2 resets) not met: the induction findings do not carry over to role binding as stated.
+Details: RESULTS_E12.md.
 **E9 stage 1b outcome (25 Dec 2026):** no real spikes; the rule's pick (3e-1) came from runs that had already
 diverged (10-30 nats) (details and the gap in the rule: RESULTS_E9.md). Stage 2 stopped; spikes dropped from Paper I.
 
@@ -414,3 +419,60 @@ Readings: forktest.timing_test and intervention_test, the E3/E7 rules unchanged.
 Compute: 16 + 48 runs of about 20-30 GPU-minutes each, one GPU, one job at a time: about 25-35 GPU-hours.
 Disk: one state per parent at the fork (about 120 MB each with optimiser state) plus eval logs: < 5 GB; data
 pre-tokenised once (about 1 GB); scratch cleaned after each stage. Exploratory, labelled as such.
+
+### E14 stage 0, details fixed before any run (26 Dec 2026). Still NOT approved: no download, no job.
+
+Prepared so that Joel can approve one concrete job. Code: `e14_lm.py`, `e14_gate.py`, `e14_download_pelle.sh`,
+`e14_pilot_pelle.sbatch` (draft folder). The original E14 text left these open; they are fixed here:
+- **Data:** `roneneldan/TinyStories`, files `TinyStories-train.txt` (about 1.9 GB) and `TinyStories-valid.txt`,
+  CDLA-Sharing-1.0, downloaded once on a Pelle login node into `/proj/<project>/e14/raw`. Nothing else is downloaded.
+- **Tokenizer:** byte-level BPE with 8,192 tokens, trained by the job on the training file (no pretrained tokenizer).
+- **Model:** 4 layers, d = 256, 4 heads, MLP 4x, pre-LN, learned positions, context 256, untied output:
+  7.4M parameters (the plan said "about 10M"; the smaller vocabulary is the reason).
+- **Training:** AdamW, lr 1e-3 after 200 warm-up steps, then constant (no decay, so a plateau is not a schedule
+  effect), betas (0.9, 0.95), weight decay 0.1 on matrices, gradient clip 1.0, batch 64 x 256 tokens, bf16 on GPU.
+  Batch t draws random windows from rng([data_seed, t]); in the pilot the seed sets both the initialisation and the data.
+- **Copy probe:** 256 sequences of 64 random token ids (ids 256-8,191), each shown twice; copy accuracy = next-token
+  accuracy on the second copy (also logged: loss on both copies, held-out text loss). Evaluated every 50 steps.
+- **Pilot:** seeds 1401-1416, 3,000 steps each.
+- **Onset and gate (`e14_gate.py`):** theta = midpoint of the median copy accuracy over seeds at step 100 and at
+  step 3,000, computed once before reading any seed's onset; onset = first of two consecutive evaluations >= theta.
+  Proceed to stage 1 only if every seed has an onset, the coefficient of variation of onsets is >= 0.20 (as before),
+  and theta exceeds the step-100 median by >= 0.20 (if it does not, no seed counts as having an onset). Otherwise
+  stop and report, as with E5 and E8.
+- **Code checked locally (26 Dec, CPU, 4 MB slice of the local validation file, batch 4; no download):** tokenizer
+  training and token files work; a copy resumed from a saved step on the parent's data reproduces the parent exactly
+  (all logged values equal at step 40); the learning-rate arm diverges from it as intended; the gate stops when
+  accuracy never rises and, on made-up curves with known onsets, finds every onset (50 steps after the crossing,
+  from the two-evaluation rule). Saved state with optimiser: 89 MB.
+- **Compute, revised:** about 1-2 GPU-minutes per pilot seed on one L40s at this size, plus about 20 CPU-minutes of
+  tokenising: under one GPU-hour for stage 0, one job, 4-hour ceiling. Stage 1 would again need its own approval,
+  with F and the cap fixed from the pilot. Actual use is reported from sacct.
+- **Known risk:** E5 (2-layer byte-level, valid file only) and E8 (Pythia-14M, copying started in the same window in
+  every seed) both failed to give a usable spread. This design uses a larger model with MLPs and a real tokenizer on
+  the full training file; it may still fail the gate, which is what stage 0 is for.
+
+E14 safety review (26 Dec 2026, before any run, at Joel's request):
+- **Download.** Pinned to TinyStories revision f54c09fd23315a6f9c86f9dc80f725de7d8f9c64. The licence is CDLA-Sharing-1.0, and the dataset is public and not gated. Each file's SHA-256 is checked against the hash Hugging Face lists for it, and a mismatch stops the script. The Hugging Face cache goes into project storage.
+- **Scripts.** Both take the project name as an argument and check that the folders exist. Neither deletes anything: a half-finished seed is renamed, not removed. The go/stop check counts only finished seeds. The Python code only reads and writes files in the given folders, with no network calls or shell commands.
+
+E14 stage 0, run log (27 Dec 2026). Approved by Joel in session (download + one pilot job); project uppmax2026-1-225.
+- Scripts copied to Pelle `~/e14`; SHA-256 of all four equal to the local files.
+- Download run on login node pelle2 at lowest priority (nice 19, ionice idle), single stream: DOWNLOAD OK, both hashes
+  OK (train 1,924,281,556 B; valid 19,447,282 B), 1.9 GB in `/proj/uppmax2026-1-225/e14/raw`.
+- Submitted job 8473309 (`sbatch -A uppmax2026-1-225 e14_pilot_pelle.sbatch uppmax2026-1-225`), pending on priority;
+  test-only estimate start 27 Dec 19:42. Results, sacct use and gate verdict to follow here. Stage 1 not approved.
+- Result (27 Dec): job 8473309 COMPLETED in 19 min (sacct). Gate failed on all three checks: copy accuracy at
+  chance in all 16 seeds at step 3,000. STOP, as pre-stated. See RESULTS_E14.md.
+- E14 spike (exploratory, approved by Joel 27 Dec; no claim from it): does copying form at all with ~1B tokens?
+  Job 8474016: same e14_lm.py unchanged, seeds 1491-1492 (not pilot seeds), --end 61000 (61k x 64 x 256 = 1.0B
+  tokens), out `e14/runs/spike/`. Only used to decide whether a new stage 0 (rules fixed beforehand) is worth it.
+- Spike result: COMPLETED in 33 min; no copying jump in either seed at 1B tokens. See RESULTS_E14.md.
+- E14 spike 2 (exploratory, approved by Joel 27 Dec): e14_lm.py gains `--probes all` ('freq': random sequences of
+  the 2,000 most frequent training tokens; 'text': 64-token held-out story segments; both shown twice, first- and
+  second-copy accuracy/loss logged) and `--save-every` (weights only, 29 MB). Original probe and fields unchanged:
+  checked on Pelle login node (4 MB slice, batch 4, 60 steps), old and new scripts give identical eval.jsonl.
+  Pilot version kept as `~/e14/e14_lm_v1.py`. Job 8474419: seed 1493, 30,000 steps (~490M tokens), saves every
+  5,000, out `e14/runs/spike2/`. Question only: does either new probe show a plateau then a jump?
+- Spike 2 result: COMPLETED in 10 min; no jump on any probe (real-text second copy only +0.05 over first at 490M
+  tokens). See RESULTS_E14.md. Next step is Joel's call.

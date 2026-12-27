@@ -97,3 +97,14 @@ Hoffmann et al. 2024). Three things are not:
 - "Representation collapse" (Gopalani & Hu) is an internal claim; we only have behaviour unless the probing
   analysis is run.
 - The survival analysis is exploratory (not pre-registered); say so.
+
+## Added 26 Dec 2026 (draft_v4; titles and authors from the arXiv records)
+
+| Reference | Status | Used for |
+|---|---|---|
+| Chan, L. S., Zhang, X., Shang, Y., Zhang, G., & Yang, E. (2026). Tunneling the loss landscape: Bypassing memorization with Monte Carlo parameter swapping. arXiv:2608.01833 | ✔ | Closest method: replicas of grokking runs under parameter noise; readout = weight correlation (§1, §9) |
+| Howe, G. L. (2026). Capability emergence can be forecast: Per-seed, in advance, with calibrated intervals, certified false alarms, and a blind pre-registered gate. arXiv:2609.19000 | ✔ | Forecast of induction timing from the previous-token head; seeds vary init and data together (§9) |
+| Khanh, T. X., Hoa, T. Q., Trung, L. D., & Duc, P. T. (2026). First-passage prediction of grokking delay: A calibrated law under AdamW with causal validation. arXiv:2605.18845 | ✔ | Weight-norm check (§8). Open: v3 also credited "Khanh et al." for the spectral-entropy signal; find the right source |
+| Kotte, V. (2026). Order, exposure, or support? Disentangling curriculum effects on grokking. arXiv:2612.13412 | ✔ | Structured data order does change grokking: scope of our data claim (§9) |
+| Sevetlidis, V., & Pavlidis, G. (2026). Training memory in deep neural networks: Mechanisms, evidence, and measurement gaps. arXiv:2601.21624 | ✔ | Branch-and-change-one-source protocol; our design is an instance (§9) |
+| Frankle, J., Dziugaite, G. K., Roy, D. M., & Carbin, M. (2020). Linear mode connectivity and the lottery ticket hypothesis. ICML. arXiv:1912.05671 | ✔ (in POSITIONING.md) | Origin of forking during training (§1, §9) |

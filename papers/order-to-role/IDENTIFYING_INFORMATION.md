@@ -23,20 +23,20 @@ Re-run after staging the intended files: `python papers/order-to-role/analysis/i
 | `docs/order_to_role/state_2026-11-25/TODO.md` | 6 | cluster name |
 | `docs/order_to_role/state_2026-11-25/result_index.md` | 164–165 | cluster name, cluster/project |
 | `docs/order_to_role/state_2026-11-25/results_log.md` | 20, 36 | cluster name |
-| `papers/learning-relations/BRANCH_DISPOSITION.md` | 11, 13, 34, 50, 64, 75, 86, 97, 112–168, 188 | GitHub/local username, author name |
-| `papers/learning-relations/DEVELOPMENT.md` | 6–7 | GitHub/local username, author name |
-| `papers/learning-relations/EVIDENCE.md` | 19–21, 45 | GitHub/local username, author name |
-| `papers/learning-relations/EXPERIMENTS.md` | 20, 24–27, 37–40, 50–52, 58–59, 65–69, 75–76, 82–83, 89, 95–96 | GitHub/local username, author name |
-| `papers/learning-relations/INTEGRATION.md` | 11–14 | GitHub/local username, author name |
-| `papers/learning-relations/MECHANISMS.md` | 9–16, 20 | GitHub/local username, author name |
-| `papers/learning-relations/METHODS.md` | 11, 29 | GitHub/local username, author name |
-| `papers/learning-relations/REPRODUCE.md` | 39–40, 48 | GitHub/local username, author name |
-| `papers/learning-relations/RESULTS.md` | 20, 24, 37, 62, 81, 85 | GitHub/local username, author name |
-| `papers/learning-relations/supplementary/README.md` | 5, 11 | GitHub/local username, author name |
-| `papers/learning-relations/supplementary/developmental_mechanistic_evidence.md` | 3, 7, 41 | GitHub/local username, author name |
-| `papers/learning-relations/supplementary/extended-evidence.md` | 11–14, 21–23, 29–35, 39, 41, 45 | GitHub/local username, author name |
-| `papers/learning-relations/supplementary/historical-supplements.md` | 9, 13–15, 19, 23–28 | GitHub/local username, author name |
-| `papers/learning-relations/supplementary/mechanistic_source_notes.md` | 7, 23, 27 | GitHub/local username, author name |
+| `investigations/learning-to-bind/BRANCH_DISPOSITION.md` | 11, 13, 34, 50, 64, 75, 86, 97, 112–168, 188 | GitHub/local username, author name |
+| `investigations/learning-to-bind/DEVELOPMENT.md` | 6–7 | GitHub/local username, author name |
+| `investigations/learning-to-bind/EVIDENCE.md` | 19–21, 45 | GitHub/local username, author name |
+| `investigations/learning-to-bind/EXPERIMENTS.md` | 20, 24–27, 37–40, 50–52, 58–59, 65–69, 75–76, 82–83, 89, 95–96 | GitHub/local username, author name |
+| `investigations/learning-to-bind/INTEGRATION.md` | 11–14 | GitHub/local username, author name |
+| `investigations/learning-to-bind/MECHANISMS.md` | 9–16, 20 | GitHub/local username, author name |
+| `investigations/learning-to-bind/METHODS.md` | 11, 29 | GitHub/local username, author name |
+| `investigations/learning-to-bind/REPRODUCE.md` | 39–40, 48 | GitHub/local username, author name |
+| `investigations/learning-to-bind/RESULTS.md` | 20, 24, 37, 62, 81, 85 | GitHub/local username, author name |
+| `investigations/learning-to-bind/supplementary/README.md` | 5, 11 | GitHub/local username, author name |
+| `investigations/learning-to-bind/supplementary/developmental_mechanistic_evidence.md` | 3, 7, 41 | GitHub/local username, author name |
+| `investigations/learning-to-bind/supplementary/extended-evidence.md` | 11–14, 21–23, 29–35, 39, 41, 45 | GitHub/local username, author name |
+| `investigations/learning-to-bind/supplementary/historical-supplements.md` | 9, 13–15, 19, 23–28 | GitHub/local username, author name |
+| `investigations/learning-to-bind/supplementary/mechanistic_source_notes.md` | 7, 23, 27 | GitHub/local username, author name |
 | `papers/order-to-role/DEVELOPMENT.md` | 5, 24 | GitHub/local username, Hugging Face username, author name |
 | `papers/order-to-role/EVIDENCE.md` | 15, 93, 153 | GitHub/local username, author name, cluster name |
 | `papers/order-to-role/EXPERIMENTS.md` | 32–34, 45 | GitHub/local username, Hugging Face username, author name |

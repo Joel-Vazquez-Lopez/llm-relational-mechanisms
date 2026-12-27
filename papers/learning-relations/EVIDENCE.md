@@ -1,65 +1,77 @@
-[← Paper I](README.md) · [Experiment index](EXPERIMENTS.md)
+[← Paper I](README.md) · [Results](RESULTS.md) · [Methods](METHODS.md) · [Manuscript map](PAPER_MAP.md)
 
-# Evidence and limitations
+# Evidence ledger
 
-This page is a **reading aid**, not a replacement for the original protocols or the [working manuscript](../../paper/manuscript.md). Read each result at its recorded evaluation status.
+Each experiment's decision rule was written in the [plan](../../reports/fork_tests/EXPERIMENTS_PLAN.md) before it
+ran; deviations and outcomes are logged there in place. This page lists every rule with its outcome, including the
+predictions that failed. Rows marked *exploratory* were not planned in advance and are not corrected for multiple
+tests.
 
-| Question / observation | Evidence to inspect | What it does **not** show |
-|:--|:--|:--|
-| Does target exposure help within the studied synthetic grammar? | [ML-080](../../reports/ml080/protected_evaluation.json), [ML-084](../../reports/ml084/protected_evaluation.json), [cross-cohort summary](../../reports/paper_cross_cohort/archived_error_taxonomy.md) | General transfer to ordinary language |
-| Do joint-role errors behave like individual answer accuracy? | [Manuscript](../../paper/manuscript.md), [cross-cohort audit](../../reports/paper_cross_cohort/archived_error_taxonomy.md) | That every repeated or duplicate answer reflects a single neural failure mode |
-| Are role-related states sensitive to intervention? | [ML-085](../../reports/ml085/protected_causal_evaluation.json), [ML-086 interpretation](../../reports/ml086/interpretation.md) | Necessity, mediation of exposure benefits or a unique native role circuit |
-| Do proposed mechanistic interactions replicate? | [ML-087](../../reports/ml087/calibration_evaluation.json), [ML-099](../../reports/ml099_role_q/protected_evaluation.json), [ML-100](../../reports/ml100_source_access/exploratory_summary.json) | That a positive exploratory contrast is independently validated; several tested predictions failed |
-| Does a structural external benchmark validate the task? | [Manuscript's SLOG discussion](../../paper/manuscript.md) | Protected SLOG structural-generalization performance; the pilot was development-only |
+## 1. Fork tests: is the timing set by the state?
 
-## Earlier bridge work outside `main`
+Reading for every fork test: **set by the state** if rank-ICC ≥ 0.50 and p < .01; **memoryless** if ICC ≤ 0.20 and
+p > .05; **partial** otherwise (10,000 permutations of children across parents).
 
-The experimental branch has newer work that should be reviewed against its own protocols before paper incorporation:
+| Study | Setting | Outcome | Reading | Source |
+|:--|:--|:--|:--|:--|
+| E3 | Role binding, 12 parents × 6 children, fork at 25,600 | ICC 0.854, p = .0001 | **State** | [RESULTS_E3](../../reports/fork_tests/RESULTS_E3.md) |
+| E3, secondary | Parent's own timing predicts its children's (bar ρ 0.6) | ρ = 0.61, p = .034 | Met narrowly | [RESULTS_E3](../../reports/fork_tests/RESULTS_E3.md) |
+| E6 | Induction; fork step and cap from an 8-seed pilot (needs CV ≥ 0.10) | Pilot CV 0.13; ICC 0.992, p = .0001 | **State** | [RESULTS_E6](../../reports/fork_tests/RESULTS_E6.md) |
+| E7 A / E13 | Induction, forks at steps 0, 200, 500, 1,000, 1,500 | 0.42, 0.45, 0.76, 0.96, 0.98 | Partial, partial, state, state, state | [RESULTS_E7](../../reports/fork_tests/RESULTS_E7.md), [RESULTS_E10b_E13](../../reports/fork_tests/RESULTS_E10b_E13.md) |
 
-- [EXP-109 prospective within-grammar replication](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/df82ab3ad9db5e13db80cf47caf8f2142afa3dc7/paper/EXP109_results_summary_v0.md) — a construction/position contrast, not general linguistic transfer.
-- [EXP-110 read-only error decomposition](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/df82ab3ad9db5e13db80cf47caf8f2142afa3dc7/paper/EXP110_readonly_error_analysis_v0.md) — post-hoc analysis of EXP-109, not an independent replication.
-- [PHASE2-03 fixed protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/df82ab3ad9db5e13db80cf47caf8f2142afa3dc7/paper/PHASE2_03_distractor_event_binding_v0_protocol.md) — a specified within-project distractor sensitivity test; inspect the archived results and analysis before interpreting it.
+## 2. Pooled exits (role binding)
 
-These are explicitly **branch-only references**. Their presence here does not mean that all materials have been merged or that the canonical manuscript has adopted their conclusions.
+| Study | Pre-stated prediction | Outcome | Reading | Source |
+|:--|:--|:--|:--|:--|
+| E1 | About 15 of the 19 runs still on the plateau at 51.2k exit by 102.4k; ≥ 11 = late learners, ≤ 5 = trapped subgroup | 15 of 19 | **Late learners** | [RESULTS_E1](../../reports/fork_tests/RESULTS_E1.md) |
+| Exit rate | Constant-rate fit; mixture with a never-exiting subgroup | 0.30 per 10k [0.21, 0.41]; subgroup 0% (upper bound 9%) | No stuck subgroup | [RESULTS_E1](../../reports/fork_tests/RESULTS_E1.md) |
 
-## Interpretive boundaries
+## 3. Interventions: what changes the wait and the order?
 
-- Synthetic training supports control, not ecological validity by default.
-- Independent training seeds do not create independent linguistic task families.
-- Restricted-candidate accuracy must be distinguished from native full-vocabulary responses.
-- Layerwise decodability and intervention sensitivity are narrower than a demonstrated native pathway.
-- Failed gates and inconclusive replications remain visible.
+Rules: a change **shortens** or **lengthens** the wait if the sign test over the 12 parents' medians gives p < .01;
+the order is **kept** if Spearman ρ with unchanged children ≥ 0.70, **erased** if ρ ≤ 0.30.
 
-Original evaluation details and limitations: [scratch checkpoint](../../investigations/scratch_transformers/CURRENT_FINDINGS.md) · [evidence policy](../../docs/EVIDENCE_POLICY.md).
+| Study | Change at the fork | Wait (sign p) | Order (ρ) | Reading |
+|:--|:--|:--|:--|:--|
+| E7 B | Learning rate ×3 for 500 steps (induction) | −550, 12/0 (.0005) | 0.98 | **Shortens**, order kept |
+| E7 B | Reset optimiser state | +100, 0/10 (.002) | 0.99 | Lengthens slightly, order kept |
+| E7 B | Weight noise (0.1 RMS), once | 0, 0/2 (.50) | 0.99 | No effect, order kept |
+| E7 B | Re-initialise attention layer 1 | +550, 2/10 (.039) | **0.01** | No clear effect on the wait, **order erased** |
+| E11 | ... only where it attends (QK) | +150, 3/8 (.23) | 0.96 | No clear effect, order kept; **predicted to erase: failed** |
+| E11 | ... only what it writes (OV) | +250, 1/10 (.012) | 0.96 | No clear effect, order kept; predicted to keep: met |
+| E11 | Re-initialise attention layer 2 | +750, 0/12 (.0005) | 0.90 | Lengthens, order kept |
+| E10 | More repeats per sequence | −300, 10/1 (.012) | 0.94 | No clear effect (narrowly), order kept; **predicted to shorten: not met by the rule** |
+| E10 | Fewer repeats per sequence | > cap, 0/12 (.0005) | – | Lengthens; no child exits by the cap; predicted to lengthen: met |
+| E10b | Half of each batch two-copy strings | +150, 1/11 (.006) | 0.95 | Lengthens, order kept; **predicted to shorten: failed** |
+| E10b | All two-copy strings | +500, 0/12 (.0005) | 0.94 | Lengthens, order kept; **predicted to shorten: failed** |
+| E12 | Learning rate ×3 for 6,400 (role binding) | +15,200, 1/8 (.039) | 0.56 | No clear effect, order partly kept; **predicted to shorten: failed** |
+| E12 | Re-initialise block 1 attention | −6,400, 9/2 (.065) | 0.66 | No clear effect, order partly kept; **predicted to erase: failed** |
+| E12 | Re-initialise block 3 attention (control) | −1,600, 7/2 (.18) | 0.87 | No clear effect, order kept; predicted to keep: met |
 
-## Current programme — claim ledger, 27 November 2026
+Sources: [RESULTS_E7](../../reports/fork_tests/RESULTS_E7.md), [RESULTS_E10_E11](../../reports/fork_tests/RESULTS_E10_E11.md),
+[RESULTS_E10b_E13](../../reports/fork_tests/RESULTS_E10b_E13.md), [RESULTS_E12](../../reports/fork_tests/RESULTS_E12.md).
+An earlier version of the two-copy condition that trained on exactly the probe's period appeared to help (−800
+steps); it let models pass the probe with a fixed offset and is excluded.
 
-The following outcomes follow the researcher-provided handover, not a new statistical audit. Consult the original sources in the [experiment map](EXPERIMENTS.md).
+## 4. Can the timing be read?
 
-| Observation | Status and interpretation |
-|:--|:--|
-| **TRAIN-SURFACE-FACTORIAL-v0** | Completed 12-seed factorial: unseen-role strict four-query joint C_query on the same bare test surfaces: bare 99.21%, prefixes 84.25%, adjuncts 97.01%, combined 26.73%. Adjunct-associated degradation +29.86 pp (95% t CI [13.46, 46.26], 9/12 positive). Original-mapping acquisition remained high; transfer deteriorated. |
-| **TRAIN-SURFACE-CROSS-EVAL-v0** | Exploratory cross-evaluation: changing surface decoration generally did not rescue unseen assignments; generalisation varied across seeds. |
-| **ROLE-DIVERSITY-COMPLEX-v0** | Completed prespecified factorial: 16 seeds, 1/2/4/8 assignments per quartet. Primary hypothesis not supported at 6,400 updates; 4/8 assignments caused acquisition difficulties. |
-| **ROLE-DIVERSITY-RECOVERY-v0** | Selected-cohort exploratory continuation: four seeds to 51,200 updates, fresh optimiser. Some recovered near-perfect competence; others remained collapsed. Not a population recovery rate. |
-| **ROLE-CIRCUIT-DIAGNOSTICS-v0** | Exploratory probability/loss decomposition: near-perfect event selection with near-equal participant probabilities in persistent collapse. The earlier named branch lacks the dedicated assets; they are preserved in the cumulative snapshot ([protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_CIRCUIT_DIAGNOSTICS_V0_PROTOCOL.md), [implementation](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/role_circuit_diagnostics_v0.py), [runner](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/run_role_circuit_diagnostics_v0.sh), [summary](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_circuit_diagnostics_v0/analysis_summary.json)) and proposed for integration in [PR #14](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/pull/14). |
-| **ROLE-REPRESENTATION-LOCALISATION-v0** | Exploratory layerwise event, role and candidate profiles; decodability alone did not reliably predict competence. |
-| **ROLE-CAUSAL-ROUTING-v0** | Selected successful models: attention-head, MLP and residual interventions found selective event/role effects; locations varied by seed. |
-| **ROLE-CAUSAL-PATHWAYS-v0** | Joint event/role interventions, Q/K/V and positional decomposition, downstream restoration. Compositional causal control in selected models, not a universal native circuit. |
-| **ROLE-BINDING-CAUSAL-VALIDATION-v0** | Two selected successful models: cross-source, cross-voice and participant-identity interventions showed differing transfer, especially event selection. |
-| **ROLE-BINDING-LOCALISATION-v0** | Exploratory entity/non-entity token and distributed head effects; different computational organisations in individual successful models. |
-| **ROLE-MECHANISM-REPLICATION-v0** | Independent seeded replication (16 models, 51,200 updates): 9 successful, 3 intermediate, 4 fully collapsed. Near-perfect event selection but chance-like conditional role discrimination in collapsed models. Prespecified mechanism-category replication failed. |
-| **ROLE-MECHANISM-DISCOVERY-v1** | Exploratory expanded search over distributed heads and MLPs: recovered both positive controls, improved interventions in several new models, identified one additional source-dependent mechanism. Not retroactive confirmation. |
-| **ROLE-MECHANISM-REPAIR-v0** | Preliminary selected-cohort repair: substantial targeted recovery in 1/4 collapsed models; earlier observed recovery under role weighting in that model. Full-model and parameter-matched random controls. |
-| **ROLE-REPAIR-SPECIFICITY-v1** | Completed prespecified follow-up: 8 schedules from one checkpoint, 8 arms, 384 reports. Primary acceleration contrast at 1,600 updates = 0. At 6,400, targeted CE and weighted each 2/8; random and layer-matched controls 0/8. Approx. +25 pp, paired sign-flip p=.5; specificity inconclusive. |
-| **ROLE-LEARNING-ORIGINS-v0** | ONGOING locally as of 27 Nov; engineering pilot reported passed; no scientific results. Fully crossed 8 initialisation × 8 independent training-stream seeds, 64 models, 51,200 updates/model; dense development, event/conditional-role loss, gradient magnitudes/alignment, preserved snapshots and resumable checkpoints. |
+| Study | Rule | Outcome | Reading | Source |
+|:--|:--|:--|:--|:--|
+| E4 | Five label-free signals; held-out concordance ≥ 0.70 useful, ≤ 0.60 not predictive | Best 0.63 (spectral entropy, 0.53 / 0.72 across halves) | **None useful** | [RESULTS_E4](../../reports/fork_tests/RESULTS_E4.md) |
+| E4, run-normalised | *Exploratory*, defined after the result | Medians ≤ 0.56 | None useful | [RESULTS_E4](../../reports/fork_tests/RESULTS_E4.md) |
+| Weight norm | *Exploratory* | ρ −0.33 to −0.64 across fork steps (lowest p .03, uncorrected) | Weak | [RESULTS_BUDGET](../../reports/fork_tests/RESULTS_BUDGET.md) |
+| E2 | Linear role probes at participants' positions | 0.69 untrained, 0.60 on the plateau, 0.86 at the jump | No hidden binding | [RESULTS_E2](../../reports/fork_tests/RESULTS_E2.md) |
 
-## What the dissociation establishes
+## 5. Real text: can the question be tested there?
 
-Correct-answer probability can be decomposed, under the task's defined participant sets, into probability mass on the correct event times conditional probability of its correct participant. The corresponding negative log-probabilities add when defined. Near-perfect event selection with chance-like conditional role discrimination identifies a functional dissociation, not a unique neural circuit.
+| Study | Gate | Outcome | Reading | Source |
+|:--|:--|:--|:--|:--|
+| E5 | Pilot exits at copy accuracy ≥ 0.80; CV ≥ 0.10 | No seed reached 0.80 (chance 0.03–0.04 to 40k steps) | **Stopped** | [EXPERIMENTS_PLAN §E5](../../reports/fork_tests/EXPERIMENTS_PLAN.md) |
+| E8 | *Exploratory* pre-check on public Pythia-14M seeds | Copying starts in the same window in all seeds | No spread to test | [RESULTS_E8_PRECHECK](../../reports/fork_tests/RESULTS_E8_PRECHECK.md) |
+| E14 pilot | All 16 seeds reach onset; onset CV ≥ 0.20; a real rise ≥ 0.20 | 0/16 onsets; all three checks fail | **Stopped** | [RESULTS_E14](../../reports/fork_tests/RESULTS_E14.md), [gate.json](../../reports/fork_tests/logs/e14/pilot/gate.json) |
+| E14 test runs | *Exploratory*: 1B tokens; three probes at 0.5B tokens | No jump on any probe | No usable event | [RESULTS_E14](../../reports/fork_tests/RESULTS_E14.md) |
 
-Distinguish initialisation seeds, training streams, matched arms, repeated continuation schedules, checkpoints and individual items. In particular, 384 checkpoint reports are not 384 independent replications. The eight repair schedules share a single checkpoint. A fresh optimiser in a continuation limits interpretations about the original training trajectory.
+## Also exploratory
 
-The failed prespecified mechanistic replication remains failed regardless of subsequent expanded searches. The observed late repair contrast is inconclusive, and accelerated recovery did not replicate. The 64-model origins study has no scientific outcomes yet. Scope remains the studied synthetic grammar and architecture; generalisation beyond them is open.
-
-The existing manuscript remains unchanged. No direct mechanistic equivalence to Order-to-Role is established.
+The previous-token head scores in Results §3, the agreement between fork steps (ρ = 0.99 from 1,000; 0.82 from
+500) and the design-size re-analysis in Results §7.

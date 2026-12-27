@@ -1,29 +1,61 @@
-[← Paper I](README.md) · [Results](RESULTS.md) · [Methods](METHODS.md) · [Mechanisms](MECHANISMS.md) · [Experiments](EXPERIMENTS.md)
+[← Paper I](README.md) · [Results](RESULTS.md) · [Evidence ledger](EVIDENCE.md) · [Reproduce](REPRODUCE.md)
 
 # Methods
 
-## Controlled relational task
+*As in the manuscript (27 December 2026). Every rule below was written in the
+[plan](../../reports/fork_tests/EXPERIMENTS_PLAN.md) before the experiment it governs ran.*
 
-A source describes two events with four distinct participants. Four questions target first/second event × agent/patient. AP and PA voices vary the mapping between surface order and semantic role. Neutral prefixes and name-bearing adjuncts vary surface context. The target is the relevant participant, not a grammatical-position label. The rich task uses five frame choices and nine modifier-pair cells. Training uses 240 quartets; 60 withheld quartets and 16 unseen mappings per familiar quartet provide two distinct transfer populations. All are derived from the original TRAIN identifiers, not the original protected split.
+## Tasks, models and the fork test
 
-## Model and training
+**Task 1: role binding.** A short text describes two events with four participants, e.g. *Gilda followed Lena;
+Emina was thanked by Berto beside Gilda's gate.* Four questions ask for the agent or patient of either event;
+voice differs between the events and is counterbalanced, and distractor mentions are added, so word order alone
+does not solve it. Answers are read at the final token over the four participants. Evaluation uses held-out
+participant sets and role mappings (128 sets per checkpoint). Three-block Transformers (width 96, four heads),
+AdamW (lr 0.002, weight decay 0.01), 64 questions per update. Two cohorts: 16 seeds (*replication*) and 8
+initialisations × 8 data orders (*origins*), trained to 51,200 updates and saved at doubling intervals. *Strict joint correctness* C: all four
+answers of an item correct. A run has **exited** when C ≥ 0.90, and is on the **plateau** when, before that, event
+selection is ≥ 0.95 and the model gives one answer to both role questions of an event in ≥ 90% of items.
 
-Three causal blocks, width 96, four heads, 48 token positions. AdamW lr .002, weight decay .01. Eight quartets per update, two voices, four queries per source (64 labels). Role diversity arms share initial weights and quartet/surface schedule within seed; allowable role assignments differ. The original budget was 6,400 updates; selected recovery continues to 51,200 using fresh optimiser state. Independent replication trains uninterrupted to 51,200. [Diversity protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_DIVERSITY_COMPLEX_V0_PROTOCOL.md) · [Replication protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_MECHANISM_REPLICATION_V0_PROTOCOL.md).
+**Task 2: induction.** Sequences of 257 random lowercase letters with a random period L ~ U{16, …, 119},
+repeated to fill the context, so a fixed positional offset cannot copy them. Two-layer attention-only Transformer
+(width 128, four heads, byte vocabulary), AdamW (lr 0.001, 200 warm-up steps), batch 32. Copy probe: 256 random
+48-letter strings repeated twice; accuracy on the second copy. A run **exits** at the first evaluation (every 100
+steps) with copy accuracy ≥ 0.80. Learning is two-stage: accuracy holds near 0.55–0.60, then jumps to ≈ 0.95.
 
-## Metrics
+**Fork test (both tasks).** From a parent's saved state on the plateau (weights, optimiser and random state) we
+train six children: child 0 replays the parent's own data stream, children 1–5 use new data orders. Children are
+evaluated on the parent's schedule and stopped one evaluation after exit, or censored at a cap. **Primary
+statistic:** rank intraclass correlation (ICC) of the children's remaining time to exit, over children 1–5
+(censored values tied at the top), with p from 10,000 permutations of children across parents. **Pre-stated
+reading:** memoryless if ICC ≤ 0.20 and p > .05; set by the state if ICC ≥ 0.50 and p < .01; partial otherwise.
 
-- **C_query:** strict four-query joint correctness under four-candidate readout. All four must be correct. Separate from individual-answer accuracy (accuracy4), full-vocabulary argmax, full-vocabulary joint correctness or generated text.
-- **Event mass:** P(gold participant)+P(other participant of gold event), on full vocabulary.
-- **Conditional role probability:** P(gold participant)/event mass; not a binary accuracy.
-- **Conditional role accuracy:** gold participant versus event-mate logit comparison. Circuit diagnostics gives half credit for ties; later repair/origins implementations use strict greater-than. Consult the original protocol rather than pooling these definitions.
-- **Both-pair collapse:** same candidate predicted for both role queries in each event.
+**Interventions ([Results §4](RESULTS.md#4-speed-and-order-come-apart)).** At the fork we change one thing, train three children per parent, and compare them with
+three unchanged children on the same data seeds. *Does it change the wait?* Sign test over the 12 parents' medians
+(p < .01). *Does it keep the order?* Spearman ρ between treated and control medians: kept if ρ ≥ 0.70, erased if
+ρ ≤ 0.30. Both rules were fixed before the runs. We use *order* for which runs escape early or late, and *speed* for
+how long they take overall.
 
-For a gold participant a and event mate b, token cross-entropy decomposes exactly as −log(P(a)+P(b)) − log(P(a)/(P(a)+P(b))). The second term approaches log 2 under equal role probability. A high event mass alone does not imply correct binding.
+## Warning signals (Results §5)
 
-## Controls and inference
+If escape time is set by the state, it should in principle be predictable from the state. We tested five
+label-free signals, chosen to cover the kinds of precursor proposed for abrupt learning: representation collapse
+(mean pairwise cosine of final-block states across the positions of a sequence; Gopalani & Hu, 2025), normalised
+spectral entropy of the final-block readout states, attention
+entropy of the readout row, gradient norm, and the cosine between gradients on two fixed training batches (a cheap
+stand-in for the gradient non-commutativity of Xu, 2026, not that measure itself). They were computed at every saved checkpoint of the E3 children before exit
+(999 observations, 72 children). Target: remaining time to exit. Statistic: Harrell's concordance C, with the
+direction of each signal fitted on half of the parents and evaluated on the other half (pre-stated: ≥ 0.70 useful,
+≤ 0.60 not predictive).
 
-Seed is the independent unit in paired training contrasts, not a question or token. Selected recovery/repair cohorts and diagnostic samples are exploratory. Candidate-restricted accuracy and full-vocabulary intervention scores are kept distinct. Probes use disjoint fit/test sources, surface/voice transfer and shuffled labels; they do not establish causal use. Causal swaps use within-model donors, matched queries and self-patch/reconstruction checks. See [Mechanisms](MECHANISMS.md).
+## Cohorts, code and compute
 
-## Crossed origins study
-
-Eight initialisation seeds × eight training-stream seeds; each row shares initial parameters, each column shares exact scheduled batches. Finite-run exposure counts may differ across streams. Final primary outcome is equally averaged C_query across four rich held-out groups, with descriptive two-way sums of squares. One run per cell cannot distinguish interaction from execution noise. Dense fixed-sample trajectories and separate event/role gradient diagnostics are exploratory; no predictor or prevention intervention is tested yet. [Protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_LEARNING_ORIGINS_V0_PROTOCOL.md).
+- **Role-binding cohorts.** The 16-seed replication and the 64-model origins study (8 initialisations × 8 data
+  orders) come from the earlier studies of this project; see [How we got here](../../investigations/learning-to-bind/README.md)
+  and its [experiment index](../../investigations/learning-to-bind/EXPERIMENTS.md). Their code and weights are at
+  commit [`557b2bd`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/557b2bd) on branch
+  `experiments/role-learning-origins-v0`; the fork tests import that code.
+- **Induction and fork tests.** Standalone PyTorch scripts in [`scripts/fork_tests`](../../scripts/fork_tests/README.md),
+  run on a laptop GPU (Apple MPS). MPS is not bit-reproducible, so the replay child is itself a minimal-noise fork.
+- **Real text (E14).** One NVIDIA L40S on UPPMAX Pelle: the pilot used 19 minutes, the two test runs 33 and 10
+  minutes ([RESULTS_E14](../../reports/fork_tests/RESULTS_E14.md)).

@@ -17,5 +17,5 @@ the options are a different checkpoint or seed, or an intervention on the state.
 Cost: 12-24 extra partial runs from saved states; no change to the training code beyond saving and restoring the
 full state and the data seed.
 
-Evidence so far (laptop scale, two synthetic tasks): induction task E3/E6/E7/E13 and role binding E3 (E12 running).
+Evidence so far (laptop scale, two synthetic tasks): induction task E3/E6/E7/E13 and role binding E3 and E12.
 Not yet tested on a language model trained on real text (E14 proposed).

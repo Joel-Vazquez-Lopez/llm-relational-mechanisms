@@ -1,89 +1,256 @@
-[← Paper I](README.md) · [Results](RESULTS.md) · [Methods](METHODS.md) · [Mechanisms](MECHANISMS.md) · [Experiments](EXPERIMENTS.md)
+[← Paper I](README.md) · [Methods](METHODS.md) · [Evidence ledger](EVIDENCE.md) · [Manuscript map](PAPER_MAP.md)
 
-# Results: learning to bind
+# Results
 
-**Snapshot: 27 November 2026.** Values below are derived from pinned archived summaries, not newly trained models. The central result is not simply that exposure helps: complete relational competence is a seed-dependent outcome, and event competence can emerge without role discrimination.
+*Text, tables and numbers as in the manuscript (27 December 2026); every number comes from the result file named under each heading. Figures: [Figure 1](results/figures/figure_fork.svg), [Figure 2](results/figures/figure_timing.svg).*
 
-## 1. Surface complexity reveals a generalisation failure
+## 1 Pooled exits look memoryless
 
-![Strict four-query joint C_query on unseen roles, common bare test surfaces](figures/results_surface.svg)
+*Task 1, origins and replication cohorts; continuation E1. Sources: [RESULTS_E1](../../reports/fork_tests/RESULTS_E1.md), [origins_runs.csv](../../reports/fork_tests/origins_runs.csv).*
 
-All three columns are mean strict four-query joint correctness (C_query, %), not individual-answer accuracy. Every arm is evaluated on the same bare/no-frame test surfaces (AP and PA).
+- **Runs share one plateau.** 56 of 64 origins runs and 15 of 16 replication seeds are observed on it. The other
+  eight origins runs exit between two saved checkpoints, so we cannot say whether they crossed it. On the plateau, single-answer accuracy is 50% and strict correctness 0%: the model names a participant of the right event
+  for both roles. Reversed answers stay ≤ 2.1%, so a role distinction is missing rather than inverted.
+- **Exit is abrupt and its timing varies.** Only 13 of 448 post-initialisation origins checkpoints lie between 5%
+  and 90% C. Runs exited by 12.8k, 25.6k and 51.2k updates: 2, 17 and 45 of 64.
+- **Constant rate, no stuck subgroup.** Among runs on the plateau, the exit rate per interval does not fall
+  (0.26, 0.29, 0.33 per 10k updates in the origins cohort; Table 1); a constant-rate fit gives 0.30 [0.21, 0.41].
+  A mixture with a never-exiting subgroup, fitted exactly to interval-censored exit times, puts that subgroup at
+  0% (95% upper bound 9%).
+- **A prediction held (E1).** From the constant rate we predicted that about 15 of the 19 origins runs still on the
+  plateau at 51.2k would exit by 102.4k (≥ 11 = late learners; ≤ 5 = a trapped subgroup). Resumed from their saved
+  state, 15 of 19 exited, at a rate of 0.30 per 10k; none relapsed.
 
-| Training arm | Train original C_query (%) | Unseen roles C_query (%) | Unseen quartets C_query (%) |
+**Table 1.** Exit rate among runs on the plateau, pooled cohorts.
+
+| Interval (updates) | At risk | Exits | P(exit in interval) | Rate per 10k |
+|---|---:|---:|---:|---:|
+| 6.4k–12.8k | 19 | 2 | 0.11 [0.03, 0.31] | 0.17 |
+| 12.8k–25.6k | 48 | 14 | 0.29 [0.18, 0.43] | 0.27 |
+| 25.6k–51.2k | 46 | 26 | 0.57 [0.42, 0.70] | 0.33 |
+| 51.2k–102.4k (continued, origins) | 19 | 15 | 0.79 [0.57, 0.91] | 0.30 |
+
+A constant rate is what a memoryless process produces. It is also what a population of runs with different
+fixed delays can produce. Pooled exit times cannot tell these apart; a fork can.
+
+## 2 Copies of one plateau state escape together
+
+*E3 (role binding) and E6 (induction). Sources: [RESULTS_E3](../../reports/fork_tests/RESULTS_E3.md), [RESULTS_E6](../../reports/fork_tests/RESULTS_E6.md).*
+
+### Role binding (E3)
+
+We drew 12 of the 35 origins runs on the plateau at 25,600 updates (fixed random draw) and forked each into six
+children, capped at +51,200 updates (Figure 1A).
+
+- **Primary: rank-ICC 0.854, permutation p = 0.0001** → set by the state (pre-stated bar 0.50).
+- Between parents, children's median remaining time ranges from about 3,200 updates to beyond the cap. Within a
+  parent the spread is much smaller (e.g. five of six children of one parent exit exactly 3,200 updates after the
+  fork; all six children of another between 16,000 and 20,800).
+- **The slow state is inherited.** The two parents that never exited in E1 (to 102.4k) are the two whose children
+  are mostly censored (5 of 6 each).
+- **The parent's own timing predicts its children's** (Spearman ρ = 0.61, p = .034; the pre-stated bar of 0.6 is
+  met narrowly; the test is limited by the parents' coarse checkpoint grid).
+- **Pooled, the children still look memoryless:** 49 of 60 exit within +51.2k, against 0.78 predicted by the
+  constant rate. The population-level rate survives; it is simply not a property of each run.
+
+Data order still matters: one parent's children range from 12,800 updates to censored. It matters much less than the
+state at the fork, so we say the timing is *mostly* set, not fixed.
+
+**Figure 1** ([figure_fork.svg](results/figures/figure_fork.svg)): remaining updates to exit for each child, one row per parent. A: role binding
+(E3). B: induction (E6). Filled dots: children on new data orders; ring: replay child; triangle: censored at cap.
+
+### The same on induction (E6)
+
+To ask whether this is specific to role binding, we repeated the test on induction. Fork step and cap were fixed by
+a pre-stated rule from an 8-seed pilot (exits 2,400–3,600 steps, 7 of 8; coefficient of variation 0.13 ≥ the 0.10
+needed for a meaningful test): fork at 2,200, cap at 5,800. Twelve new parents, none exited at the fork.
+
+- **Primary: rank-ICC 0.992, permutation p = 0.0001** (Figure 1B).
+- Between parents, remaining time ranges from 300 to 1,800 steps; within a parent, children differ by at most 100
+  steps, one evaluation interval. All 60 children on new data orders exit before the cap.
+
+The effect is stronger than in task 1, plausibly because every batch here is fresh random strings, so data orders
+differ less in content. The conclusion is the same: the state at the plateau largely sets the escape time.
+
+## 3 The timing is set early
+
+*E7 A and E13 (induction). Sources: [RESULTS_E7](../../reports/fork_tests/RESULTS_E7.md), [RESULTS_E10b_E13](../../reports/fork_tests/RESULTS_E10b_E13.md).*
+
+We forked the same 12 induction runs at earlier steps, with five children on new data orders each time. At step 0 the
+children share only their initial weights.
+
+**Table 2** (Figure 2A). Agreement between copies by fork step (induction, 12 parents × 5 children).
+
+| Fork step | 0 | 200 | 500 | 1,000 | 1,500 | 2,200 (§2) |
+|---|---:|---:|---:|---:|---:|---:|
+| Rank-ICC | 0.42 | 0.45 | 0.76 | 0.96 | 0.98 | 0.99 |
+| Permutation p | .0003 | .0001 | .0001 | .0001 | .0001 | .0001 |
+| Pre-stated reading | partial | partial | state | state | state | state |
+
+- **Part of the timing is there before training.** The initial weights alone give 0.42, clearly above chance but below
+  our bar for "set by the state".
+- **Most of the rest is written between steps 200 and 1,000.** Runs exit at 2,500 to 4,000, so the order is settled
+  about a third of the way there. Parents' median exit steps from forks at 1,000 and at 2,200 agree at ρ = 0.99
+  (from 500: ρ = 0.82; exploratory).
+- **This is before the previous-token heads form** (exploratory). The strongest previous-token score in the first layer
+  has a median of 0.04 at step 500, 0.09 at 1,000 and 0.62 at 1,500. At step 500 it does not track exit (ρ = +0.21),
+  although the timing is already largely set. The strength of these heads is therefore not where the order begins.
+
+Later forks share more history and have less time left in which to drift apart, so some rise with fork step is
+expected. The informative parts are how early the agreement is high and that it is not zero at initialisation.
+
+## 4 Speed and order come apart
+
+*E7 B, E10, E10b, E11 (induction) and E12 (role binding). Sources: [RESULTS_E7](../../reports/fork_tests/RESULTS_E7.md), [RESULTS_E10_E11](../../reports/fork_tests/RESULTS_E10_E11.md), [RESULTS_E10b_E13](../../reports/fork_tests/RESULTS_E10b_E13.md), [RESULTS_E12](../../reports/fork_tests/RESULTS_E12.md).*
+
+If the state sets the timing, changing the state should change it. We applied one change at a time to the same 12
+induction runs at step 2,200 (E7 B, E10, E10b, E11).
+
+**Table 3.** Interventions at the fork (induction; 12 parents × 3 children; remaining steps against unchanged children;
+Figure 2B).
+
+| Change at the fork | Median change | Shorter / longer | Sign p | Order (ρ) | Pre-stated reading |
+|---|---:|---:|---:|---:|---|
+| **Training** | | | | | |
+| Learning rate ×3 for 500 steps | −550 | 12 / 0 | .0005 | 0.98 | **shortens**, order kept |
+| Reset optimiser state | +100 | 0 / 10 | .002 | 0.99 | lengthens slightly, order kept |
+| Weight noise (0.1 RMS), once | 0 | 0 / 2 | .50 | 0.99 | no effect, order kept |
+| **Weights** | | | | | |
+| Re-initialise attention layer 1 | +550 | 2 / 10 | .039 | **0.01** | no clear effect on the wait, **order erased** |
+| ... only where it attends (QK) | +150 | 3 / 8 | .23 | 0.96 | no clear effect, order kept |
+| ... only what it writes (OV) | +250 | 1 / 10 | .012 | 0.96 | no clear effect, order kept |
+| Re-initialise attention layer 2 | +750 | 0 / 12 | .0005 | 0.90 | lengthens, order kept |
+| **Data** | | | | | |
+| More repeats per sequence | −300 | 10 / 1 | .012 | 0.94 | no clear effect (narrowly), order kept |
+| Fewer repeats per sequence | > cap | 0 / 12 | .0005 | – | lengthens; no child exits by the cap |
+| Half of each batch two-copy strings | +150 | 1 / 11 | .006 | 0.95 | lengthens, order kept |
+| All two-copy strings | +500 | 0 / 12 | .0005 | 0.94 | lengthens, order kept |
+
+**A brief learning-rate increase speeds up every run and leaves the order alone.** The slowest parent goes from 1,800
+to 700 remaining steps, the fastest from 300 to 200.
+
+**The memory is in the weights, not in the optimiser.** Adam's moments can be thrown away at a cost of about 100 steps.
+
+**The first attention layer carries it, but not in one half.** Re-initialising the whole layer removes the
+differences between runs: all parents then take 1,200 to 1,700 steps, against 300 to 1,800 before. This delays most
+runs and helps only the two slowest. Yet re-initialising only the half that decides where to attend, or only the half
+that decides what to write, keeps the order. We predicted that the first of these would erase it; it did not. The
+layer-2 result shows that the order does not simply disappear whenever attention weights are replaced.
+
+**Data changes the speed, not the order.** In every data condition in Table 3 where children exit, the order survives (ρ ≥ 0.94).
+Fewer repeats stop learning within the cap, which is a harder task as much as different data. We had predicted that
+strings built like the probe would shorten the wait; they lengthened it. An earlier version of that condition did
+appear to help (−800 steps), but it trained on exactly the probe's period, so models could pass the probe with a fixed
+offset. We exclude it from Table 3.
+
+**Figure 2** ([figure_timing.svg](results/figures/figure_timing.svg)), induction. A: agreement between copies (rank-ICC) by fork step (Table 2).
+B: each parent's remaining steps after a fork at 2,200 with and without a change (median of three children):
+learning rate ×3 for 500 steps (order kept) and re-initialised first attention layer (order erased).
+
+### Role binding (E12)
+
+We repeated the learning-rate and re-initialisation interventions on the 12 role-binding parents of §2, forked at
+25,600 updates: learning rate ×3 for 6,400 updates (about 40% of the median remaining time), re-initialising the
+attention of block 1, and of block 3 as a control, with three children each and the rules in [Methods](METHODS.md). Predictions,
+written before the runs: the learning-rate increase shortens the wait and keeps the order; block 1 erases the order;
+block 3 keeps it.
+
+| Intervention (role binding) | Median change (updates) | Shorter / longer | Sign test p | ρ with control | Reading |
+|---|---|---|---|---|---|
+| Learning rate ×3 for 6,400 | +15,200 | 1 / 8 | .039 | 0.56 | no clear effect; order partly kept |
+| Re-initialise block 1 attention | −6,400 | 9 / 2 | .065 | 0.66 | no clear effect; order partly kept |
+| Re-initialise block 3 attention | −1,600 | 7 / 2 | .18 | 0.87 | no clear effect; order kept |
+
+*Table 4. Remaining updates after the fork, median of three children per parent, against the unchanged children of
+§2. Ties are parents whose children all reach the cap in both arms.*
+
+Neither prediction about block 1 or the learning rate is met. No arm passes the effect rule (p < .01). The
+learning-rate increase, which shortened every induction run, here leans the other way: 8 of the 9 untied parents wait
+longer. Re-initialising block 1 leans shorter and lowers the rank correlation to 0.66, just under the threshold for
+"kept" and far from the 0.01 seen on induction. Only the block-3 control behaves as predicted. One possible reason
+for the learning-rate result is that ×3 on role binding means 6e-3, a larger absolute step than on induction; we did
+not test this. With twelve parents these are leanings, not effects. What does carry over is the weaker claim: none of
+the interventions erases a run's place in the order.
+
+## 5 Simple signals do not reveal the timing
+
+*E4, the weight-norm check and E2 probes. Sources: [RESULTS_E4](../../reports/fork_tests/RESULTS_E4.md), [RESULTS_BUDGET](../../reports/fork_tests/RESULTS_BUDGET.md) (weight norm), [RESULTS_E2](../../reports/fork_tests/RESULTS_E2.md), [RESULTS_PREDICT](../../reports/fork_tests/RESULTS_PREDICT.md).*
+
+If escape time is set by the state, it should in principle be predictable from the state. We tested five
+label-free signals, chosen to cover the kinds of precursor proposed for abrupt learning: representation collapse
+(mean pairwise cosine of final-block states across the positions of a sequence; Gopalani & Hu, 2025), normalised
+spectral entropy of the final-block readout states, attention
+entropy of the readout row, gradient norm, and the cosine between gradients on two fixed training batches (a cheap
+stand-in for the gradient non-commutativity of Xu, 2026, not that measure itself). They were computed at every saved checkpoint of the E3 children before exit
+(999 observations, 72 children). Target: remaining time to exit. Statistic: Harrell's concordance C, with the
+direction of each signal fitted on half of the parents and evaluated on the other half (pre-stated: ≥ 0.70 useful,
+≤ 0.60 not predictive).
+
+**No signal reaches 0.70** (Table 5). Spectral entropy comes closest (0.63) and is unstable across the two halves
+(0.53 / 0.72). Attention entropy is informative but in opposite directions for different groups of runs (held-out
+C 0.30): within a run, rising attention entropy goes with a shorter remaining time in 9 of 12 parents, but its level
+differs widely between runs (0.31–0.96). Subtracting or dividing by each run's value at the fork, an exploratory
+analysis defined after this result, does not help: medians over 200 random parent splits are ≤ 0.56 for every
+signal.
+
+**Table 5.** Held-out concordance with remaining time (mean of the two splits).
+
+| Signal | Level | Change since previous checkpoint | Run-normalised (median of 200 splits) |
 |---|---:|---:|---:|
-| bare | 100.00% | 99.21% | 99.43% |
-| frame_only | 100.00% | 84.25% | 85.05% |
-| adjunct_only | 99.93% | 97.01% | 97.85% |
-| frame_adjunct | 99.86% | 26.73% | 27.90% |
+| Representation collapse | 0.55 | 0.49 | 0.43 |
+| Spectral entropy | 0.63 | 0.53 | 0.56 |
+| Attention entropy | 0.30 | 0.51 | 0.49 |
+| Gradient norm | 0.41 | 0.54 | 0.49 |
+| Gradient agreement | 0.46 | 0.51 | 0.41 |
 
-All arms learn original mappings; the combined surface arm often fails transfer. The prespecified adjunct-associated degradation contrast, 0.5 × [(bare − adjunct_only) + (frame_only − frame_adjunct)], was **+29.86 pp** (95% seed-level t CI [13.46, 46.26], 9/12 positive); primary passed. The gated withheld-quartet contrast also passed (+29.37 pp, 95% t CI [13.56, 45.18]). Neither is an individual-answer accuracy contrast. See the exact contrast definitions in the [protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/TRAIN_SURFACE_FACTORIAL_V0_PROTOCOL.md) and [train_surface_factorial_v0](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/train_surface_factorial_v0/analysis_summary.json). Cross-surface evaluation and the [role-anchor audit](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/10ab4c7bf2b56d3e8c8e396eee22e2e732a41910/paper/ROLE_ANCHOR_PROBE_V0_RESULT_AUDIT.md) suggest a quartet-specific original mapping shortcut: eight selected failing combined-arm seeds reproduced their original tuple on 87.74% of sampled bare test items. This is a post-hoc behavioural signature, not a proven lookup circuit.
+**Nor does the size of the weights** (exploratory). After Khanh et al. (2026), who derive grokking delay from the
+weight norm, we correlated the squared weight norm at the fork with children's median exit on induction. A larger norm
+goes weakly with an earlier exit (ρ from −0.33 to −0.64 across fork steps; the lowest p is .03, uncorrected), far from
+the agreement between copies.
 
-## 2. More relational diversity did not solve acquisition at fixed budget
+**No hidden binding either.** In task 1, linear probes at each participant's position for its role (agent vs
+patient; trained on one held-out population, tested on another) decode role at 0.69 in untrained networks, fall to
+0.60 on the plateau, and rise to 0.86 with the jump (in 43 of 45 exiting runs). Whatever carries the timing is not a
+linearly decodable, unused role representation.
 
-The prospective 16-seed four-arm diversity study compared 8 versus 1 trained mappings per quartet at 6,400 updates. The mean paired difference on rich unseen roles was **−16.55 percentage points** (95% t CI −33.12 to +0.015 pp; 0/16 positive). The primary failed; the gated secondary was not opened. This is a budget-specific result, not proof that diversity is harmful in general. [role_diversity_complex_v0](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_diversity_complex_v0/analysis_summary.json).
+## 6 Attempts on real text
 
-## 3. Event competence can precede or survive failure of role binding
+*E5, E8 and E14. Sources: [EXPERIMENTS_PLAN §E5](../../reports/fork_tests/EXPERIMENTS_PLAN.md), [RESULTS_E8_PRECHECK](../../reports/fork_tests/RESULTS_E8_PRECHECK.md), [RESULTS_E14](../../reports/fork_tests/RESULTS_E14.md).*
 
-![Selected recovery trajectories](figures/results_recovery.svg)
+A fork test needs an abrupt event whose time varies across seeds. Each attempt below had its gate fixed before it ran
+(`EXPERIMENTS_PLAN.md`); none passed, so no fork test on real text was run.
 
-| Selected seed | Final event mass | Final conditional role probability | Final strict four-query C_query (%) |
-|---|---:|---:|---:|
-| 16101 | 99.97% | 100.00% | 100.00% |
-| 16127 | 100.00% | 100.00% | 100.00% |
-| 16143 | 99.55% | 50.00% | 0.07% |
-| 16167 | 99.92% | 50.00% | 0.00% |
+**Table B1.** Real-text attempts. Copy probes show a sequence twice and score next-token accuracy on the second copy.
 
-Event mass and conditional role probability are full-vocabulary-derived probabilities, not accuracy measures; C_query requires all four restricted-candidate answers to be correct. These are exploratory roles_8 trajectories on rich unseen roles, averaged across voices. Recovery used a fresh optimiser from 6,400-step weights. Two models reached near-perfect event mass yet conditional role probability remained near 0.5. The other two recovered, and seed 16127 temporarily regressed. The selected four seeds are not a population estimate. [role_circuit_diagnostics_v0](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_circuit_diagnostics_v0/analysis_summary.json).
+| Attempt | Model and data | Training | Result |
+|---|---|---|---|
+| E5 | 2-layer attention-only, bytes, TinyStories valid | 8 seeds × 8k steps; 1 seed to 40k (≈330M bytes) | copy accuracy at chance (0.03–0.04); a 4,096-word variant 0.000 |
+| E8 (public checkpoints) | Pythia-14M, 10 seeds | released checkpoints | copying of random tokens starts in the same 1,000-step window (2–4B tokens) in all seeds and rises gradually |
+| E14 pilot | 4 layers, d = 256, BPE 8,192, TinyStories train | 16 seeds × 3k steps (49M tokens) | 0/16 onsets; gate failed on all three rules |
+| E14 test run 1 (exploratory) | as pilot | 2 seeds × 61k steps (1.0B tokens) | random-token copy 0.001 (chance 0.0001); no jump |
+| E14 test run 2 (exploratory) | as pilot, three probes | 1 seed × 30k steps (0.5B tokens) | frequent-token copy 0.004; repeated story text 0.55 vs 0.50 on first reading; no jump |
 
-## 4. Divergence recurs in fresh training runs
+The models learned the text (held-out loss fell to 1.8–1.9 nats per token in the longer runs) but not to copy: a second reading of a 64-token
+story passage was only 4–5 points easier than the first, and the gain grew gradually. A model with working induction
+heads copies most of such a passage. In Pythia-14M copying began only after 2–4 billion tokens, a budget at which we
+estimate a pilot and a fork test with 12 parents and 3 children each would cost roughly 60–100 GPU-hours. The sanity check of E5
+(the same model trained on repeated random sequences learns induction with a plateau and a jump) shows that model and
+probe work; it is the real-text setting that did not produce the event at this scale.
 
-![Independent replication](figures/results_replication.svg)
+## 7 How many copies does a fork test need?
 
-| Seed | Mean strict four-query C_query (%) | All four groups ≥95% |
-|---|---:|---|
-| 27101 | 100.00 | Yes |
-| 27105 | 100.00 | Yes |
-| 27116 | 100.00 | Yes |
-| 27115 | 99.99 | Yes |
-| 27113 | 99.98 | Yes |
-| 27102 | 99.88 | Yes |
-| 27106 | 98.69 | Yes |
-| 27110 | 98.68 | Yes |
-| 27104 | 96.76 | Yes |
-| 27111 | 92.88 | No |
-| 27108 | 90.79 | No |
-| 27112 | 56.88 | No |
-| 27103 | 0.00 | No |
-| 27107 | 0.00 | No |
-| 27109 | 0.00 | No |
-| 27114 | 0.00 | No |
+*Exploratory re-analysis of the finished induction forks. Source: [RESULTS_BUDGET](../../reports/fork_tests/RESULTS_BUDGET.md).*
 
-The plotted and tabulated mean is equally averaged across four held-out population/voice groups. The success gate applies to each group separately, not the plotted mean. At 51,200 uninterrupted updates: **9/16 passed the frozen behavioural threshold**, 3 were intermediate and 4 had zero strict joint correctness. Intermediate/zero are descriptive subdivisions, not frozen mechanism classes. The original mechanism replication criterion failed (0 transferable, 0 source-dependent event; 7 successful but unresolved, 2 successful other). The expanded exploratory search recovered both old positive controls and one additional source-dependent model; it did not change that failed primary. [role_mechanism_replication_v0](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_mechanism_replication_v0/analysis_summary.json) · [role_mechanism_discovery_v1](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_mechanism_discovery_v1/analysis_summary.json).
+We redrew smaller designs 400 times from the finished induction forks and applied the same rule.
 
-## 5. Repair is possible, but reliable acceleration is unestablished
+**Table A1.** Share of smaller designs that reach the full design's verdict (runs × copies).
 
-The first repair study found substantial recovery in one of four selected collapsed models. A follow-up varied eight continuation schedules from that same checkpoint; all targeted weighted runs remained below recovery threshold at 1,600 updates, and the primary contrast versus layer-matched weighted controls was zero (sign-flip p=1).
+| Full result | 4 × 2 | 4 × 3 | 6 × 2 | 6 × 3 | 8 × 3 | 12 × 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| ICC 0.99 (step 2,200) | 0.38 | 0.97 | 1.00 | 1.00 | 1.00 | 1.00 |
+| ICC 0.96 (step 1,000) | 0.23 | 0.95 | 0.96 | 1.00 | 1.00 | 1.00 |
+| ICC 0.76 (step 500) | 0.01 | 0.46 | 0.23 | 0.84 | 0.97 | 0.92 |
+| ICC 0.42 (step 0, partial) | 0.63 | 0.53 | 0.64 | 0.56 | 0.55 | 0.67 |
 
-Recovery here means first observed checkpoint with mean restricted strict four-query C_query ≥95%, equally averaged across both held-out populations and voices; it is not individual-answer accuracy.
-
-| Arm | Schedules reaching C_query ≥95% by 6,400 / 8 |
-|---|---:|
-| full_ce | 4/8 |
-| full_weighted | 3/8 |
-| layer_ce | 0/8 |
-| layer_weighted | 0/8 |
-| random_ce | 0/8 |
-| random_weighted | 0/8 |
-| target_ce | 2/8 |
-| target_weighted | 2/8 |
-
-Final target-versus-layer matched mean differences were +24.89 pp (CE) and +24.80 pp (weighted), both p=.5. This is inconclusive, not a validated optimisation improvement. [role_repair_specificity_v1](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_repair_specificity_v1/analysis_summary.json).
-
-## 6. Current study: origins
-
-64 fresh models cross eight initialisation seeds and eight training-stream seeds, keeping architecture and objective fixed. Dense diagnostics will distinguish when trajectories diverge; the protocol explicitly treats interaction/residual descriptively. No scientific outcomes are claimed here. [Frozen protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_LEARNING_ORIGINS_V0_PROTOCOL.md).
-
-## Figure provenance
-
-The three SVGs are derived from the archived summaries linked in their respective sections. [Source data](figures/results_data.json) stores the exact values used. No uncertainty bands are implied for the selected trajectories. Full-vocabulary scores and causal tests are discussed separately in [Mechanisms](MECHANISMS.md).
+With a strong effect, 12 to 18 copies are enough. Near the rule's boundary, small designs often disagree with the full
+one, so a "partial" verdict from a small test means undecided. These figures come from induction only.
