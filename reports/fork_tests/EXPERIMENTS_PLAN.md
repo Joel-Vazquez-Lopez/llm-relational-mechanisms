@@ -451,3 +451,28 @@ Prepared so that Joel can approve one concrete job. Code: `e14_lm.py`, `e14_gate
 - **Known risk:** E5 (2-layer byte-level, valid file only) and E8 (Pythia-14M, copying started in the same window in
   every seed) both failed to give a usable spread. This design uses a larger model with MLPs and a real tokenizer on
   the full training file; it may still fail the gate, which is what stage 0 is for.
+
+E14 safety review (26 Dec 2026, before any run, at Joel's request):
+- **Download.** Pinned to TinyStories revision f54c09fd23315a6f9c86f9dc80f725de7d8f9c64. The licence is CDLA-Sharing-1.0, and the dataset is public and not gated. Each file's SHA-256 is checked against the hash Hugging Face lists for it, and a mismatch stops the script. The Hugging Face cache goes into project storage.
+- **Scripts.** Both take the project name as an argument and check that the folders exist. Neither deletes anything: a half-finished seed is renamed, not removed. The go/stop check counts only finished seeds. The Python code only reads and writes files in the given folders, with no network calls or shell commands.
+
+E14 stage 0, run log (27 Dec 2026). Approved by Joel in session (download + one pilot job); project uppmax2026-1-225.
+- Scripts copied to Pelle `~/e14`; SHA-256 of all four equal to the local files.
+- Download run on login node pelle2 at lowest priority (nice 19, ionice idle), single stream: DOWNLOAD OK, both hashes
+  OK (train 1,924,281,556 B; valid 19,447,282 B), 1.9 GB in `/proj/uppmax2026-1-225/e14/raw`.
+- Submitted job 8473309 (`sbatch -A uppmax2026-1-225 e14_pilot_pelle.sbatch uppmax2026-1-225`), pending on priority;
+  test-only estimate start 27 Dec 19:42. Results, sacct use and gate verdict to follow here. Stage 1 not approved.
+- Result (27 Dec): job 8473309 COMPLETED in 19 min (sacct). Gate failed on all three checks: copy accuracy at
+  chance in all 16 seeds at step 3,000. STOP, as pre-stated. See RESULTS_E14.md.
+- E14 spike (exploratory, approved by Joel 27 Dec; no claim from it): does copying form at all with ~1B tokens?
+  Job 8474016: same e14_lm.py unchanged, seeds 1491-1492 (not pilot seeds), --end 61000 (61k x 64 x 256 = 1.0B
+  tokens), out `e14/runs/spike/`. Only used to decide whether a new stage 0 (rules fixed beforehand) is worth it.
+- Spike result: COMPLETED in 33 min; no copying jump in either seed at 1B tokens. See RESULTS_E14.md.
+- E14 spike 2 (exploratory, approved by Joel 27 Dec): e14_lm.py gains `--probes all` ('freq': random sequences of
+  the 2,000 most frequent training tokens; 'text': 64-token held-out story segments; both shown twice, first- and
+  second-copy accuracy/loss logged) and `--save-every` (weights only, 29 MB). Original probe and fields unchanged:
+  checked on Pelle login node (4 MB slice, batch 4, 60 steps), old and new scripts give identical eval.jsonl.
+  Pilot version kept as `~/e14/e14_lm_v1.py`. Job 8474419: seed 1493, 30,000 steps (~490M tokens), saves every
+  5,000, out `e14/runs/spike2/`. Question only: does either new probe show a plateau then a jump?
+- Spike 2 result: COMPLETED in 10 min; no jump on any probe (real-text second copy only +0.05 over first at 490M
+  tokens). See RESULTS_E14.md. Next step is Joel's call.

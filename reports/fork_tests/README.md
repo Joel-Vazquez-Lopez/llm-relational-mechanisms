@@ -1,11 +1,12 @@
-# Fork tests (Paper I, Stage G): protocols, results and logs
+# Fork tests (Paper I): lab notebook with protocols, results and logs
 
-Overview: [papers/learning-relations/FORK_TESTS.md](../../papers/learning-relations/FORK_TESTS.md).
+Paper page: [Paper I · Memoryless across seeds, mostly set within a run](../../papers/learning-relations/README.md).
 Code: [scripts/fork_tests](../../scripts/fork_tests/README.md).
 
 - `EXPERIMENTS_PLAN.md`: every experiment's plan, predictions and decision rules, written before it ran, with
   deviations and outcomes logged in place. Dates are when each part was written.
-- `RESULTS_E1.md` … `RESULTS_E8_PRECHECK.md`, `RESULTS_PREDICT.md`: results against the pre-stated readings.
+- `RESULTS_E1.md` … `RESULTS_E14.md`, `RESULTS_PREDICT.md`, `RESULTS_BUDGET.md`: results against the pre-stated readings
+  (E12: interventions on role binding; E14: real-text pilot and two exploratory test runs, gate not met).
 - `POSITIONING.md`: where this sits in the literature (checked 24 Dec 2026). `NOVELTY.md`: earlier gap notes. `LITERATURE.md`: verified references.
   `PROTOCOL_DRAFT_plateau_continuation.md`: the first draft of the E1 protocol.
 - `origins_runs.csv`, `replication_table.txt`: per-run summaries extracted from the origins study.

@@ -1,6 +1,6 @@
-# Fork tests (Paper I, Stage G): code
+# Fork tests (Paper I): code
 
-Overview: [papers/learning-relations/FORK_TESTS.md](../../papers/learning-relations/FORK_TESTS.md).
+Paper page: [Paper I](../../papers/learning-relations/README.md) · [Reproduce](../../papers/learning-relations/REPRODUCE.md).
 Protocols and results: [reports/fork_tests](../../reports/fork_tests/README.md).
 
 ## `forktest/`: the reusable tool
@@ -27,7 +27,12 @@ E7 B from `reports/fork_tests/logs`; set `FORKTEST_LOGS` to point elsewhere).
 | E7 when the clock is set, fixes | `e7.py` (uses `E7_INT` in `e5_induction.py`) |
 | E8 PolyPythias pre-checks | `e8_precheck.py`, `e8b_skills.py` |
 | E9 loss spikes | `e9_spikes.py`, `e9_sweep.sh` |
-| Extraction and figures | `extract_origins.py`, `extract_replication_table.py`, `make_figure*.py` |
+| E10 data at the fork, E11 halves of layer 1 | `e10.py`, `e11_diag.py` |
+| E10b two-copy data, E13 forks at steps 0 and 200 | `e13.py` |
+| E12 interventions on role binding | `e12_role.py` |
+| E14 real text (UPPMAX Pelle, one L40S) | `e14_lm.py`, `e14_gate.py`, `e14_download_pelle.sh`, `e14_pilot_pelle.sbatch` |
+| Design size, weight norm | `fork_budget.py`, `fork_norm.py` |
+| Extraction and figures | `extract_origins.py`, `extract_replication_table.py`, `make_figure*.py` (Figure 1: `make_figure_fork.py`; Figure 2: `make_figure_timing.py`) |
 
 E1–E4 import the origins study code: set `ORIGINS_SRC` to a worktree of commit `557b2bd` and `ORIGINS_WEIGHTS` to
 its `results/role_learning_origins_v0`. E5/E6/E7/E9 are standalone (PyTorch; MPS or CUDA). TinyStories (E5, E9) is

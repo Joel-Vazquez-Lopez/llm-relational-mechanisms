@@ -6,28 +6,28 @@
 
 Understanding a sentence can require finding the relevant event, identifying its participants and selecting the role requested by a question. These studies approach that problem from **different experimental directions**.
 
-| | Relational Learning in Transformers | Order-to-Role |
+| | Paper I · Fork tests of a learning plateau | Paper II · Order-to-Role |
 |:--|:--|:--|
-| **Object of study** | Emergence and divergence under matched training conditions | Behavior and computation of pretrained LLMs |
-| **Core contrast** | Exposure, event selection versus role binding, seed-dependent collapse | Order, grammatical function, semantic role and response condition |
-| **Mechanistic angle** | Developmental trajectories, causal mechanisms and repair | Information at token positions, attention/MLP updates and answer selection |
-| **External-validity limit** | A restricted synthetic grammar is not natural-language transfer | Marked constructions and answer formats can influence apparent errors |
+| **Object of study** | When identically configured runs leave a learning plateau, and why | Behavior and computation of pretrained LLMs |
+| **Core contrast** | Luck (the coming data) versus the state of each run; speed versus order | Order, grammatical function, semantic role and response condition |
+| **Mechanistic angle** | Forking runs, interventions at the fork (learning rate, optimiser, layers, data), warning signals | Information at token positions, attention/MLP updates and answer selection |
+| **External-validity limit** | Two small synthetic tasks; real text could not test the question at this scale | Marked constructions and answer formats can influence apparent errors |
 
 ---
 
-## Paper I · Relational Learning in Transformers
+## Paper I · Fork tests of a learning plateau
 
-**[Study overview](papers/learning-relations/README.md)**
+**[Paper I · Memoryless Across Seeds, Mostly Set Within a Run](papers/learning-relations/README.md)**
 
-*Emerging direction (provisional): Learning to Bind: Seed-Dependent Emergence and Collapse of Relational Computation in Transformers.*
+Identically configured Transformers leave a learning plateau at very different times. Pooled over 80 role-binding
+runs, exits look like chance; fork tests (copies of one stuck run trained on new data orders) show that each run's
+delay is mostly set by its state: rank-ICC 0.85 on role binding and 0.99 on induction. On induction the timing is
+largely settled by step 500 to 1,000; a brief learning-rate increase shortens the wait and keeps the order, while
+re-initialising the first attention layer erases it. On role binding the interventions have no clear effect. Every
+rule was stated in advance; failed predictions and five unsuccessful real-text attempts are reported.
 
-The original controlled-exposure studies motivated a new question: why do identically configured scratch-trained models develop different relational abilities? Some master the task while others identify events but fail to distinguish participant roles. The independent 16-model study reproduced behavioural heterogeneity (9 successful, 3 intermediate, 4 collapsed) but failed its prespecified mechanism-category criterion. Expanded discovery is exploratory; repair specificity is inconclusive.
+**Read:** [Paper I](papers/learning-relations/README.md) · [Evidence ledger](papers/learning-relations/EVIDENCE.md) · [Reproduce](papers/learning-relations/REPRODUCE.md) · [Studies that led to it (stages A–F)](investigations/learning-to-bind/README.md)
 
-The ongoing ROLE-LEARNING-ORIGINS-v0 study crosses eight initialisation seeds with eight independent training streams (64 models). No scientific results are reported yet.
-
-**Read:** [Current research direction](papers/learning-relations/README.md) · [Evidence](papers/learning-relations/EVIDENCE.md) · [Experiment map](papers/learning-relations/EXPERIMENTS.md) · [Reproducibility](papers/learning-relations/REPRODUCE.md)
-
-The [existing working manuscript](paper/manuscript.md) remains unchanged. This direction is not a formally revised manuscript.
 ---
 
 ## Paper II · Order-to-Role

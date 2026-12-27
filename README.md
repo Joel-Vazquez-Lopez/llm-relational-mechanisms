@@ -15,9 +15,9 @@ For example, *"Anna praised Ben"* and *"Ben was praised by Anna"* describe the s
 
 | **01 · Research history** | **02 · Paper I** | **03 · Paper II** |
 |:--|:--|:--|
-| **[Historical Development](investigations/README.md)** | **[Relational Learning in Transformers](papers/learning-relations/README.md)** | **[Representing Roles, Retrieving Participants](papers/order-to-role/README.md)** |
-| How the original investigation evolved: experiments, discoveries, failed hypotheses and the emergence of the two paper directions. | How relational abilities emerge during training, why learning trajectories diverge across seeds, and why event selection can succeed while participant-role binding remains unlearned. | How language models carry who did what on the names, and how a question can still retrieve the wrong participant: order, subject and agent, across layers, heads, languages and natural text.<br><br>*Seven models · claims confirmed on held-out name pairs (core 37/38, 70B 16/16, full-sentence 5/5) · WIKI-ROLES dataset released* |
-| Research archive and chronology | Learning dynamics, selective collapse and causal mechanisms | Mechanistic interpretability and multilingual transfer |
+| **[Historical Development](investigations/README.md)** | **[Memoryless Across Seeds, Mostly Set Within a Run](papers/learning-relations/README.md)** | **[Representing Roles, Retrieving Participants](papers/order-to-role/README.md)** |
+| How the original investigation evolved: experiments, discoveries, failed hypotheses and the emergence of the two paper directions. | Why identically configured Transformers leave a learning plateau at different times, and whether that delay is luck or set by the state of each run: fork tests on role binding and induction.<br><br>*Copies of one stuck run escape together (rank-ICC 0.85 and 0.99) · every rule stated in advance, failures reported* | How language models carry who did what on the names, and how a question can still retrieve the wrong participant: order, subject and agent, across layers, heads, languages and natural text.<br><br>*Seven models · claims confirmed on held-out name pairs (core 37/38, 70B 16/16, full-sentence 5/5) · WIKI-ROLES dataset released* |
+| Research archive and chronology | Learning dynamics, fork tests and interventions | Mechanistic interpretability and multilingual transfer |
 
 ---
 

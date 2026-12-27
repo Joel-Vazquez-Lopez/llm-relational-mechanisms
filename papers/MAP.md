@@ -7,7 +7,7 @@ The repository has **two paper-facing paths** under `papers/` and one shared tec
 | Entry point | Purpose |
 |:--|:--|
 | [Historical Development](../investigations/README.md) | Original research chronology and complete tracked ML-series index |
-| [Paper I — Relational Learning in Transformers](learning-relations/README.md) | Scratch learning emergence, divergent trajectories, selective collapse, mechanism/repair and origins study; evidence and reproducibility |
+| [Paper I — Memoryless Across Seeds, Mostly Set Within a Run](learning-relations/README.md) | Fork tests of a learning plateau: results, methods, evidence ledger, manuscript map, reproducibility. Earlier studies (stages A–F): [history](../investigations/learning-to-bind/README.md) |
 | [Paper II — Order-to-Role](order-to-role/README.md) | Pretrained-LLM paper architecture, evidence, experiment index, layer investigation, transfer and reproducibility |
 | [Scratch manuscript](../paper/manuscript.md) | Canonical editable working manuscript |
 | [Scratch investigation](../investigations/scratch_transformers/README.md) | Historical research narrative and checkpoints |
@@ -19,7 +19,9 @@ The repository has **two paper-facing paths** under `papers/` and one shared tec
 
 | Path | What it holds | Paper |
 |:--|:--|:--|
-| `papers/learning-relations/` | Paper I hub: reading guide, results, methods, mechanisms, evidence, experiment index, reproducibility, supplementary | I |
+| `papers/learning-relations/` | Paper I hub (fork tests): reading guide, results, methods, evidence ledger, manuscript map, reproducibility, `results/figures` | I |
+| `investigations/learning-to-bind/` | Studies that led to Paper I (stages A–F): former Paper I pages, experiment index, branch disposition, supplementary | I / history |
+| `reports/fork_tests/`, `scripts/fork_tests/` | Paper I lab notebook (plans, results, logs) and code | I |
 | `papers/order-to-role/` | Paper II hub: reading guide, evidence scorecards, experiments, layers, interventions, transfer, reproducibility; **curated** `results/`, `supplementary/` and checksummed `archive/` | II |
 | `paper/` (singular) | Paper I working manuscript (`manuscript.md`) and historical ML/EXP/SLOG protocols. *Not the same as `papers/`.* | I |
 | `docs/order_to_role/` | Paper II freeze and large-model protocols (FREEZE.md, FREEZE_XL.md, BIG_MODELS.md), input checksums, test0 attempt log, review package, state snapshots and figures. *Underscore name kept for path stability; the hub is `papers/order-to-role/`.* | II |
@@ -41,7 +43,7 @@ The repository has **two paper-facing paths** under `papers/` and one shared tec
 | `order-to-role/stimuli` | **Merged into `main`** | Historical. Keep pinned links to `9c437928` for provenance; no new work here. |
 | `order-to-role/results-dev` | Files imported into `main`; branch retained | **Keep:** pinned links to `25c6914e` depend on it. Read-only provenance; the four Wikipedia text files remain excluded from Git. |
 | `experiments/exp102-clean-design` (tag `archive/paper-i/experiments/exp102-clean-design`) | Not merged; archived as a tag | Paper I EXP-109–116 and PHASE2; review against its protocols before integrating |
-| [Paper I study branches](learning-relations/EXPERIMENTS.md) | Mostly not merged | See the Paper I experiment index and [branch disposition](learning-relations/BRANCH_DISPOSITION.md) |
+| [Paper I study branches](../investigations/learning-to-bind/EXPERIMENTS.md) | Mostly not merged | See the experiment index and [branch disposition](../investigations/learning-to-bind/BRANCH_DISPOSITION.md) |
 | Other branches | Mixed | Many are merged or superseded; see the integration plan. No branch deletion without archival review. |
 
 Use the [integration plan](../docs/INTEGRATION_PLAN.md) for sequencing and preservation checks.

@@ -133,6 +133,6 @@ Use the [historical narrative](README.md), [pretrained index](pretrained_llms/EX
 
 ## Beyond the ML series
 
-Follow [Paper I's experiment index](../papers/learning-relations/EXPERIMENTS.md) for EXP and PHASE2 work, and [Paper II's experiment index](../papers/order-to-role/EXPERIMENTS.md) for OTR-01–15 and subsequent work. Historical experiments may also appear as explicitly cited evidence in a paper; this index does not duplicate their implementations or transfer their claims automatically.
+Follow [the experiment index of the studies that led to Paper I](learning-to-bind/EXPERIMENTS.md) for EXP and PHASE2 work, and [Paper II's experiment index](../papers/order-to-role/EXPERIMENTS.md) for OTR-01–15 and subsequent work. Historical experiments may also appear as explicitly cited evidence in a paper; this index does not duplicate their implementations or transfer their claims automatically.
 
 Run only the intended stages in original protocols, respect evaluation gates and preserve frozen hashes. See the [evidence policy](../docs/EVIDENCE_POLICY.md).

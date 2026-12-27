@@ -18,6 +18,7 @@ This page is the **historical entrance**: a guide to the sequence of research qu
 | Pretrained follow-ups | ML-048–055 | Query interaction, position counterfactuals, factor models and measurement audits | [Pretrained experiment index](pretrained_llms/EXPERIMENT_INDEX.md) |
 | Learning and developmental studies | ML-056–087 | Controlled exposure, checkpoints, role-error taxonomy, generalization and causal sensitivity | [ML-056 report](../reports/ml056/README.md), [scratch findings](scratch_transformers/CURRENT_FINDINGS.md), [scratch experiment index](scratch_transformers/EXPERIMENT_INDEX.md) |
 | Later ML studies and transition | ML-088–100 | Probe access, routing, source-state and question-side interventions, prospective replication and bounded screens | [Complete ML-series index](LEGACY_INDEX.md), [report archive](../reports/README.md) |
+| Road to Paper I | EXP and PHASE2 studies, stages A–F (to 27 November 2026) | Surface complexity, relational diversity, selective collapse and recovery, mechanisms, replication, repair, the 64-model origins study | [Learning to bind](learning-to-bind/README.md) (former Paper I pages), [experiment index](learning-to-bind/EXPERIMENTS.md) |
 
 The ranges are a reading sequence for the archived ML programme, **not a claim that experiments were conducted strictly in numerical order or that every ML-088–100 study predates a single verified separation date**. Some historical studies also contribute evidence to a current paper. A paper's own evidence ledger determines whether and how that work is cited.
 
@@ -33,7 +34,7 @@ For scientific context and original reporting, use the existing [pretrained rese
 
 | Paper | Research question |
 |:--|:--|
-| **[Paper I — Relational Learning in Transformers](../papers/learning-relations/README.md)** | How relational abilities emerge and diverge during training, including selective role-binding collapse. |
+| **[Paper I — Memoryless Across Seeds, Mostly Set Within a Run](../papers/learning-relations/README.md)** | Whether the time a run spends on a learning plateau is luck or set by its state (fork tests). Its earlier studies: [learning to bind](learning-to-bind/README.md). |
 | **[Paper II — Order-to-Role](../papers/order-to-role/README.md)** | How pretrained models represent participant roles and select answers under different linguistic conditions. |
 
 Newer paper-specific EXP, PHASE2, position/surface/diversity/mechanism/repair/origins studies and OTR experiments belong in the corresponding paper's experiment map, not in the shared historical chronology.

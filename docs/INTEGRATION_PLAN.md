@@ -10,7 +10,7 @@ This plan records completed Paper II integration alongside open Paper I scientif
 |:--|:--|:--|
 | `main` | `e6c37eb2` | OTR code (stimuli merge `59d64a3` and PR #19), complete tracked results (PR #25), OTR-12 knockout (PR #26), Paper I branch preservation register (PR #23) |
 | `experiments/exp102-clean-design` | `df82ab3a` | Post-PR #8 scratch experiments |
-| [Scratch study branch inventory](../papers/learning-relations/EXPERIMENTS.md) | Pinned per-study SHAs | Current surface/diversity/collapse/mechanism/repair/origins studies, including ongoing local training |
+| [Scratch study branch inventory](../investigations/learning-to-bind/EXPERIMENTS.md) | Pinned per-study SHAs | Current surface/diversity/collapse/mechanism/repair/origins studies, including ongoing local training |
 | `order-to-role/stimuli` | `9c437928` | **Merged into `main`** with frozen history preserved (PR #19); retained for historical provenance |
 | `order-to-role/results-dev` | `25c6914e` | Original result files imported into `main` (PR #25), except four Wikipedia-derived files; original branch retained for pinned history |
 

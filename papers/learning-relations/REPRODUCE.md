@@ -1,48 +1,37 @@
-[← Paper I](README.md) · [Experiments](EXPERIMENTS.md)
+[← Paper I](README.md) · [Results](RESULTS.md) · [Methods](METHODS.md) · [Code](../../scripts/fork_tests/README.md)
 
-# Reproducibility guide — Relational Learning in Transformers
+# Reproduce
 
-**Start with the exact experiment protocol.** The experimental programme contains protected evaluation gates, script hashes and archived paths. This navigation refactor does not change them.
+Code is in [`scripts/fork_tests`](../../scripts/fork_tests/README.md). Small per-child outputs (evaluation JSONL,
+parent lists, analysis outputs) are in [`reports/fork_tests/logs`](../../reports/fork_tests/logs); the scripts and
+result files call that folder `runs/`. Saved training states (about 2.7 GB) are not tracked.
 
-## 1. Lightweight repository checks (`main`)
+## Setup
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-PYTHONPATH=src python -m unittest discover -s tests -v
-PYTHONPATH=src python -m relational_lab.analysis examples/toy_counterfactual.json
-```
+- Python 3.11 with PyTorch (MPS or CUDA). The `forktest` tool needs only the standard library:
+  `python -m pytest scripts/fork_tests/forktest/tests` re-derives E6 and E7 B from the logs (set `FORKTEST_LOGS` to
+  point elsewhere).
+- Role-binding studies (E1-E4, E12) import the origins study's code: set `ORIGINS_SRC` to a worktree of commit
+  [`557b2bd`](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/557b2bd) and `ORIGINS_WEIGHTS`
+  to its `results/role_learning_origins_v0`.
+- Real text: E5 reads `TinyStories-valid.txt` (`E5_CORPUS`); E14 downloads its two pinned files on an UPPMAX Pelle
+  login node with `e14_download_pelle.sh <project>` and runs with `sbatch -A <project> e14_pilot_pelle.sbatch
+  <project>`.
 
-These checks are not the full ML/EXP research suite and do not replicate published model outputs.
+## From each result to its code and logs
 
-## 2. Choose a specific experiment
+| Result | Experiment | Script (in `scripts/fork_tests`) | Logs (in `reports/fork_tests/logs`) |
+|:--|:--|:--|:--|
+| Results §1, Table 1 | E1 continuation, exit rate | `continue_stuck.py`, `survival_analysis.py`, `survival_mixture_exact.py` | `continuation/` |
+| Results §2, Figure 1A | E3 fork test, role binding | `fork_plateau.py`, `analyse_fork.py` | `fork/` |
+| Results §2, Figure 1B | E6 fork test, induction | `e5_induction.py`, `e5_stage2.py` | `e6/` |
+| Results §3, Table 2, Figure 2A | E7 A, E13 | `e7.py A`, `e13.py` | `e7/A/`, `e13/` |
+| Results §4, Table 3, Figure 2B | E7 B, E10, E10b, E11 | `e7.py B`, `e10.py`, `e13.py`, `e11_diag.py` | `e7/B/`, `e10/`, `e13/`, `e11_diag.out` |
+| Results §4, Table 4 | E12 role binding | `e12_role.py` | `e12/` |
+| Results §5, Table 5 | E4 signals, weight norm, E2 probes | `e4_signals.py`, `analyse_e4.py`, `analyse_e4b.py`, `fork_norm.py`, `probe_plateau.py`, `aligned_probe.py` | `probe/`, `budget/fork_norm.out` |
+| Results §6 | E5, E8, E14 | `e5_induction.py`, `e8_precheck.py`, `e8b_skills.py`, `e14_lm.py`, `e14_gate.py` | `e8/`, `e14/` |
+| Results §7 | Design size | `fork_budget.py` | `budget/fork_budget.out` |
+| Figures 1, 2 | | `make_figure_fork.py`, `make_figure_timing.py` | read the logs above |
 
-Locate it via the [experiment index](EXPERIMENTS.md) and read its frozen protocol and manifest **before** executing inference. Many scripts require additional numerical / model dependencies beyond `[dev]`, and the original checkpoint revisions and runtime may be essential.
-
-For example, [ML-080's script](../../scripts/ml080_learning_curve.py) documents distinct planning, preflight, training and evaluation stages. Do not treat those stages as interchangeable or rerun protected phases without the original approvals and gates.
-
-## 3. Reproduce reported statistics
-
-Use the experiment's preserved output manifest, hashes, independent seed units, exclusion rules and analysis code. Some full checkpoints are local or gitignored; a JSON summary alone is not sufficient to reconstruct a training run.
-
-The [complete experiment map](EXPERIMENTS.md) includes EXP/PHASE2, position controls and the 15 current studies, with pinned source snapshots and available protocols, summaries and implementations. A `main` checkout alone does not contain all these assets.
-
-## 4. Before interpreting results
-
-Distinguish native output from restricted-candidate scoring; distinguish within-grammar seed replication from novel linguistic-family transfer; and separate descriptive layer maps from causal tests. Preserve failures and deviations. See the [evidence policy](../../docs/EVIDENCE_POLICY.md) and [source provenance](../../docs/PROVENANCE.md).
-
-## 5. Ongoing study and operational safeguards
-
-ROLE-LEARNING-ORIGINS-v0 is running locally as of the 27 November handover. Do not switch branches, pull, rebase, reset, clean, delete checkpoints, restart or otherwise modify the active scratch worktree or training jobs for documentation work.
-
-- [Branch](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/experiments/role-learning-origins-v0) · [Pinned snapshot](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/tree/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702)
-- [Protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_LEARNING_ORIGINS_V0_PROTOCOL.md) · [Study manifest](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_learning_origins_v0/study_manifest.json) · [Implementation](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/role_learning_origins_v0.py) · [Run wrapper](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/run_role_learning_origins_v0.sh)
-
-The 8 × 8 crossed design separates initialisation and independent training-stream seeds, with 64 models and 51,200 updates each. Preserve developmental measurements, loss decomposition, gradient diagnostics, snapshots and resumable checkpoints. No scientific result summary is available yet.
-
-Documentation work belongs on the PR branch through remote operations or an isolated worktree. Any future scientific integration requires separate authorisation. Before reproducing an archived study, verify its exact source SHA, manifests, original or fresh optimiser state, device, split gates and evaluation definitions. An expanded component search cannot substitute for the original prespecified replication criterion.
-
-## 6. Archival gaps
-
-The earlier named ROLE-CIRCUIT-DIAGNOSTICS-v0 branch head archives recovery trajectories, but the dedicated assets are available at the pinned cumulative snapshot 9c7146f8: [protocol](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/paper/ROLE_CIRCUIT_DIAGNOSTICS_V0_PROTOCOL.md), [implementation](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/role_circuit_diagnostics_v0.py), [runner](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/scripts/run_role_circuit_diagnostics_v0.sh), [summary](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/blob/9c7146f88f96ad1c38de179c4ca8c3f26ebf1702/reports/role_circuit_diagnostics_v0/analysis_summary.json). They are also included in draft [PR #14](https://github.com/Joel-Vazquez-Lopez/llm-relational-mechanisms/pull/14). Preserve this provenance distinction and use the pinned source until integration. Recomputing diagnostics from checkpoints requires the original local weights and source hashes; archived summaries alone support read-only inspection. ROLE-DIVERSITY-RECOVERY-v0 has per-checkpoint records and a manifest rather than a located aggregate summary. The ongoing origins study intentionally has no scientific result summary yet.
+Each script's header gives its commands (`run`, `analyse`, ...). The analysis outputs (`analyse.out`) are the
+numbers quoted in the result files.
