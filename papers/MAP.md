@@ -7,7 +7,7 @@ The repository has **two paper-facing paths** under `papers/` and one shared tec
 | Entry point | Purpose |
 |:--|:--|
 | [Historical Development](../investigations/README.md) | Original research chronology and complete tracked ML-series index |
-| [Paper I — Memoryless Across Seeds, Mostly Set Within a Run](learning-relations/README.md) | Fork tests of a learning plateau: results, methods, evidence ledger, manuscript map, reproducibility. Earlier studies (stages A–F): [history](../investigations/learning-to-bind/README.md) |
+| [Paper I — Is Escaping a Plateau Luck?](learning-relations/README.md) | Fork tests of a learning plateau: results, methods, evidence ledger, manuscript map, reproducibility. Earlier studies (stages A–F): [history](../investigations/learning-to-bind/README.md) |
 | [Paper II — Order-to-Role](order-to-role/README.md) | Pretrained-LLM paper architecture, evidence, experiment index, layer investigation, transfer and reproducibility |
 | [Scratch manuscript](../paper/manuscript.md) | Canonical editable working manuscript |
 | [Scratch investigation](../investigations/scratch_transformers/README.md) | Historical research narrative and checkpoints |

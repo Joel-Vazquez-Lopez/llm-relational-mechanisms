@@ -34,7 +34,7 @@ For scientific context and original reporting, use the existing [pretrained rese
 
 | Paper | Research question |
 |:--|:--|
-| **[Paper I — Memoryless Across Seeds, Mostly Set Within a Run](../papers/learning-relations/README.md)** | Whether the time a run spends on a learning plateau is luck or set by its state (fork tests). Its earlier studies: [learning to bind](learning-to-bind/README.md). |
+| **[Paper I — Is Escaping a Plateau Luck?](../papers/learning-relations/README.md)** | Whether the time a run spends on a learning plateau is luck or set by its state (fork tests). Its earlier studies: [learning to bind](learning-to-bind/README.md). |
 | **[Paper II — Order-to-Role](../papers/order-to-role/README.md)** | How pretrained models represent participant roles and select answers under different linguistic conditions. |
 
 Newer paper-specific EXP, PHASE2, position/surface/diversity/mechanism/repair/origins studies and OTR experiments belong in the corresponding paper's experiment map, not in the shared historical chronology.

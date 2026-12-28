@@ -1,12 +1,13 @@
 [← Model Linguistics](../../README.md) · [Research history](../../investigations/README.md) · [Paper II](../order-to-role/README.md)
 
-# Paper I · Memoryless Across Seeds, Mostly Set Within a Run
+# Paper I · Is Escaping a Plateau Luck?
 
-### Fork tests of a learning plateau
+### Forking Training Runs of Small Transformers
 
-**Status, 27 December 2026.** The manuscript is complete and being prepared for arXiv. Every experiment had its
-prediction and decision rule written before it ran ([plan](../../reports/fork_tests/EXPERIMENTS_PLAN.md)); failed
-predictions are reported as such.
+**Status, 28 December 2026.** The manuscript is final and being prepared for arXiv:
+[PDF](manuscript/paper.pdf) · [LaTeX source](manuscript/). Every experiment had its prediction and decision rule
+written before it ran ([plan](../../reports/fork_tests/EXPERIMENTS_PLAN.md)); failed predictions are reported as
+such.
 
 | Question | Pre-stated reading | Result |
 |:--|:--|:--|
