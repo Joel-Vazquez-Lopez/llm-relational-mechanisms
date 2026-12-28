@@ -31,6 +31,7 @@ result files call that folder `runs/`. Saved training states (about 2.7 GB) are 
 | Results §5, Table 5 | E4 signals, weight norm, E2 probes | `e4_signals.py`, `analyse_e4.py`, `analyse_e4b.py`, `fork_norm.py`, `probe_plateau.py`, `aligned_probe.py` | `probe/`, `budget/fork_norm.out` |
 | Results §6 | E5, E8, E14 | `e5_induction.py`, `e8_precheck.py`, `e8b_skills.py`, `e14_lm.py`, `e14_gate.py` | `e8/`, `e14/` |
 | Results §7 | Design size | `fork_budget.py` | `budget/fork_budget.out` |
+| Methods, seed audit | Parent draw, shared data streams | `seed_check.py` (with `survival_analysis.py`) | `fork/`, `e6/` |
 | Figures 1, 2 | | `make_figure_fork.py`, `make_figure_timing.py` | read the logs above |
 
 Each script's header gives its commands (`run`, `analyse`, ...). The analysis outputs (`analyse.out`) are the

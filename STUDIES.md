@@ -17,7 +17,7 @@ Understanding a sentence can require finding the relevant event, identifying its
 
 ## Paper I · Fork tests of a learning plateau
 
-**[Paper I · Memoryless Across Seeds, Mostly Set Within a Run](papers/learning-relations/README.md)**
+**[Paper I · Is Escaping a Plateau Luck?](papers/learning-relations/README.md)**
 
 Identically configured Transformers leave a learning plateau at very different times. Pooled over 80 role-binding
 runs, exits look like chance; fork tests (copies of one stuck run trained on new data orders) show that each run's

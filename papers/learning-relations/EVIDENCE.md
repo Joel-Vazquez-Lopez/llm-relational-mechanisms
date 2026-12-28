@@ -17,6 +17,7 @@ p > .05; **partial** otherwise (10,000 permutations of children across parents).
 | E3 | Role binding, 12 parents × 6 children, fork at 25,600 | ICC 0.854, p = .0001 | **State** | [RESULTS_E3](../../reports/fork_tests/RESULTS_E3.md) |
 | E3, secondary | Parent's own timing predicts its children's (bar ρ 0.6) | ρ = 0.61, p = .034 | Met narrowly | [RESULTS_E3](../../reports/fork_tests/RESULTS_E3.md) |
 | E6 | Induction; fork step and cap from an 8-seed pilot (needs CV ≥ 0.10) | Pilot CV 0.13; ICC 0.992, p = .0001 | **State** | [RESULTS_E6](../../reports/fork_tests/RESULTS_E6.md) |
+| Seed audit, *exploratory* | Parents drawn as pre-stated; children k = 1–5 of every parent share five data streams | Draw reproduces the 12 E3 parents; no E6 seed replaced; no stream fast or slow (p = .70, .11) | Streams do not create the agreement | [RESULTS_SEEDS](../../reports/fork_tests/RESULTS_SEEDS.md) |
 | E7 A / E13 | Induction, forks at steps 0, 200, 500, 1,000, 1,500 | 0.42, 0.45, 0.76, 0.96, 0.98 | Partial, partial, state, state, state | [RESULTS_E7](../../reports/fork_tests/RESULTS_E7.md), [RESULTS_E10b_E13](../../reports/fork_tests/RESULTS_E10b_E13.md) |
 
 ## 2. Pooled exits (role binding)
